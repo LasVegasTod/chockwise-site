@@ -442,8 +442,8 @@
   .replay .play { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--chock); flex: none; }
   .replay .clock { font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 500; flex: none; }
   .replay .track { position: relative; flex: 1 1 220px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .25); }
-  .replay .track i { position: absolute; left: 0; top: 0; height: 6px; width: 60%; border-radius: 3px; background: var(--chock); }
-  .replay .track b { position: absolute; left: 60%; top: -6px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; }
+  .replay .track i { position: absolute; left: 0; top: 0; height: 6px; width: 33%; border-radius: 3px; background: var(--chock); }
+  .replay .track b { position: absolute; left: 33%; top: -6px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; }
   .replay .rlabel { font-size: 15px; color: #DCE3F2; }
   .counts { border-top: 1px solid rgba(255, 255, 255, .16); }
 
@@ -491,7 +491,7 @@
 <body>
 <main>
   <section class="top-hero">
-    <img class="top-bg" src="images/home-san.webp" width="940" height="342" alt="" aria-hidden="true">
+    <img class="top-bg" src="images/home-las.webp" width="940" height="342" alt="" aria-hidden="true">
     <div class="wrap">
       <header>
         <a class="brand" href="/" aria-label="Chockwise home">
@@ -525,7 +525,7 @@
       </div>
       <a class="replay" href="https://app.chockwise.com/demo" aria-label="Play Gate Replay: Las Vegas on a typical weekday (opens the live demo)">
         <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#14213D"/></svg></span>
-        <span class="clock" aria-hidden="true">14:20</span>
+        <span class="clock" aria-hidden="true">08:00</span>
         <span class="track" aria-hidden="true"><i></i><b></b></span>
         <span class="rlabel">Gate Replay · Las Vegas (LAS) · a typical weekday</span>
       </a>
