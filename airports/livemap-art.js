@@ -45,14 +45,58 @@ function draw(D){
   var T=(A.terminals&&A.terminals.length)?A.terminals:D.areas.filter(function(a){return a[0]==='T';}).map(function(a){return [12,a[1]];});
   var sh=function(r,d){var k=Math.cos(r[0][0]*Math.PI/180);return r.map(function(p){return [p[0]-d/110540,p[1]+d/(111320*k)];});};
   T.forEach(function(t){[1,0.75,0.5].forEach(function(f){poly(sh(t[1],t[0]*0.8*f),'#2f3a48',{fillOpacity:0.09});});});
+  var RF=A.roofs,roofd=[];
+  if(RF&&RF.length===T.length){
+    // our own roofs (ROOF_AIRPORTS), seen a little from the south: the walls facing the viewer drop below the roof edge,
+    // with a band of glass; on the roof a parapet, raised plant rooms with their own walls and shadows, solar arrays,
+    // skylights, air-handling units and vents, the smaller things shown only from close in
+    var later=function(z,l){roofd.push([z,l]);return l;};
+    var south=function(pt,d){return [pt[0]-d/110540,pt[1]];};
+    function walls(r,d,glass,base){var k=Math.cos(r[0][0]*Math.PI/180),a2=0;
+      for(var i=0;i<r.length;i++){var p=r[i],q=r[(i+1)%r.length];a2+=(q[1]-p[1])*(q[0]+p[0]);}
+      var cw=a2>0;   // the ring runs clockwise
+      for(var i=0;i<r.length;i++){var p=r[i],q=r[(i+1)%r.length];if(p[0]===q[0]&&p[1]===q[1])continue;
+        var ex=(q[1]-p[1])*111320*k,ny=(q[0]-p[0])*110540,L0=Math.sqrt(ex*ex+ny*ny),ox=(cw?-ny:ny)/L0,oy=(cw?ex:-ex)/L0;
+        if(oy>-0.05)continue;   // only walls facing south are seen
+        var lit=Math.max(0,Math.min(1,0.55-0.45*ox)),b=base||[150,144,132],wc='rgb('+Math.round(b[0]+55*lit)+','+Math.round(b[1]+52*lit)+','+Math.round(b[2]+48*lit)+')';
+        poly([p,q,south(q,d),south(p,d)],wc,{stroke:true,color:wc,weight:0.6});
+        if(!glass)continue;
+        poly([south(p,d*0.22),south(q,d*0.22),south(q,d*0.78),south(p,d*0.78)],'#3f9a98',{fillOpacity:0.95});
+        pline([south(p,d*0.24),south(q,d*0.24)],'#a5e3dc',{weight:1.2,opacity:0.9});
+        for(var m=6;m<L0-1;m+=6){var f=m/L0,mp=[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];   // mullions
+          later(17,pline([south(mp,d*0.22),south(mp,d*0.78)],'#2b6e6b',{weight:0.7}));}}}
+    function rbox(b,a0,a1,c0,c1,c,o){return poly(mbox(b[0],b[1],b[2],a0,a1,c0,c1),c,o);}
+    T.forEach(function(t){walls(t[1],t[0]*0.8,true);});
+    T.forEach(function(t,i){var R0=RF[i];poly(t[1],R0.c,{stroke:true,color:'#8f8676',weight:1.2});
+      poly(t[1],R0.c,{fillOpacity:0,stroke:true,color:'#ffffff',weight:4,opacity:0.8});poly(t[1],R0.c,{fillOpacity:0,stroke:true,color:'#a59a84',weight:0.8});
+      (R0.a||[]).forEach(function(b){var A=b[3],C=b[4];
+        later(16,rbox(b,-A/2,A/2,-C/2,C/2,'#22365a',{stroke:true,color:'#c9d3df',weight:0.8}));
+        for(var j=1;j<b[6];j++){var x=-A/2+j*A/b[6],q=mbox(b[0],b[1],b[2],x,x,-C/2,C/2);later(16.5,pline([q[0],q[3]],'#6c8cb4',{weight:0.6}));}
+        for(var j=1;j<b[5];j++){var y=-C/2+j*C/b[5],q=mbox(b[0],b[1],b[2],-A/2,A/2,y,y);later(16.5,pline([q[0],q[1]],'#6c8cb4',{weight:0.6}));}});
+      (R0.b||[]).forEach(function(r){var k=Math.cos(r[0][0]*Math.PI/180);   // the raised band down the spine
+        poly(r.map(function(q){return [q[0]-1.4/110540,q[1]+1.4/(111320*k)];}),'#2f3a48',{fillOpacity:0.13});
+        poly(r,'#f7f6f2',{stroke:true,color:'#b9b2a4',weight:0.8});});
+      (R0.p||[]).forEach(function(b){var A=b[3],C=b[4],h=b[5],k=Math.cos(b[0]*Math.PI/180),r=mbox(b[0],b[1],b[2],-A/2,A/2,-C/2,C/2);
+        later(15.5,poly(r.map(function(q){return [q[0]-h*0.7/110540,q[1]+h*0.7/(111320*k)];}),'#2f3a48',{fillOpacity:0.18}));
+        walls(r,h*0.8,false,[160,154,142]);
+        later(15.5,poly(r,'#f6f4ef',{stroke:true,color:'#988f7d',weight:0.9}));
+        later(16.5,rbox(b,-A/2+1.5,-A/2+4.5,-C/2+1.5,C/2-1.5,'#c9ccd0',{stroke:true,color:'#8a8f96',weight:0.6}));});
+      (R0.u||[]).forEach(function(b){var k=Math.cos(b[0]*Math.PI/180),A=b[3],C=b[4];
+        later(16.5,poly(mbox(b[0]-1/110540,b[1]+1/(111320*k),b[2],-A/2,A/2,-C/2,C/2),'#2f3a48',{fillOpacity:0.22}));
+        later(16.5,rbox(b,-A/2,A/2,-C/2,C/2,'#cfd2d5',{stroke:true,color:'#7f858c',weight:0.6}));
+        later(17,rbox(b,-A/2+0.4,A/2-0.4,-C/2+0.4,C/2-0.4,'#e3e5e7'));
+        if(A>3.5)later(17,L.circle([b[0],b[1]],{renderer:R,radius:Math.min(A,C)*0.3,stroke:true,color:'#6b7178',weight:0.6,fillColor:'#8d939a',fillOpacity:1,interactive:false}).addTo(map));});});
+  }else{
   T.forEach(function(t){poly(t[1],'#f4f1e9',{stroke:true,color:'#b5ab97',weight:1.2});poly(t[1],'#f4f1e9',{fillOpacity:0,stroke:true,color:'#ffffff',weight:3,opacity:0.55});
     poly(t[1],'#f4f1e9',{fillOpacity:0,stroke:true,color:'#a59a84',weight:0.8});});
+  }
   var NUM_M=24;   // a runway number's height in metres (painted ones are 18 m; a little bigger reads better)
   function widths(){var z=map.getZoom(),c=map.getCenter(),m=40075016*Math.cos(c.lat*Math.PI/180)/Math.pow(2,z+8);
     edge.forEach(function(l){l.setStyle({weight:Math.max(1.5,26/m)});});
     pave.forEach(function(l){l.setStyle({weight:Math.max(1,22/m)});});
     yel.forEach(function(l){l.setStyle({opacity:z>=15.5?1:0,weight:Math.max(0.8,0.6/m)});});
     park.forEach(function(l){l.setStyle({opacity:z>=16?0.95:0,weight:Math.max(1,0.5/m)});});
+    roofd.forEach(function(r){var l=r[1],o=l.options,on=z>=r[0];if(o.fo===undefined){o.fo=o.fillOpacity;o.so=o.opacity;}l.setStyle({opacity:on?o.so:0,fillOpacity:on?o.fo:0});});
     hold.forEach(function(l){l.setStyle({fillOpacity:z>=15.5?1:0});});bars.forEach(function(l){l.setStyle({fillOpacity:z>=16.5?1:0});});
     tw.forEach(function(mk){var e=mk.getElement();if(e)e.style.display=z>=16.25?'':'none';});
     var px=NUM_M/m;rwn.forEach(function(mk){var e=mk.getElement();if(e){e.style.fontSize=px+'px';e.style.display=px<7?'none':'';}});}
@@ -108,7 +152,24 @@ function draw(D){
   (A.planes||[]).forEach(function(p){
     L.polygon(shape(p,2.5,-2.5),{renderer:PR,stroke:false,fillColor:'#1c2530',fillOpacity:0.22,interactive:false}).addTo(map);
     L.polygon(shape(p),{renderer:PR,color:'#6f7782',weight:0.8,fillColor:'#fbfbf8',fillOpacity:1,interactive:false}).addTo(map);
-    L.polygon(tail(p),{renderer:PR,stroke:false,fillColor:p[5],fillOpacity:1,interactive:false}).addTo(map);});})();
+    L.polygon(tail(p),{renderer:PR,stroke:false,fillColor:p[5],fillOpacity:1,interactive:false}).addTo(map);});
+  // jet bridges (ROOF_AIRPORTS): white, with a shadow, joints, a drive unit, the rotunda at the terminal and the cab
+  (A.bridges||[]).forEach(function(b){var k=Math.cos(b[0]*Math.PI/180),e=(b[3]-b[1])*111320*k,n=(b[2]-b[0])*110540,
+      l=Math.sqrt(e*e+n*n),h=Math.atan2(e,n)*180/Math.PI;
+    function bx(a0,a1,c0,c1,c,o){return L.polygon(mbox(b[0],b[1],h,a0,a1,c0,c1),Object.assign({renderer:PR,stroke:false,fillColor:c,fillOpacity:1,interactive:false},o||{})).addTo(map);}
+    L.polygon(mbox(b[0]-1.6/110540,b[1]+1.6/(111320*k),h,0,l,-1.7,1.7),{renderer:PR,stroke:false,fillColor:'#1c2530',fillOpacity:0.2,interactive:false}).addTo(map);
+    bx(l*0.68-0.9,l*0.68+0.9,-2.3,2.3,'#3b4048');
+    var sd=function(a0,a1,c0,c1,c){var q=mbox(b[0]-1.5/110540,b[1],h,a0,a1,c0,c1);return L.polygon(q,{renderer:PR,stroke:true,color:c,weight:0.6,fillColor:c,fillOpacity:1,interactive:false}).addTo(map);};
+    sd(0.8,l,-1.6,1.6,'#a7aeb7');bx(l*0.68-0.25,l*0.68+0.25,-0.5,0.5,'#4a5059');   // the tunnel's side, its leg
+    bx(0,l,-1.6,1.6,'#ffffff',{stroke:true,color:'#7b838e',weight:0.8});
+    bx(1,l-3.5,-1.25,1.25,'#f1f3f5');
+    bx(1.5,l-3,-0.25,0.25,'#d3d8dd');
+    [l/3,2*l/3].forEach(function(t){bx(t-0.2,t+0.2,-1.6,1.6,'#a3aab2');});
+    sd(l-(b[4]?3.4:2.8),l+(b[4]?0.4:0),-2.1,2.1,'#99a1ab');
+    bx(l-(b[4]?3.4:2.8),l+(b[4]?0.4:0),-2.1,2.1,'#eef1f4',{stroke:true,color:'#6f7782',weight:0.8});
+    bx(l-(b[4]?1.2:0.8),l+(b[4]?0.2:-0.2),-1.8,1.8,'#3d5a78');   // the cab's windows
+    L.circle([b[0],b[1]],{renderer:PR,radius:2.6,color:'#7b838e',weight:0.8,fillColor:'#ffffff',fillOpacity:1,interactive:false}).addTo(map);
+    L.circle([b[0],b[1]],{renderer:PR,radius:1.1,stroke:false,fillColor:'#d3d8dd',fillOpacity:1,interactive:false}).addTo(map);});})();
   var img=box.querySelector('img.shot');if(img)img.style.visibility='hidden';
   f.classList.add('live');
   // mice: the wheel zooms once the map is clicked, so the page still scrolls past it; touch: one finger scrolls the
