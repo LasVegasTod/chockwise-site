@@ -154,22 +154,28 @@ function draw(D){
     L.polygon(shape(p),{renderer:PR,color:'#6f7782',weight:0.8,fillColor:'#fbfbf8',fillOpacity:1,interactive:false}).addTo(map);
     L.polygon(tail(p),{renderer:PR,stroke:false,fillColor:p[5],fillOpacity:1,interactive:false}).addTo(map);});
   // jet bridges (ROOF_AIRPORTS): white, with a shadow, joints, a drive unit, the rotunda at the terminal and the cab
-  (A.bridges||[]).forEach(function(b){var k=Math.cos(b[0]*Math.PI/180),e=(b[3]-b[1])*111320*k,n=(b[2]-b[0])*110540,
+  (A.bridges||[]).forEach(function(b){
+    // one tunnel from (la,lo) to (la2,lo2); `cab` = the end at the door, with its drive unit and cab
+    function tunnel(la,lo,la2,lo2,cab){var k=Math.cos(la*Math.PI/180),e=(lo2-lo)*111320*k,n=(la2-la)*110540,
       l=Math.sqrt(e*e+n*n),h=Math.atan2(e,n)*180/Math.PI;
-    function bx(a0,a1,c0,c1,c,o){return L.polygon(mbox(b[0],b[1],h,a0,a1,c0,c1),Object.assign({renderer:PR,stroke:false,fillColor:c,fillOpacity:1,interactive:false},o||{})).addTo(map);}
-    L.polygon(mbox(b[0]-1.6/110540,b[1]+1.6/(111320*k),h,0,l,-1.7,1.7),{renderer:PR,stroke:false,fillColor:'#1c2530',fillOpacity:0.2,interactive:false}).addTo(map);
-    bx(l*0.68-0.9,l*0.68+0.9,-2.3,2.3,'#3b4048');
-    var sd=function(a0,a1,c0,c1,c){var q=mbox(b[0]-1.5/110540,b[1],h,a0,a1,c0,c1);return L.polygon(q,{renderer:PR,stroke:true,color:c,weight:0.6,fillColor:c,fillOpacity:1,interactive:false}).addTo(map);};
-    sd(0.8,l,-1.6,1.6,'#a7aeb7');bx(l*0.68-0.25,l*0.68+0.25,-0.5,0.5,'#4a5059');   // the tunnel's side, its leg
-    bx(0,l,-1.6,1.6,'#ffffff',{stroke:true,color:'#7b838e',weight:0.8});
-    bx(1,l-3.5,-1.25,1.25,'#f1f3f5');
-    bx(1.5,l-3,-0.25,0.25,'#d3d8dd');
-    [l/3,2*l/3].forEach(function(t){bx(t-0.2,t+0.2,-1.6,1.6,'#a3aab2');});
-    sd(l-(b[4]?3.4:2.8),l+(b[4]?0.4:0),-2.1,2.1,'#99a1ab');
-    bx(l-(b[4]?3.4:2.8),l+(b[4]?0.4:0),-2.1,2.1,'#eef1f4',{stroke:true,color:'#6f7782',weight:0.8});
-    bx(l-(b[4]?1.2:0.8),l+(b[4]?0.2:-0.2),-1.8,1.8,'#3d5a78');   // the cab's windows
-    L.circle([b[0],b[1]],{renderer:PR,radius:2.6,color:'#7b838e',weight:0.8,fillColor:'#ffffff',fillOpacity:1,interactive:false}).addTo(map);
-    L.circle([b[0],b[1]],{renderer:PR,radius:1.1,stroke:false,fillColor:'#d3d8dd',fillOpacity:1,interactive:false}).addTo(map);});})();
+      function bx(a0,a1,c0,c1,c,o){return L.polygon(mbox(la,lo,h,a0,a1,c0,c1),Object.assign({renderer:PR,stroke:false,fillColor:c,fillOpacity:1,interactive:false},o||{})).addTo(map);}
+      L.polygon(mbox(la-1.6/110540,lo+1.6/(111320*k),h,0,l,-1.7,1.7),{renderer:PR,stroke:false,fillColor:'#1c2530',fillOpacity:0.2,interactive:false}).addTo(map);
+      if(cab)bx(l*0.68-0.9,l*0.68+0.9,-2.3,2.3,'#3b4048');
+      var sd=function(a0,a1,c0,c1,c){var q=mbox(la-1.5/110540,lo,h,a0,a1,c0,c1);return L.polygon(q,{renderer:PR,stroke:true,color:c,weight:0.6,fillColor:c,fillOpacity:1,interactive:false}).addTo(map);};
+      sd(0.8,l,-1.6,1.6,'#a7aeb7');if(cab)bx(l*0.68-0.25,l*0.68+0.25,-0.5,0.5,'#4a5059');   // the tunnel's side, its leg
+      bx(0,l,-1.6,1.6,'#ffffff',{stroke:true,color:'#7b838e',weight:0.8});
+      bx(1,l-(cab?3.5:1),-1.25,1.25,'#f1f3f5');
+      bx(1.5,l-(cab?3:1.5),-0.25,0.25,'#d3d8dd');
+      [l/3,2*l/3].forEach(function(t){bx(t-0.2,t+0.2,-1.6,1.6,'#a3aab2');});
+      if(cab){sd(l-(b[4]?3.4:2.8),l+(b[4]?0.4:0),-2.1,2.1,'#99a1ab');
+        bx(l-(b[4]?3.4:2.8),l+(b[4]?0.4:0),-2.1,2.1,'#eef1f4',{stroke:true,color:'#6f7782',weight:0.8});
+        bx(l-(b[4]?1.2:0.8),l+(b[4]?0.2:-0.2),-1.8,1.8,'#3d5a78');}}   // the cab's windows
+    function rotunda(la,lo){
+      L.circle([la,lo],{renderer:PR,radius:2.6,color:'#7b838e',weight:0.8,fillColor:'#ffffff',fillOpacity:1,interactive:false}).addTo(map);
+      L.circle([la,lo],{renderer:PR,radius:1.1,stroke:false,fillColor:'#d3d8dd',fillOpacity:1,interactive:false}).addTo(map);}
+    if(b.length>6){tunnel(b[0],b[1],b[5],b[6],false);tunnel(b[5],b[6],b[2],b[3],true);rotunda(b[5],b[6]);}   // turns at a hinge
+    else tunnel(b[0],b[1],b[2],b[3],true);
+    rotunda(b[0],b[1]);});})();
   var img=box.querySelector('img.shot');if(img)img.style.visibility='hidden';
   f.classList.add('live');
   // mice: the wheel zooms once the map is clicked, so the page still scrolls past it; touch: one finger scrolls the
