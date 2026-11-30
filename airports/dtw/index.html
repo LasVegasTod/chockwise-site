@@ -123,6 +123,14 @@
 @media (max-width:640px){.lm-box{aspect-ratio:4/3}.lm-key{font-size:12px;max-height:70%}.lm .leaflet-control-attribution{font-size:9px}.lm-tap{inset:auto 0 30px 0}}
 .lm-key b{cursor:pointer}.lm-key b:after{content:' ▾'}.lm-key.shut b:after{content:' ▸'}.lm-key.shut div{display:none}
 .lm-key.shut b{margin:0}
+</style><style id="livemap-art">
+.lm .leaflet-container,.lm-map{background-color:#bccf9d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='%23a9bf86' fill-opacity='.55'%3E%3Ccircle cx='7' cy='9' r='1.4'/%3E%3Ccircle cx='31' cy='4' r='1'/%3E%3Ccircle cx='48' cy='20' r='1.6'/%3E%3Ccircle cx='18' cy='33' r='1.1'/%3E%3Ccircle cx='40' cy='44' r='1.3'/%3E%3Ccircle cx='9' cy='52' r='1'/%3E%3Ccircle cx='55' cy='55' r='1.1'/%3E%3C/g%3E%3Cg fill='%23cfdcb4' fill-opacity='.6'%3E%3Ccircle cx='24' cy='16' r='1.2'/%3E%3Ccircle cx='52' cy='36' r='1'/%3E%3Ccircle cx='30' cy='54' r='1.3'/%3E%3C/g%3E%3C/svg%3E")}
+.lm-rw{pointer-events:none}.lm-rw span{display:block;transform-origin:50% 50%;position:absolute;left:0;top:0;width:4em;margin:-0.6em 0 0 -2em;
+ text-align:center;font:700 1em/1.2 'Arial Narrow',Arial,sans-serif;color:#f5f4ef;letter-spacing:.02em}
+.lm-num span{display:inline-block;background:rgba(255,255,255,.88);border-radius:4px;padding:0 3px;line-height:14px;
+ box-shadow:0 0 0 1px rgba(20,33,61,.18);text-shadow:none}
+.lm-tw{pointer-events:none}.lm-tw span{position:absolute;transform:translate(-50%,-50%);background:#1d1d1b;color:#f2c200;
+ font:700 11px/1 Arial,sans-serif;padding:2px 4px;border-radius:2px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 </style><style>
 .gbx{margin:14px 0 22px;border:1px solid #F3C7A6;border-left:4px solid #FF6B2C;border-radius:12px;background:#FFF8EF;padding:12px 16px;max-width:760px}
 .gbx h2{margin:0 0 6px;font-size:17px;line-height:1.3}
@@ -212,7 +220,7 @@
 })();
 </script>
   <div class="tiles"><div class="tile"><b>133</b><span>gates mapped</span></div><div class="tile"><b>808</b><span>flights a day</span></div><div class="tile"><b>51,339</b><span>seats out a day</span></div><div class="tile"><b>70 min</b><span>median turn at the gate</span></div><div class="tile"><b>81</b><span>tows a week</span></div><div class="tile"><b>52%</b><span>departures on regional jets</span></div></div>
-  <figure class="lm" data-map="/airports/dtw-map.json?v=c6b78dbe" data-js="/vendor/leaflet-1.9.4/leaflet.js" data-css="/vendor/leaflet-1.9.4/leaflet.css" data-app="/livemap.js?v=5ca72407"><div class="lm-box"><img class="shot" src="https://chockwise.com/airports/dtw-gates.webp?v=83ffec0a" width="1600" height="900" loading="eager" fetchpriority="high" alt="Map of Detroit Airport (DTW) with all 133 gates colored by the airline that uses each most: Delta 83, American 8, United 8, 4 common use."></div><figcaption>Every gate at DTW, colored by the airline that holds it. <span class="lm-hint">Drag and zoom the map; click or tap a gate.</span></figcaption></figure>
+  <figure class="lm" data-map="/airports/dtw-map.json?v=c6b78dbe" data-js="/vendor/leaflet-1.9.4/leaflet.js" data-css="/vendor/leaflet-1.9.4/leaflet.css" data-app="/airports/livemap-art.js?v=3bd5fbea" data-art="/airports/dtw-map-art.json?v=454ef583"><div class="lm-box"><img class="shot" src="https://chockwise.com/airports/dtw-gates.webp?v=83ffec0a" width="1600" height="900" loading="eager" fetchpriority="high" alt="Map of Detroit Airport (DTW) with all 133 gates colored by the airline that uses each most: Delta 83, American 8, United 8, 4 common use."></div><figcaption>Every gate at DTW, colored by the airline that holds it. <span class="lm-hint">Drag and zoom the map; click or tap a gate.</span></figcaption></figure>
   <h2>Gates, seats and flights by airline at DTW</h2>
   <div class="tablewrap"><table>
     <tr><th>Airline</th><th>Gates held</th><th>Departures a day</th><th>Seats out a day</th><th>Share of seats</th>
