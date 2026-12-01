@@ -123,6 +123,14 @@
 @media (max-width:640px){.lm-box{aspect-ratio:4/3}.lm-key{font-size:12px;max-height:70%}.lm .leaflet-control-attribution{font-size:9px}.lm-tap{inset:auto 0 30px 0}}
 .lm-key b{cursor:pointer}.lm-key b:after{content:' ▾'}.lm-key.shut b:after{content:' ▸'}.lm-key.shut div{display:none}
 .lm-key.shut b{margin:0}
+</style><style id="livemap-art">
+.lm .leaflet-container,.lm-map{background-color:#bccf9d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='%23a9bf86' fill-opacity='.55'%3E%3Ccircle cx='7' cy='9' r='1.4'/%3E%3Ccircle cx='31' cy='4' r='1'/%3E%3Ccircle cx='48' cy='20' r='1.6'/%3E%3Ccircle cx='18' cy='33' r='1.1'/%3E%3Ccircle cx='40' cy='44' r='1.3'/%3E%3Ccircle cx='9' cy='52' r='1'/%3E%3Ccircle cx='55' cy='55' r='1.1'/%3E%3C/g%3E%3Cg fill='%23cfdcb4' fill-opacity='.6'%3E%3Ccircle cx='24' cy='16' r='1.2'/%3E%3Ccircle cx='52' cy='36' r='1'/%3E%3Ccircle cx='30' cy='54' r='1.3'/%3E%3C/g%3E%3C/svg%3E")}
+.lm-rw{pointer-events:none}.lm-rw span{display:block;transform-origin:50% 50%;position:absolute;left:0;top:0;width:4em;margin:-0.6em 0 0 -2em;
+ text-align:center;font:700 1em/1.2 'Arial Narrow',Arial,sans-serif;color:#f5f4ef;letter-spacing:.02em}
+.lm-num span{display:inline-block;background:rgba(255,255,255,.88);border-radius:4px;padding:0 3px;line-height:14px;
+ box-shadow:0 0 0 1px rgba(20,33,61,.18);text-shadow:none}
+.lm-tw{pointer-events:none}.lm-tw span{position:absolute;transform:translate(-50%,-50%);background:#1d1d1b;color:#f2c200;
+ font:700 11px/1 Arial,sans-serif;padding:2px 4px;border-radius:2px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 </style><style id="live-demo">nav a.live{background:var(--navy);color:#fff;padding:6px 11px 6px 9px;border-radius:9px;white-space:nowrap}nav a.live::before{content:"\25B6";color:var(--chock);font-size:.8em;margin-right:5px}@media (max-width:760px){nav{flex-wrap:wrap;row-gap:10px}}@media (max-width:560px){nav a.cta{display:none}}</style></head>
 <body>
 <header><div class="wrap">
@@ -202,18 +210,18 @@
 })();
 </script>
   <div class="tiles"><div class="tile"><b>5</b><span>gates mapped</span></div><div class="tile"><b>55</b><span>flights a day</span></div><div class="tile"><b>2,300</b><span>seats out a day</span></div><div class="tile"><b>48 min</b><span>median turn at the gate</span></div><div class="tile"><b>81%</b><span>departures on regional jets</span></div></div>
-  <figure class="lm" data-map="/airports/rdm-map.json?v=c7fa156d" data-js="/vendor/leaflet-1.9.4/leaflet.js" data-css="/vendor/leaflet-1.9.4/leaflet.css" data-app="/livemap.js?v=5ca72407"><div class="lm-box"><img class="shot" src="https://chockwise.com/airports/rdm-gates.webp?v=f72e99c0" width="1600" height="900" loading="eager" fetchpriority="high" alt="Map of Redmond/Bend Airport (RDM) with all 5 gates colored by the airline that uses each most: Alaska 2, United 1, Delta 1."></div><figcaption>Every gate at RDM, colored by the airline that holds it. <span class="lm-hint">Drag and zoom the map; click or tap a gate.</span></figcaption></figure>
+  <figure class="lm" data-map="/airports/rdm-map.json?v=c7fa156d" data-js="/vendor/leaflet-1.9.4/leaflet.js" data-css="/vendor/leaflet-1.9.4/leaflet.css" data-app="/airports/livemap-art.js?v=fbe0066c" data-art="/airports/rdm-map-art.json?v=71eae152"><div class="lm-box"><img class="shot" src="https://chockwise.com/airports/rdm-gates.webp?v=f72e99c0" width="1600" height="900" loading="eager" fetchpriority="high" alt="Map of Redmond/Bend Airport (RDM) with all 5 gates colored by the airline that uses each most: Alaska 2, United 1, Delta 1."></div><figcaption>Every gate at RDM, colored by the airline that holds it. <span class="lm-hint">Drag and zoom the map; click or tap a gate.</span></figcaption></figure>
   <h2>Gates, seats and flights by airline at RDM</h2>
   <div class="tablewrap"><table>
     <tr><th>Airline</th><th>Gates held</th><th>Departures a day</th><th>Seats out a day</th><th>Share of seats</th>
         <th>Seats per departure</th><th>Regional jets</th><th>Median turn</th></tr>
-    <tr><td><span class="chip" style="background:#4FB3E8"></span><a href="/airports/rdm/alaska">Alaska</a></td><td>2</td><td>13</td><td>1,023</td><td>44%</td><td>80</td><td>96%</td><td>43 min</td></tr><tr><td><span class="chip" style="background:#0033A0"></span><a href="/airports/rdm/united">United</a></td><td>1</td><td>5</td><td>747</td><td>32%</td><td>142</td><td>19%</td><td>68 min</td></tr><tr><td><span class="chip" style="background:#C8102E"></span><a href="/airports/rdm/delta">Delta</a></td><td>1</td><td>5</td><td>367</td><td>16%</td><td>76</td><td>100%</td><td>46 min</td></tr><tr><td><span class="chip" style="background:#A9B4BC"></span><a href="/airports/rdm/american">American</a></td><td>1</td><td>2</td><td>162</td><td>7%</td><td>65</td><td>100%</td><td>43 min</td></tr>
+    <tr><td><span class="chip" style="background:#4FB3E8"></span><a href="/airports/rdm/alaska">Alaska</a></td><td>2</td><td>13</td><td>1,023</td><td>44%</td><td>80</td><td>96%</td><td>43 min</td></tr><tr><td><span class="chip" style="background:#0033A0"></span><a href="/airports/rdm/united">United</a></td><td>1</td><td>5</td><td>747</td><td>32%</td><td>142</td><td>19%</td><td>69 min</td></tr><tr><td><span class="chip" style="background:#C8102E"></span><a href="/airports/rdm/delta">Delta</a></td><td>1</td><td>5</td><td>367</td><td>16%</td><td>76</td><td>100%</td><td>47 min</td></tr><tr><td><span class="chip" style="background:#A9B4BC"></span><a href="/airports/rdm/american">American</a></td><td>1</td><td>2</td><td>162</td><td>7%</td><td>65</td><td>100%</td><td>42 min</td></tr>
   </table></div>
   <p class="note">5 gates by airline + 0 common use + 0 with few or no flights = 5. Average of 12 full days, Oct 4 to Nov 25, 2026. Gates held = the airline flying the gate most (regional partners count as their brand); Seats are capacity, from each airline’s seat map per aircraft type.</p>
   
   <h2>On-time departures by airline at RDM</h2><p>81% of departures left the gate on time (less than 15 minutes after their scheduled time). Airlines with 10+ departures a day.</p><div class="tablewrap"><table><tr><th>Airline</th><th>Departures a day</th><th>On time</th><th>15+ min late</th></tr><tr><td><span class="chip" style="background:#4FB3E8"></span><a href="/airports/rdm/alaska">Alaska</a></td><td>13</td><td>82%</td><td>18%</td></tr></table></div><p class="note">On time = left the gate less than 15 minutes after its scheduled time. Average of 12 full days.</p>
   <h2>What size aircraft RDM’s gates handle</h2>
-  <div class="sizes"><div class="tile"><b>3</b><span>narrow-body (737, A320)</span></div><div class="tile"><b>2</b><span>regional jets only</span></div></div>
+  <div class="sizes"><div class="tile"><b>2</b><span>narrow-body (737, A320)</span></div><div class="tile"><b>3</b><span>regional jets only</span></div></div>
   <p class="note">Gates by the largest aircraft seen there at least twice. A gate that takes a wide-body also takes anything smaller.</p>
   <style>
   .label { display:inline-block; font-size:14px; color:var(--muted); background:#fff; border:1px solid var(--line);
