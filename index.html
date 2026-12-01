@@ -435,6 +435,9 @@
   .top-hero .buttons { margin-top: 32px; gap: 14px; }
   .top-hero .button { border-radius: 999px; font-size: 18px; padding: 14px 28px; }
   .top-hero .button.ghost { color: #fff; border-color: #fff; }
+  .top-hero .button.beat { background: #fff; border-color: #fff; color: var(--navy); }
+  .top-hero .button.beat::before { content: "\1F3C1"; margin-right: 8px; }
+  .top-hero .button.beat:hover { background: #E8EEF9; border-color: #E8EEF9; }
   .top-hero .button.ghost:hover { background: #fff; color: var(--navy); }
   .replay { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 20px; margin-bottom: 34px;
             background: rgba(11, 20, 38, .82); border: 1px solid rgba(255, 255, 255, .22); border-radius: 16px; color: #fff; text-decoration: none; }
@@ -511,6 +514,7 @@
           <a href="/airlines/">Airlines</a>
           <a href="/routes">Routes</a>
           <a href="https://app.chockwise.com/demo">See how it works</a>
+          <a href="https://app.chockwise.com/demo?beat">Beat the solver</a>
           <a class="cta" href="#contact">Request access</a>
         </nav>
       </header>
@@ -520,6 +524,7 @@
         <p class="top-sub">Every gate at every airport we cover: who uses it, how hard it works, and when it sits empty. Gate utilization, turn times and idle gaps from real flight data, for gate planning and allocation, with no cameras to install.</p>
         <div class="buttons">
           <a class="button demo" href="https://app.chockwise.com/demo">See how it works</a>
+          <a class="button beat" href="https://app.chockwise.com/demo?beat">Beat the solver</a>
           <a class="button ghost" href="#contact">Request access</a>
         </div>
       </div>
