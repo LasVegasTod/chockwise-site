@@ -447,18 +447,9 @@
   .top-hero .button.beat::before { content: "\1F3C1"; margin-right: 8px; }
   .top-hero .button.beat:hover { background: #E8EEF9; border-color: #E8EEF9; }
   .top-hero .button.ghost:hover { background: #fff; color: var(--navy); }
-  .replay { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 20px; margin-bottom: 34px;
-            background: rgba(11, 20, 38, .82); border: 1px solid rgba(255, 255, 255, .22); border-radius: 16px; color: #fff; text-decoration: none; }
-  .replay:hover { border-color: var(--chock); }
-  .replay .play { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--chock); flex: none; }
-  .replay .clock { font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 500; flex: none; }
-  .replay .track { position: relative; flex: 1 1 220px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .25); }
-  .replay .track i { position: absolute; left: 0; top: 0; height: 6px; width: 33%; border-radius: 3px; background: var(--chock); }
-  .replay .track b { position: absolute; left: 33%; top: -6px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; }
-  .replay .rlabel { font-size: 15px; color: #DCE3F2; }
   /* Free to explore in the hero (Todd, Dec 2, 2026: 'put this above the fold') */
   .hero-find { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px 32px; align-items: center;
-               background: #fff; color: var(--ink); border-radius: 16px; padding: 16px 22px; margin-bottom: 18px; }
+               background: #fff; color: var(--ink); border-radius: 16px; padding: 16px 22px; margin-bottom: 40px; }
   .hero-find .hf-say { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; }
   .hero-find .hf-say b { font-weight: 800; }
   .hero-find .explore-form { border-radius: 999px; }
@@ -559,12 +550,6 @@
           <div class="explore-try">Try <a class="chip" href="/airports/san">SAN</a><a class="chip" href="/airports/las">LAS</a><a class="chip" href="/airports/ord">ORD</a><a class="all" href="/airports/">All airports →</a></div>
         </div>
       </div>
-      <a class="replay" href="https://app.chockwise.com/demo/replay" aria-label="Play Gate Replay: Las Vegas on a typical weekday">
-        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#14213D"/></svg></span>
-        <span class="clock" aria-hidden="true">08:00</span>
-        <span class="track" aria-hidden="true"><i></i><b></b></span>
-        <span class="rlabel">Gate Replay · Las Vegas (LAS) · a typical weekday</span>
-      </a>
     </div>
   </section>
 
