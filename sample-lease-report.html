@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Gate Lease Compliance Report | Chockwise</title>
+<meta name="description" content="A sample of the Chockwise pilot report that checks each airline against an airport's minimum gate-use rule. The airport, airlines and numbers are made up.">
+<link rel="canonical" href="https://chockwise.com/sample-lease-report">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#14213D">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chockwise">
+<meta property="og:url" content="https://chockwise.com/sample-lease-report">
+<meta property="og:title" content="Sample Gate Lease Compliance Report | Chockwise">
+<meta property="og:description" content="A sample of the Chockwise pilot report that checks each airline against an airport's minimum gate-use rule. The airport, airlines and numbers are made up.">
+<meta property="og:image" content="https://chockwise.com/images/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@chockwise">
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M9YTYY1NMV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-M9YTYY1NMV');
+</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/app-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet"></noscript>
+<style>
+:root {
+  /* chockwise.com's own world, one theme: cream ground, navy ink, chock yellow.
+     Layout: a mock-up note, the For Airports block as it would sit on the page,
+     then the sample report as a sheet of paper on the cream ground. */
+  color-scheme: light;
+  --ground: #F6F4EE;
+  --paper: #FFFFFF;
+  --navy: #14213D;
+  --navy-2: #223258;
+  --chock: #F2B705;
+  --muted: #4A5468;
+  --rule: #E2DED3;
+  --on-navy: #DCE3F2;
+  --on-navy-2: #C3CCE0;
+  --meets: #1F7A4D;   --meets-bg: #E3F3EA;
+  --below: #B4232A;   --below-bg: #FBE6E6;
+  --unsure: #7A5B00;  --unsure-bg: #FCF1CC;
+  --display: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--ground); color: var(--navy); font-family: var(--display); line-height: 1.5; }
+a { color: inherit; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--chock); outline-offset: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { text-wrap: balance; }
+.num { font-variant-numeric: tabular-nums; }
+.kick { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; color: var(--muted); }
+
+
+.block { display: flex; flex-wrap: wrap; align-items: center; gap: 40px 64px; padding: 40px 0 64px; border-bottom: 1px solid var(--rule); }
+.block > div { flex: 1 1 400px; min-width: 0; }
+.block h2 { margin: 0 0 16px; font-size: clamp(28px, 3vw, 40px); line-height: 1.12; letter-spacing: -1px; font-weight: 800; }
+.block p.lede { margin: 0 0 22px; font-size: 18px; color: var(--muted); max-width: 34em; }
+.tools { border-top: 1px solid var(--rule); }
+.tools div { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.tools b { font-size: 17px; }
+.tools span { display: block; font-size: 16px; color: var(--muted); }
+.cta { display: inline-block; margin-top: 26px; text-decoration: none; background: var(--navy); color: #fff; font-weight: 700; font-size: 17px; padding: 14px 26px; border-radius: 999px; }
+.tile { background: var(--navy); color: #fff; border-radius: 22px; padding: 36px; }
+.tile .t1 { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--chock); margin-bottom: 6px; }
+.tile .t2 { font-size: 15px; color: var(--on-navy-2); margin-bottom: 24px; }
+.tile .foot { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.2); font-size: 15px; color: var(--on-navy-2); }
+
+/* bars against a threshold; scale 0 to 8 turns, so 6.0 sits at 75% */
+.bars { display: flex; flex-direction: column; gap: 14px; }
+.bar { display: grid; grid-template-columns: 84px 1fr 104px; align-items: center; gap: 14px; font-size: 16px; }
+.bar .nm { font-weight: 700; }
+.track { position: relative; height: 18px; border-radius: 4px; background: var(--navy-2); }
+.track i { display: block; height: 18px; border-radius: 4px; background: var(--chock); }
+.track::before { content: ""; position: absolute; left: 69.75%; width: 10.5%; top: -5px; bottom: -5px; background: rgba(255,255,255,.14); }
+.track::after { content: ""; position: absolute; left: 75%; top: -7px; bottom: -7px; width: 2px; background: #fff; }
+.bar .v { text-align: right; font-size: 14px; font-weight: 700; }
+.axis { display: grid; grid-template-columns: 84px 1fr 104px; gap: 14px; font-size: 12px; color: var(--on-navy-2); margin-top: 4px; }
+.axis span { position: relative; height: 16px; }
+.axis em { position: absolute; left: 75%; transform: translateX(-50%); font-style: normal; white-space: nowrap; }
+.sheet .track { background: #ECE8DD; }
+.sheet .track i { background: var(--navy); }
+.sheet .track::before { background: rgba(242,183,5,.35); }
+.sheet .track::after { background: var(--below); }
+.sheet .axis { color: var(--muted); }
+.sheet .bar.low .track i { background: var(--below); }
+.sheet .bar.mid .track i { background: #8A7A3A; }
+
+/* 2. the sample report */
+.sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; margin: 26px 0 72px; overflow: hidden; }
+.banner { background: var(--chock); padding: 12px 40px; font-size: 15px; font-weight: 700; }
+.head { padding: 36px 40px 28px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 20px 40px; justify-content: space-between; align-items: flex-end; }
+.head h1 { margin: 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.1; letter-spacing: -1px; font-weight: 800; max-width: 18em; }
+.head p { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
+.head .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.6px; }
+.sec { padding: 32px 40px; border-bottom: 1px solid var(--rule); }
+.sec:last-child { border-bottom: 0; }
+.sec h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -.4px; }
+.sec p.sub { margin: 0 0 20px; color: var(--muted); font-size: 16px; max-width: 46em; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; }
+.tiles > div { padding: 4px 24px 4px 0; }
+.tiles > div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
+.tiles .big { font-size: 48px; font-weight: 300; letter-spacing: -2px; line-height: 1; }
+.tiles .lab { margin-top: 8px; font-size: 15px; color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px 48px; }
+.quote { align-self: start; margin: 0; padding: 18px 22px; background: var(--ground); border-left: 4px solid var(--chock); font-size: 16px; }
+.quote cite { display: block; margin-top: 10px; font-style: normal; font-size: 14px; color: var(--muted); font-weight: 700; }
+dl { margin: 0; display: grid; grid-template-columns: 150px 1fr; gap: 0; font-size: 15px; }
+dt, dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+dt { font-weight: 700; }
+dd { color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 620px; }
+th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+td:first-child { white-space: nowrap; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.pill.ok { background: var(--meets-bg); color: var(--meets); }
+.pill.no { background: var(--below-bg); color: var(--below); }
+.pill.q { background: var(--unsure-bg); color: var(--unsure); }
+.months { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; align-items: end; position: relative; margin-top: 8px; padding-top: 34px; }
+.months::after { content: ""; position: absolute; left: 0; right: 0; bottom: 114px; border-top: 2px solid var(--below); font-size: 12px; font-weight: 700; color: var(--below); text-align: right; line-height: 1; padding-top: 0; transform: translateY(100%); height: 0; }
+.months::before { content: "minimum 6.0"; position: absolute; right: 0; bottom: 120px; font-size: 12px; font-weight: 700; color: var(--below); }
+.months div { text-align: center; font-size: 12px; line-height: 20px; color: var(--muted); }
+.months b { display: block; position: relative; line-height: 16px; margin-bottom: -24px; padding-top: 5px; color: #fff; font-variant-numeric: tabular-nums; }
+.months i { display: block; background: var(--navy); border-radius: 3px 3px 0 0; margin: 3px 0 4px; }
+.fine { font-size: 14px; color: var(--muted); max-width: 60em; margin: 16px 0 0; }
+ul.plain { margin: 0; padding-left: 20px; color: var(--muted); font-size: 16px; }
+ul.plain li { margin: 6px 0; }
+ul.plain b { color: var(--navy); }
+@media (max-width: 640px) {
+  .banner, .head, .sec { padding-left: 20px; padding-right: 20px; }
+  .tile { padding: 24px; }
+  .bar, .axis { grid-template-columns: 70px 1fr 62px; gap: 10px; }
+  .bar .v small { display: none; }
+  dl { grid-template-columns: 1fr; }
+  dt { border-bottom: 0; padding-bottom: 0; }
+  .tiles > div + div { border-left: 0; padding-left: 0; }
+  .tiles > div { padding: 10px 0; }
+}
+html { scroll-behavior: smooth; }
+.topnav { background: #F2B705; }
+.topnav nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; padding: 22px 0; }
+.topnav .links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 30px; font-size: 18px; font-weight: 500; }
+.topnav a { text-decoration: none; padding: 10px 0; }
+.intro { padding: 44px 0 0; max-width: 46em; }
+.intro h1 { margin: 0 0 14px; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -1.2px; font-weight: 800; }
+.intro p { margin: 0; font-size: 18px; color: var(--muted); }
+.head h2.t { margin: 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.1; letter-spacing: -1px; font-weight: 800; max-width: 18em; }
+</style>
+</head>
+<body>
+<main>
+<div class="topnav"><div class="wrap">
+<nav>
+<a href="/" style="display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: #14213D">
+<svg viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="Chockwise logo"><rect width="120" height="120" rx="26" fill="#14213D"/><circle cx="60" cy="56" r="30" fill="none" stroke="#FFFFFF" stroke-width="10"/><circle cx="60" cy="56" r="9" fill="#FFFFFF"/><path d="M26 96 L43 96 L26 79 Z" fill="#F2B705"/><path d="M94 96 L77 96 L94 79 Z" fill="#F2B705"/></svg>
+<span style="font-size: 26px; font-weight: 800; letter-spacing: -0.8px">chockwise</span>
+</a>
+<div class="links">
+<a href="/for-airlines" style="text-decoration: none; padding: 10px 0">For Airlines</a>
+<a href="/for-airports" style="text-decoration: none; padding: 10px 0">For Airports</a>
+<a href="/airports/" style="text-decoration: none; padding: 10px 0">Airports</a>
+<a href="/airlines/" style="text-decoration: none; padding: 10px 0">Airlines</a>
+<a href="/routes" style="text-decoration: none; padding: 10px 0">Routes</a>
+<a href="https://app.chockwise.com/demo" style="text-decoration: none; padding: 10px 0">Live Demo</a>
+<a href="/#contact" style="text-decoration: none; background: #14213D; color: #FFFFFF; font-weight: 700; padding: 11px 22px; border-radius: 999px">Request access</a>
+</div>
+</nav>
+</div></div>
+<div class="wrap">
+<div class="intro">
+<p class="kick"><a href="/for-airports#lease">For Airports</a> · Lease compliance · Pilot</p>
+<h1>Sample report: gate use against the lease rule</h1>
+<p>This is what an airport receives: each airline measured against the minimum gate-use rule in its lease, with the clause, the month-by-month trend and the flights behind every count.</p>
+</div>
+<article class="sheet">
+  <div class="banner">Sample report from a pilot product. The airport, the airlines, the clause and every number are made up to show the format.</div>
+
+  <div class="head">
+    <div>
+      <p class="kick">Gate use against the lease rule</p>
+      <h2 class="t">Example International Airport: minimum gate use, 2026</h2>
+      <p>Window 1 February to 31 October 2026 · 273 of 273 days counted · 62 preferential gates · 5 airlines</p>
+    </div>
+    <div class="logo">
+      <svg viewBox="0 0 120 120" width="34" height="34" role="img" aria-label="Chockwise logo"><rect width="120" height="120" rx="26" fill="#14213D"/><circle cx="60" cy="56" r="30" fill="none" stroke="#FFFFFF" stroke-width="10"/><circle cx="60" cy="56" r="9" fill="#FFFFFF"/><path d="M26 96 L43 96 L26 79 Z" fill="#F2B705"/><path d="M94 96 L77 96 L94 79 Z" fill="#F2B705"/></svg>
+      chockwise
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="tiles">
+      <div><div class="big num">3</div><div class="lab">airlines meet the rule</div></div>
+      <div><div class="big num" style="color:var(--below)">1</div><div class="lab">is below it, by 2 gates</div></div>
+      <div><div class="big num" style="color:var(--unsure)">1</div><div class="lab">is too close to call</div></div>
+      <div><div class="big num">223,430</div><div class="lab">arrivals and departures counted, each one listed</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>The rule being tested</h2>
+    <p class="sub">The rule is keyed from the agreement, not assumed. A result is released only after a second reader and the airport have confirmed this reading.</p>
+    <div class="two">
+      <blockquote class="quote">
+        Airline's average weighted turns per day per preferential use gate, from 1 February to 31 October of each year, must be equal to or greater than 6.0. Turns of the airline's affiliates count toward the airline's activity.
+        <cite>Example Airline Use and Lease Agreement, Section 4.5.1, page 22</cite>
+      </blockquote>
+      <dl>
+        <dt>A turn</dt><dd>An arrival and a departure at the gate, half a turn each. Empty aircraft moves do not count.</dd>
+        <dt>Weights</dt><dd>Loading-bridge gate 1.0, ground-boarded gate 0.5, wide-body on a loading bridge 1.7.</dd>
+        <dt>Whose flights</dt><dd>The airline and its regional affiliates.</dd>
+        <dt>If missed</dt><dd>The airport may recapture gates on 90 days' notice, given by 31 December.</dd>
+        <dt>Gate roster</dt><dd>The airport's own list of 62 gates, dated 15 January 2026.</dd>
+        <dt>Reading confirmed</dt><dd>Reviewed 9 November 2026. Confirmed by the airport 12 November 2026.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Result by airline</h2>
+    <p class="sub">Three airlines are clear of the minimum, one is below it and one sits inside the margin of error, where no verdict is given.</p>
+    <div class="bars" style="max-width:820px">
+      <div class="bar"><span class="nm">Airline A</span><span class="track"><i style="width:92.6%"></i></span><span class="v num">7.41</span></div>
+      <div class="bar"><span class="nm">Airline B</span><span class="track"><i style="width:86.5%"></i></span><span class="v num">6.92</span></div>
+      <div class="bar mid"><span class="nm">Airline C</span><span class="track"><i style="width:77.3%"></i></span><span class="v num">6.18</span></div>
+      <div class="bar low"><span class="nm">Airline D</span><span class="track"><i style="width:60.4%"></i></span><span class="v num">4.83</span></div>
+      <div class="bar"><span class="nm">Airline E</span><span class="track"><i style="width:88.1%"></i></span><span class="v num">7.05</span></div>
+    </div>
+    <div class="axis" style="max-width:820px"><span></span><span><em>minimum 6.0, shaded band = too close to call</em></span><span></span></div>
+
+    <div class="scroll" style="margin-top:28px">
+    <table>
+      <thead><tr><th>Airline</th><th class="r">Gates</th><th class="r">Arrivals + departures</th><th class="r">Wide-body share</th><th class="r">Weighted turns a gate a day</th><th class="r">Minimum</th><th>Result</th><th class="r">Gates it would meet with</th></tr></thead>
+      <tbody>
+        <tr><td><b>Airline A</b></td><td class="r">28</td><td class="r">108,410</td><td class="r">6%</td><td class="r">7.41</td><td class="r">6.0</td><td><span class="pill ok">Meets</span></td><td class="r">28 of 28</td></tr>
+        <tr><td><b>Airline B</b></td><td class="r">16</td><td class="r">58,400</td><td class="r">5%</td><td class="r">6.92</td><td class="r">6.0</td><td><span class="pill ok">Meets</span></td><td class="r">16 of 16</td></tr>
+        <tr><td><b>Airline C</b></td><td class="r">9</td><td class="r">30,360</td><td class="r">0%</td><td class="r">6.18</td><td class="r">6.0</td><td><span class="pill q">Inconclusive</span></td><td class="r">9 of 9</td></tr>
+        <tr><td><b>Airline D</b></td><td class="r">6</td><td class="r">15,280</td><td class="r">5%</td><td class="r">4.83</td><td class="r">6.0</td><td><span class="pill no">Below</span></td><td class="r">4 of 6</td></tr>
+        <tr><td><b>Airline E</b></td><td class="r">3</td><td class="r">10,980</td><td class="r">7%</td><td class="r">7.05</td><td class="r">6.0</td><td><span class="pill ok">Meets</span></td><td class="r">3 of 3</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fine">Inconclusive means the result is within the measured error of the minimum. The error comes from a 30-day check against the airport's own gate log, agreed before the first report.</p>
+  </div>
+
+  <div class="sec">
+    <h2>Airline D, month by month</h2>
+    <p class="sub">Airline D has been under the minimum since February and has fallen every month. This is the view an airport sees during the window, not after it.</p>
+    <div class="two">
+      <div>
+        <div class="months" role="img" aria-label="Airline D weighted turns per gate per day by month, February 5.6 falling to October 4.3, against a minimum of 6.0">
+          <div><b>5.6</b><i style="height:84px"></i>Feb</div>
+          <div><b>5.4</b><i style="height:81px"></i>Mar</div>
+          <div><b>5.1</b><i style="height:76px"></i>Apr</div>
+          <div><b>4.9</b><i style="height:74px"></i>May</div>
+          <div><b>4.7</b><i style="height:70px"></i>Jun</div>
+          <div><b>4.6</b><i style="height:69px"></i>Jul</div>
+          <div><b>4.5</b><i style="height:68px"></i>Aug</div>
+          <div><b>4.4</b><i style="height:66px"></i>Sep</div>
+          <div><b>4.3</b><i style="height:64px"></i>Oct</div>
+        </div>
+      </div>
+      <div class="scroll">
+        <table style="min-width:360px">
+          <thead><tr><th>Gate</th><th>Kind</th><th class="r">Weighted turns a day</th><th class="r">Days with no flight</th></tr></thead>
+          <tbody>
+            <tr><td><b>C10</b></td><td>Loading bridge</td><td class="r">6.4</td><td class="r">0</td></tr>
+            <tr><td><b>C11</b></td><td>Loading bridge</td><td class="r">6.1</td><td class="r">0</td></tr>
+            <tr><td><b>C12</b></td><td>Loading bridge</td><td class="r">5.6</td><td class="r">2</td></tr>
+            <tr><td><b>C13</b></td><td>Loading bridge</td><td class="r">5.2</td><td class="r">5</td></tr>
+            <tr><td><b>C14</b></td><td>Loading bridge</td><td class="r">3.4</td><td class="r">31</td></tr>
+            <tr><td><b>C15</b></td><td>Loading bridge</td><td class="r">2.3</td><td class="r">74</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="fine">Gates C14 and C15 carry the shortfall. Without them Airline D's other four gates average 5.8; the rule's own arithmetic says it would meet 6.0 with four gates' worth of its flying.</p>
+  </div>
+
+  <div class="sec">
+    <h2>The flights behind a number</h2>
+    <p class="sub">Every count traces to a flight. This is gate C15 on Tuesday 14 July 2026: 1.5 turns. The full list for the window comes with the report as a spreadsheet.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Flight</th><th>Movement</th><th>Aircraft</th><th>From / to</th><th class="r">At gate</th><th class="r">Counts as</th></tr></thead>
+      <tbody>
+        <tr><td><b>DD 1412</b></td><td>Arrival</td><td>737-800</td><td>from Denver</td><td class="r">08:52</td><td class="r">0.5</td></tr>
+        <tr><td><b>DD 1413</b></td><td>Departure</td><td>737-800</td><td>to Denver</td><td class="r">09:48</td><td class="r">0.5</td></tr>
+        <tr><td><b>DD 2207</b></td><td>Departure</td><td>A320</td><td>to Phoenix</td><td class="r">17:15</td><td class="r">0.5</td></tr>
+        <tr><td>Reposition</td><td>Empty aircraft towed on</td><td>A320</td><td></td><td class="r">15:40</td><td class="r">0</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>How far to trust it</h2>
+    <p class="sub">Each report states its own limits, so the airport and the airline read the same caveats.</p>
+    <ul class="plain">
+      <li><b>Where the gate comes from.</b> The gate on each flight is the one published for it in flight data, not a camera or a sensor.</li>
+      <li><b>Coverage.</b> A gate was known for 98.6% of this window's flights. Flights with no gate are listed, not guessed.</li>
+      <li><b>Checked against your records.</b> Before the first report, 30 days are compared flight by flight with the airport's own gate log. The margin of error comes from that check.</li>
+      <li><b>The roster is yours.</b> Which gates each airline leases comes from the airport's list, never from how the gates were used.</li>
+      <li><b>A screen, not a ruling.</b> The report shows where to look. The decision, and the airport's own records, stay with the airport.</li>
+    </ul>
+  </div>
+</article>
+</div>
+<!-- CTA + FOOTER -->
+<section style="background: #14213D; color: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px">
+<h2 style="margin: 0; flex: 1 1 420px; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -1px; font-weight: 800; max-width: 16em">Run the pilot on your own lease and gates.</h2>
+<a href="/#contact" style="text-decoration: none; background: #F2B705; color: #14213D; font-weight: 700; font-size: 19px; padding: 18px 34px; border-radius: 12px">Request access</a>
+</div>
+</section>
+</main>
+<div style="font-family: 'Archivo', system-ui, sans-serif; color: #14213D; background: #F6F4EE; line-height: 1.5"><section style="background: #0B1426; padding: 0 24px">
+<footer style="max-width: 1200px; margin: 0 auto; padding: 40px 0 36px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 30px; color: #C3CCE0; font-size: 15px">
+<span>© 2026 Chockwise LLC</span>
+<span style="display: flex; flex-wrap: wrap; gap: 8px 26px">
+<a href="/" style="text-decoration: none; padding: 10px 0">Home</a>
+<a href="/for-airlines" style="text-decoration: none; padding: 10px 0">For Airlines</a>
+<a href="/for-airports" style="text-decoration: none; padding: 10px 0">For Airports</a>
+<a href="/airports/" style="text-decoration: none; padding: 10px 0">Airports</a>
+<a href="/airlines/" style="text-decoration: none; padding: 10px 0">Airlines</a>
+<a href="/routes" style="text-decoration: none; padding: 10px 0">Routes</a>
+<a href="https://app.chockwise.com/demo" style="text-decoration: none; padding: 10px 0">Live Demo</a>
+<a href="/press" style="text-decoration: none; padding: 10px 0">Press</a>
+<a href="/privacy" style="text-decoration: none; padding: 10px 0">Privacy</a>
+<a href="/terms" style="text-decoration: none; padding: 10px 0">Terms</a>
+</span>
+</footer>
+<p style="max-width: 1200px; margin: 0 auto; padding: 0 0 32px; color: #A9B4CF; font-size: 13px">This sample is illustrative: the airport, airlines, agreement clause, flights and every number are made up. Lease compliance is a pilot product.</p>
+</section>
+</div>
+</body>
+</html>
