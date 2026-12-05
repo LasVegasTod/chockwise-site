@@ -68942,7 +68942,7 @@
  "JAX": {
   "allegiant": {
    "airport_short": "JAX",
-   "changed": "2026-12-04",
+   "changed": "2026-12-05",
    "code": "G4",
    "data": "2026-11-26",
    "deps_day": 0.9,
@@ -68958,7 +68958,7 @@
     "C6"
    ],
    "gone": false,
-   "hash": "da9a5f08d48c",
+   "hash": "ce38c6f5220e",
    "last_seen": "2026-11-30",
    "last_seen_str": "Nov 30, 2026",
    "name": "Allegiant Air",
@@ -68973,7 +68973,7 @@
   },
   "american": {
    "airport_short": "JAX",
-   "changed": "2026-12-04",
+   "changed": "2026-12-05",
    "code": "AA",
    "data": "2026-11-26",
    "deps_day": 27.0,
@@ -68995,7 +68995,7 @@
     "C10"
    ],
    "gone": false,
-   "hash": "62a47b71ab39",
+   "hash": "26e0e49ec424",
    "last_seen": "2026-12-04",
    "last_seen_str": "Dec 4, 2026",
    "name": "American Airlines",
@@ -69012,7 +69012,7 @@
   },
   "breeze": {
    "airport_short": "JAX",
-   "changed": "2026-12-04",
+   "changed": "2026-12-05",
    "code": "MX",
    "data": "2026-11-26",
    "deps_day": 3.0,
@@ -69029,7 +69029,7 @@
     "C5"
    ],
    "gone": false,
-   "hash": "ffd6bc393f04",
+   "hash": "d7b98c5bab58",
    "last_seen": "2026-12-03",
    "last_seen_str": "Dec 3, 2026",
    "name": "Breeze Airways",
@@ -69044,7 +69044,7 @@
   },
   "delta": {
    "airport_short": "JAX",
-   "changed": "2026-12-04",
+   "changed": "2026-12-05",
    "code": "DL",
    "data": "2026-11-26",
    "deps_day": 24.8,
@@ -69065,7 +69065,7 @@
     "A9"
    ],
    "gone": false,
-   "hash": "593996310253",
+   "hash": "2d143924e07c",
    "last_seen": "2026-12-03",
    "last_seen_str": "Dec 3, 2026",
    "name": "Delta Air Lines",
@@ -69082,7 +69082,7 @@
   },
   "frontier": {
    "airport_short": "JAX",
-   "changed": "2026-12-04",
+   "changed": "2026-12-05",
    "code": "F9",
    "data": "2026-11-26",
    "deps_day": 2.3,
@@ -69096,7 +69096,7 @@
     "C6"
    ],
    "gone": false,
-   "hash": "00ab63cefd21",
+   "hash": "3d1286ab2189",
    "last_seen": "2026-12-03",
    "last_seen_str": "Dec 3, 2026",
    "name": "Frontier Airlines",
@@ -69113,7 +69113,7 @@
   },
   "jetblue": {
    "airport_short": "JAX",
-   "changed": "2026-12-04",
+   "changed": "2026-12-05",
    "code": "B6",
    "data": "2026-11-26",
    "deps_day": 7.6,
@@ -69128,7 +69128,7 @@
     "A4"
    ],
    "gone": false,
-   "hash": "1bbb9575da26",
+   "hash": "cd8a4d4175e3",
    "last_seen": "2026-12-03",
    "last_seen_str": "Dec 3, 2026",
    "name": "JetBlue",
@@ -69144,7 +69144,7 @@
   },
   "southwest": {
    "airport_short": "JAX",
-   "changed": "2026-12-04",
+   "changed": "2026-12-05",
    "code": "WN",
    "data": "2026-11-26",
    "deps_day": 12.5,
@@ -69162,7 +69162,7 @@
     "C4"
    ],
    "gone": false,
-   "hash": "dcd64d52eb4f",
+   "hash": "f3dd2ecbbf2f",
    "last_seen": "2026-12-03",
    "last_seen_str": "Dec 3, 2026",
    "name": "Southwest Airlines",
@@ -69179,7 +69179,7 @@
   },
   "sun-country": {
    "airport_short": "JAX",
-   "changed": "2026-11-28",
+   "changed": "2026-12-05",
    "code": "SY",
    "data": "2026-11-26",
    "deps_day": 0.2,
@@ -69190,7 +69190,7 @@
     "A1"
    ],
    "gone": false,
-   "hash": "af11a66ee1c2",
+   "hash": "0e21e0cd3948",
    "last_seen": "2026-11-27",
    "last_seen_str": "Nov 27, 2026",
    "name": "Sun Country Airlines",
@@ -69205,7 +69205,7 @@
   },
   "united": {
    "airport_short": "JAX",
-   "changed": "2026-12-04",
+   "changed": "2026-12-05",
    "code": "UA",
    "data": "2026-11-26",
    "deps_day": 16.4,
@@ -69223,7 +69223,7 @@
     "A10"
    ],
    "gone": false,
-   "hash": "4cf928bad1ef",
+   "hash": "3745c82a998d",
    "last_seen": "2026-12-03",
    "last_seen_str": "Dec 3, 2026",
    "name": "United Airlines",
