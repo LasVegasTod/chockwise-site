@@ -1,6 +1,6 @@
 # Chockwise
 
-> Airport gate data by airline, from flight data: how many gates each airline has at 266 airports, which terminal it uses, departures a day and nonstop routes. Data as of Dec 3, 2026.
+> Airport gate data by airline, from flight data: how many gates each airline has at 266 airports, which terminal it uses, departures a day and nonstop routes. Data as of Dec 4, 2026.
 
 How we count: a gate is an airline's when that airline (including its regional partners) flies at least 70% of the arrivals and departures there over the data window shown on each page. Gates no airline dominates are "common use". Counts on the airport page and the airline-at-airport page are always the same number. Each page says the days its numbers come from.
 
@@ -39,6 +39,6 @@ How we count: a gate is an airline's when that airline (including its regional p
 - [Singapore (SIN)](https://chockwise.com/airports/sin): 131 gates; Singapore Airlines 23 (Terminal 3)
 - [Las Vegas (LAS)](https://chockwise.com/airports/las): 108 gates; Southwest 37 (Terminal 1)
 - [Jakarta (CGK)](https://chockwise.com/airports/cgk): 78 gates; Garuda 12 (Terminal 3)
+- [Newark (EWR)](https://chockwise.com/airports/ewr): 104 gates; United 80 (Terminal C)
 - [Dubai (DXB)](https://chockwise.com/airports/dxb): 117 gates; Emirates 68 (Terminal 3)
-- [Newark (EWR)](https://chockwise.com/airports/ewr): 104 gates; United 79 (Terminal C)
 - [Boston (BOS)](https://chockwise.com/airports/bos): 105 gates; JetBlue 27 (Terminal C)
