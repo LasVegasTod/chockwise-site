@@ -58,6 +58,17 @@ body.docking #clr{display:none !important}
 #bigspd b{font-size:60px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}#bigspd u{text-decoration:none;font-size:20px;color:var(--mute);margin-left:5px}#bigspd span{display:block;font-size:13px;color:var(--chock);min-height:17px}
 body.starting #bigspd{display:none}
 #clr .caret{display:inline-block;width:9px;height:19px;background:var(--chock);margin-left:2px;vertical-align:-3px;animation:caret .5s steps(1) infinite}@keyframes caret{50%{opacity:0}}
+#paused{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(11,18,36,.94);border:2px solid var(--chock);border-radius:14px;padding:18px 34px;text-align:center;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#paused b{display:block;font-size:34px;letter-spacing:4px;color:var(--chock)}#paused span{font-size:14px;color:var(--mute)}
+body.paused #paused{display:block}
+#again{display:none;position:fixed;left:50%;bottom:52px;transform:translateX(-50%);width:min(660px,calc(100vw - 24px));box-sizing:border-box;background:var(--panel);border:2px solid var(--chock);border-radius:14px;padding:14px 16px 16px;text-align:center;z-index:25;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#again h3{margin:0 0 3px;font-size:24px;color:var(--chock)}#again p{margin:0 0 12px;font-size:13.5px;color:var(--mute)}
+#again .ag{display:flex;gap:10px}#again button{flex:1;padding:12px 8px;font-size:15px;font-weight:700;line-height:1.3;cursor:pointer}
+#again button small{display:block;font-weight:500;font-size:12px;opacity:.85}
+#again button.main{background:var(--chock);color:#14213D;border-color:var(--chock)}
+body.scored #again{display:block}body.scored #keys,body.scored #bigspd{display:none !important}
+body.starting #again,body.starting #paused{display:none !important}
+@media (max-width:760px){#again .ag{flex-direction:column}}
 #clr b{color:var(--chock)}#clr span{margin-right:3px}#clr .done{color:var(--good)}#clr .next{color:#fff;font-weight:600}#clr.off{border-left-color:var(--bad)}#clr .warn2{color:var(--bad);display:block;margin-top:2px;font-size:15px}
 #dock{position:fixed;top:14px;left:334px;width:226px;background:#050505;border:3px solid #2a2a2a;border-radius:10px;padding:8px 10px 10px;display:none;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ffb000}
 #dock .dk-type{font-size:13px;letter-spacing:1px;color:#ffd166}
@@ -229,9 +240,14 @@ button.arm{background:#7c2d12;border-color:#c2410c}
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
 </div>
-<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute)">W / S: 1 knot a press, or hold · hold A or D to steer, or drag the tiller</span></div>
+<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute)">W / S: 1 knot a press, or hold · hold A or D to steer, or drag the tiller · P pauses</span></div>
 <div id="msg"></div>
 <div id="clr"></div>
+<div id="paused"><b>PAUSED</b><span>Press P to carry on</span></div>
+<div id="again"><h3>Try again?</h3><p>Same taxi, or pick any other airport or airplane.</p><div class="ag">
+  <button id="ag-same" class="main">Same again<small>this airport, this plane</small></button>
+  <button id="ag-ap">Another airport<small id="ag-apn"></small></button>
+  <button id="ag-pl">Another plane<small id="ag-pln"></small></button></div></div>
 <div id="bigspd"><b id="bs-v">0</b><u>kt</u><span id="bs-set"></span></div>
 <div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-spd" id="dk-spd"></div><div class="dk-fast" id="dk-fast">TOO FAST</div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
 <div id="zoom"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zc" title="Centre on the plane">◎</button><button id="fs" title="Full screen (F)">⛶</button></div>
@@ -591,7 +607,7 @@ var GATE_MAX_KT = 5;
 function ramp(v, full, zero) { return v <= full ? 1 : v >= zero ? 0 : (zero - v) / (zero - full); }
 function grade(k, route) {
   var stopErr = k.d < 0 ? -k.d * 2 : k.d;                // past the stop point counts double
-  var park = 15 * ramp(stopErr, 0.1, 2) + 15 * ramp(Math.abs(k.lat), 0.1, 1.5) + 10 * ramp(Math.abs(k.hdg), 1, 8);
+  var park = 20 * ramp(stopErr, 0.1, 2) + 20 * ramp(Math.abs(k.mlat), 0.1, 1.5);      // the stop point, and the main gear on the centre line
   var done = S.steps.length ? S.steps.filter(function (s) { return s.done; }).length / S.steps.length : 1;
   var taxi = (route ? 20 : 10 * done * (S.offEver ? 0.5 : 1)) + 15 * (S.minM == null ? 1 : 1 - ramp(S.minM, 0, 2)) + 15 * (S.offN ? ramp(S.offSum / S.offN, 1.5, 6) : 1);
   var speed = 10 * ramp(S.fastGate, 0.5, 6);
@@ -603,7 +619,8 @@ function grade(k, route) {
 function docking(st) {
   if (!S.stop) return null;
   var dx = S.stop.x - st[0], dy = S.stop.y - st[1];
-  return {d: dx * S.stop.ux + dy * S.stop.uy, lat: S.stop.ux * -dy - S.stop.uy * -dx,
+  var p = P(), mdx = dx + Math.cos(st[2]) * (p.wb - p.mainX), mdy = dy + Math.sin(st[2]) * (p.wb - p.mainX);      // from the main gear's middle
+  return {d: dx * S.stop.ux + dy * S.stop.uy, lat: S.stop.ux * -dy - S.stop.uy * -dx, mlat: S.stop.ux * -mdy - S.stop.uy * -mdx,
           hdg: Math.atan2(Math.sin(st[2] - Math.atan2(S.stop.uy, S.stop.ux)), Math.cos(st[2] - Math.atan2(S.stop.uy, S.stop.ux))) / DEG};
 }
 // An auto run to a gate ends with the nose gear on the stop point, whichever part of the plane follows the line.
@@ -690,7 +707,7 @@ function record(st) {
   var m = Math.min(o.margL, o.margR);
   if (S.stop && Math.hypot(S.stop.x - st[0], S.stop.y - st[1]) < 150) return o;      // the gate area has no drawn edge to measure against
   if (S.minM == null || m < S.minM) S.minM = m;
-  if (S.mode === "manual" && S.v > 0.3 && S.path && S.at > 0) { S.offSum += o.off; S.offN++; }      // how near the centre line the nose gear stayed
+  if (S.mode === "manual" && S.v > 0.3 && S.path && S.at > 0) { var mg = o.at(p.mainX, 0); S.offSum += offLine(mg[0], mg[1]); S.offN++; }      // how near the centre line the main gear stayed (never the nose gear: Todd)
   return o;
 }
 function tick(dt) {
@@ -764,10 +781,10 @@ function draw() {
     cx.strokeStyle = "#ffe14d"; cx.lineWidth = Math.max(0.45, px(2.2)); poly(S.path.show.slice(30)); cx.stroke();
   }
   if (S.path && S.hint) {                               // follow the greens: centre line lights along the cleared route, lit ahead of the plane
-    var gp = S.path.pts, every = Math.round(GREEN_EVERY_M / STEP), gr = Math.max(0.55, px(3));
+    var gp = S.path.pts, every = Math.round(GREEN_EVERY_M / STEP), gr = Math.max(0.4, px(2.1));
     for (var gi = Math.ceil(((S.at || 0) + 6 / STEP) / every) * every; gi < gp.length * (S.lit == null ? 1 : S.lit); gi += every) {
-      cx.fillStyle = "rgba(61,240,138,.28)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr * 2.1, 0, 7); cx.fill();
-      cx.fillStyle = "#3df08a"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr, 0, 7); cx.fill();
+      cx.fillStyle = "rgba(61,240,138,.14)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr * 1.7, 0, 7); cx.fill();
+      cx.fillStyle = "rgba(61,240,138,.85)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr, 0, 7); cx.fill();
     }
   }
   if (S.lights && S.scale > 0.6) {
@@ -921,7 +938,7 @@ function guidance(st, o, dt) {
     return j ? w : w.charAt(0).toUpperCase() + w.slice(1);
   }).join(" ") + (S.steps.length ? " to " : "Taxi to gate ") + S.gate.ref;
   var typing = S.typed != null && S.typed < said.length;
-  if (typing && document.body.className !== "starting") S.typed += dt * TYPE_CPS;
+  if (typing && !document.body.classList.contains("starting")) S.typed += dt * TYPE_CPS;
   if (!typing && S.lit != null) { S.lit += dt / GREENS_ON_S; if (S.lit >= 1) S.lit = S.typed = null; }
   var h = "<b>" + CALLSIGN + ", Ground:</b> " + (typing ? esc(said.slice(0, Math.floor(S.typed))) + '<i class="caret"></i>' : "") + (typing ? [] : S.steps).map(function (s, j) {
     var words = s.cross ? "Cross " + s.ref : (s.turn ? s.turn + " on " : "") + s.ref;
@@ -935,7 +952,7 @@ function guidance(st, o, dt) {
   var dist = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]);
   // the docking display
   var seen = dist < 110 && Math.abs(k.lat) < 25 && k.d > -8;
-  dock.style.display = seen ? "block" : "none"; if (document.body.className !== "starting") document.body.className = seen ? "docking" : "";
+  dock.style.display = seen ? "block" : "none"; if (!document.body.classList.contains("starting")) document.body.classList.toggle("docking", seen);
   if (!seen) return;
   var gs = S.mode === "manual" ? S.v : S.running ? (S.autoV || 0) * KT : 0, stopped = gs < 0.03;
   el("dk-type").textContent = S.variant + " · GATE " + S.gate.ref;
@@ -962,14 +979,15 @@ function guidance(st, o, dt) {
     S.scored = '<div class="dk-grade"><b>' + g.total + '</b><i style="color:' + g.color + '">' + g.letter + "</i></div>" +
       "<table><tr><td>Parking</td><td>" + g.park + " / 40</td></tr><tr><td>Taxi</td><td>" + g.taxi + " / 50</td></tr><tr><td>Speed at the gate</td><td>" + g.speed + " / 10</td></tr></table><small>" +
       (k.d < -0.05 ? (-k.d).toFixed(1) + " m past the stop point" : k.d > 0.05 ? k.d.toFixed(1) + " m short of the stop point" : "On the stop point") + " · " +
-      (a < 0.05 ? "on the line" : a.toFixed(1) + " m " + (k.lat > 0 ? "left" : "right") + " of the line") + " · " + Math.abs(k.hdg).toFixed(0) + "° off its heading<br>" +
+      (Math.abs(k.mlat) < 0.05 ? "main gear on the centre line" : "main gear " + Math.abs(k.mlat).toFixed(1) + " m " + (k.mlat > 0 ? "left" : "right") + " of the centre line") + "<br>" +
       "Clearance " + (route ? "followed" : "not followed") + (S.minM == null ? "" : " · closest main tire to an edge: " + (S.minM < 0 ? "over by " + (-S.minM).toFixed(1) : S.minM.toFixed(1)) + " m") +
-      (S.offN ? " · nose gear " + (S.offSum / S.offN).toFixed(1) + " m off the line on average" : "") +
+      (S.offN ? " · main gear " + (S.offSum / S.offN).toFixed(1) + " m off the centre line on average" : "") +
       (S.fastGate > 0.3 ? "<br>Over " + GATE_MAX_KT + " kt at the gate for " + S.fastGate.toFixed(0) + " s" : "") + "</small>";
   }
   if (S.scored && (!stopped || S.mode !== "manual")) S.scored = S.mode === "manual" && k.d < 3 ? S.scored : null;
   if (S.scored && !stopped) S.scored = null;
   res.style.display = S.scored ? "block" : "none";
+  document.body.classList.toggle("scored", !!S.scored);
   if (S.scored && res.dataset.h !== S.scored) { res.innerHTML = S.scored; res.dataset.h = S.scored; }
 }
 function faster(by) {
@@ -1084,7 +1102,7 @@ function pickGate(ref) {
 function where() {
   var near = nearestOnLines(S.start.x, S.start.y, null);
   el("sub").textContent = D.name + (near && near.ref ? " · taxiway " + near.ref : "");
-  if (document.body.className === "starting") return;
+  if (document.body.classList.contains("starting")) return;
   try { history.replaceState(null, "", "?airport=" + D.code.toLowerCase() + "&plane=" + encodeURIComponent(S.variant)); } catch (e) {}
 }
 function say(text) { el("msg").textContent = text; el("msg").style.display = text ? "block" : "none"; }
@@ -1235,6 +1253,18 @@ function build() {
   ts.addEventListener("pointerdown", function (e) { ts.setPointerCapture(e.pointerId); S.drag = true; S.tilShown = true; tillerHint(false); steer(e); });
   ts.addEventListener("pointermove", function (e) { if (S.drag) steer(e); });
   ts.addEventListener("pointerup", function () { S.drag = false; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
+  function pause(on) { S.paused = on; S.held = null; document.body.classList.toggle("paused", on); }
+  function again(what) {
+    pause(false);
+    if (what === "same") { var v = el("route").value; if (v.charAt(0) === "m") startMission(+v.slice(1), true); else reset(); return; }
+    el("tostart").click();
+    el("st-plane").value = S.variant;
+    if (what === "ap") { el("st-change").click(); } else el("st-plane").focus();
+  }
+  el("ag-same").onclick = function () { again("same"); }; el("ag-ap").onclick = function () { again("ap"); }; el("ag-pl").onclick = function () { again("pl"); };
+  el("ag-apn").textContent = BOOT.airports.length > 1 ? BOOT.airports.length + " airports to choose from" : "";
+  if (BOOT.airports.length < 2) el("ag-ap").style.display = "none";
+  el("ag-pln").textContent = PLANE_LIST.length + " airplanes, 737 to A380";
   window.addEventListener("keydown", function (e) {
     if (e.target.tagName === "INPUT" && /^(text|search|number)$/.test(e.target.type)) return;
     if (el("start").className === "on") return;
@@ -1242,6 +1272,8 @@ function build() {
     if (k === "ArrowUp") k = "w"; if (k === "ArrowDown") k = "s";
     var cap = el("keys").querySelector('kbd[data-k="' + (k === "ArrowLeft" ? "a" : k === "ArrowRight" ? "d" : k) + '"]');
     if (cap) { cap.className = "on"; setTimeout(function () { if (!S.key[k]) cap.className = ""; }, 180); }
+    if (k === "p") { e.preventDefault(); if (!e.repeat) pause(!S.paused); return; }
+    if (S.paused) return;
     if (S.mode === "manual" && !S.tilShown && /^(w|a|s|d| |ArrowLeft|ArrowRight)$/.test(k)) tillerHint(true);
     if (k === "w" || k === "s") {                       // a knot a press, in either mode
       e.preventDefault(); if (e.repeat) return;
@@ -1266,10 +1298,10 @@ function build() {
 var lastT = 0;
 // The view follows the plane and sizes itself: wide on a straight, closer in a turn (or just before one on the
 // route), closest on the lead-in line.  A zoom by hand switches it off until the centre button or a new start.
-var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 7.5;      // W or S held: after a pause, a knot every so often
-var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 1.5, ZOOM_GATE = 8.5, ZOOM_STOP = 12.5, GATE_VIEW_M = 170, AHEAD_M = 110;
+var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15;      // W or S held: after a pause, a knot every so often
+var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 8.5, ZOOM_STOP = 12.5, GATE_VIEW_M = 170, AHEAD_M = 110;
 function autoZoom(st, dt) {
-  if (document.body.className === "starting") { S.scale += (START_PAGE_ZOOM - S.scale) * Math.min(1, dt * 2); return; }     // the airport, behind the start page
+  if (document.body.classList.contains("starting")) { S.scale += (START_PAGE_ZOOM - S.scale) * Math.min(1, dt * 2); return; }     // the airport, behind the start page
   if (S.userZoom) return;
   // one zoom for the whole taxi, wide enough to see the next turn; closer only on the lead-in line
   var want = driveZoom();
@@ -1300,6 +1332,7 @@ function driveZoom() { return W < 760 ? DRIVE_ZOOM * 0.6 : DRIVE_ZOOM; }
 function frame(t) {
   var dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   if (!D) { requestAnimationFrame(frame); return; }
+  if (S.paused) dt = 0;
   S.pad = null;
   if (S.mode === "manual" && navigator.getGamepads) { var g = navigator.getGamepads()[0]; if (g && Math.abs(g.axes[0]) > 0.06) S.pad = g.axes[0]; }
   tick(dt);
@@ -1309,7 +1342,7 @@ function frame(t) {
   if (S.path) { var gp = S.path.pts, gb = 1e9, ga = S.at || 0; for (var gi = 0; gi < gp.length; gi += 2) { var gd = (gp[gi][0] - st[0]) * (gp[gi][0] - st[0]) + (gp[gi][1] - st[1]) * (gp[gi][1] - st[1]); if (gd < gb) { gb = gd; ga = gi; } } S.at = gb < 3600 ? Math.max(S.at || 0, ga) : (S.at || 0); }
   el("bs-v").textContent = Math.round(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0) / KT);
   el("bs-set").textContent = S.mode === "manual" ? "set " + S.tgt + " kt · W / S" : "";
-  if (S.follow) { var mid = P().wb / 2; S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid; if (document.body.className === "starting" || !overview(st, dt)) autoZoom(st, dt); }
+  if (S.follow) { var mid = P().wb / 2; S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid; if (document.body.classList.contains("starting") || !overview(st, dt)) autoZoom(st, dt); }
   if (S.hup) S.rot = st[2] - Math.PI / 2;
   else {
     // in the gate area the map turns so the plane's nose points up the screen; north up again elsewhere
