@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Taxi Demo: airliner main gear tracking | Powered by Chockwise</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="An interactive top-down taxi demonstration of airliners (Boeing 787, 777, 737, Airbus A320, A350 and others) on real airport taxiway centre lines, with an airport menu and an aircraft list. It draws the cockpit, nose gear and main gear tire tracks through a turn and reads out how close the main gear tires come to the pavement edge and edge lights. Auto taxi keeps the nose gear, the cockpit or the main gear on the line, and a virtual tiller lets you steer it yourself. Dark airfield map with a control panel; a main gear tracking and oversteer trainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--navy:#14213D;--chock:#F2B705;--ink:#e8ecf3;--mute:#9aa6b8;--panel:rgba(16,24,44,.94);--line:#2b3a5c;
+  --cock:#38bdf8;--nose:#facc15;--main:#f472b6;--wing:#a3e635;--bad:#f87171;--good:#4ade80}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1420;color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+canvas#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#panel{position:fixed;left:10px;top:10px;bottom:10px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+#panel header{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+#panel h1{margin:0;font-size:17px;letter-spacing:.2px}
+#panel h1 span{color:var(--chock)}
+#panel .sub{color:var(--mute);font-size:12px;margin-top:2px}
+#scroll{overflow:auto;padding:10px 14px 14px;flex:1}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute);margin:14px 0 6px}
+h2:first-child{margin-top:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:var(--ink);background:#1c2947;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+button:hover{border-color:#4a5d8a}
+button.on{background:var(--chock);border-color:var(--chock);color:#14213D;font-weight:600}
+button.go{background:#166534;border-color:#22803f;font-weight:600}
+.seg button{flex:1;min-width:0}
+.col button{display:block;width:100%;text-align:left;margin-bottom:6px}
+.col button small{display:block;color:var(--mute);font-size:11.5px;font-weight:400}
+.col button.on small{color:#3b3413}
+select,input[type=number]{font:inherit;color:var(--ink);background:#1c2947;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+label.chk{display:flex;align-items:center;gap:7px;margin:4px 0;color:#cfd7e6}
+.row{display:flex;align-items:center;gap:8px}
+.row input[type=range]{flex:1}
+.read{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-variant-numeric:tabular-nums}
+.read b{font-weight:600;text-align:right}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--chock)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+td,th{padding:4px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--mute);font-weight:500}
+.note{color:var(--mute);font-size:12px;margin:6px 0 0}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:#cfd7e6}
+.geo{display:grid;grid-template-columns:1fr 84px;gap:5px 8px;align-items:center;margin-top:8px;font-size:12.5px}
+#tiller{position:fixed;right:16px;bottom:54px;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;display:none;user-select:none}
+#tiller svg{display:block;width:100%;touch-action:none;cursor:grab}
+#tiller .row{justify-content:space-between;font-variant-numeric:tabular-nums}
+#brand{position:fixed;right:16px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;color:#cfd7e6;text-decoration:none}
+#brand b{color:var(--chock)}
+#clr{position:fixed;top:12px;left:calc(50% + 40px);transform:translateX(-50%);max-width:min(560px,calc(100vw - 640px));background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--chock);border-radius:10px;padding:8px 12px;display:none;font-size:13.5px}
+#clr b{color:var(--chock)}#clr .done{color:var(--good)}#clr .next{color:#fff;font-weight:600}#clr.off{border-left-color:var(--bad)}#clr .warn2{color:var(--bad);display:block;margin-top:2px}
+#dock{position:fixed;top:74px;left:calc(50% + 40px);transform:translateX(-50%);width:210px;background:#050505;border:3px solid #2a2a2a;border-radius:10px;padding:8px 10px 10px;display:none;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ffb000}
+#dock .dk-type{font-size:13px;letter-spacing:1px;color:#ffd166}
+#dock .dk-lat{font-size:26px;height:34px;line-height:34px;letter-spacing:2px}
+#dock .dk-d{font-size:44px;font-weight:700;line-height:1.05;min-height:48px}
+#dock .dk-d.stop{color:#ff3b30}#dock .dk-d.ok{color:#4ade80}
+#dock .dk-sub{font-size:12px;color:#c98a00;min-height:16px}
+#dock .dk-res{font:12.5px/1.45 system-ui,sans-serif;color:#e8ecf3;text-align:left;margin-top:6px;border-top:1px solid #333;padding-top:6px;display:none}
+#tiller .thr{display:flex;align-items:center;gap:8px;margin-top:6px}
+#tiller .thr input{flex:1}
+#brk{width:100%;margin-top:6px;background:#7f1d1d;border-color:#b91c1c;font-weight:700;touch-action:none}
+#brk.on{background:#ef4444}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:none;z-index:6}
+#fine{font-size:11px;margin-top:6px}
+button.arm{background:#7c2d12;border-color:#c2410c}
+#hud{position:fixed;right:16px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:230px}
+#toggle{display:none;position:fixed;left:10px;top:10px;z-index:5}
+#zoom{position:fixed;right:16px;top:270px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:38px;height:38px;padding:0;font-size:18px}
+@media (max-width:760px){
+  #fine{display:none}
+  #clr{top:auto;bottom:52px;left:10px;right:10px;transform:none;max-width:none}
+  #dock{top:150px;left:50%;width:170px}
+  #dock .dk-d{font-size:34px;min-height:38px}
+  #panel{z-index:4}
+  #panel.open ~ #hud{display:none}
+  #panel{width:auto;right:10px;bottom:auto;max-height:62%;top:52px;display:none}
+  #panel.open{display:flex}
+  #toggle{display:block}
+  #hud{top:10px;right:10px;min-width:0;font-size:12.5px;padding:8px 10px}
+  #zoom{top:auto;bottom:54px;right:auto;left:10px}
+  #tiller{right:10px;width:190px}
+}
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+<button id="toggle">☰ Controls</button>
+<div id="panel">
+  <header><h1>Taxi <span>Demo</span></h1><div class="sub" id="sub">Loading…</div></header>
+  <div id="scroll">
+    <h2>Airport</h2>
+    <select id="airport"></select>
+    <h2>Aircraft</h2>
+    <select id="plane"></select>
+
+    <h2>Who is steering</h2>
+    <div class="col" id="modes">
+      <button data-m="cockpit">Auto: cockpit on the line<small>What it looks like from the seat</small></button>
+      <button data-m="nose">Auto: nose gear on the line<small>The main gear cuts inside the turn</small></button>
+      <button data-m="main">Auto: main gear centred on the line<small>Shows where the nose has to go (oversteer)</small></button>
+      <button data-m="manual">You: tiller, thrust and brakes<small>← → steer, ↑ ↓ thrust, hold Space to brake</small></button>
+    </div>
+
+    <h2>Where</h2>
+    <select id="route"></select>
+    <p class="note" id="routenote"></p>
+    <select id="gate" style="margin-top:8px"></select>
+    <div class="seg" style="margin-top:8px"><button id="place">Move the plane</button><button id="flip">Turn it around</button></div>
+
+    <h2>Run</h2>
+    <div class="seg"><button class="go" id="go">▶ Taxi</button><button id="reset">Reset</button></div>
+    <div class="row" id="spdrow" style="margin-top:8px"><span>Speed</span><input type="range" id="spd" min="0" max="30" step="1" value="10"><b id="spdv">10 kt</b></div>
+    <div class="seg" style="margin-top:8px"><button id="cmp">Compare all three auto modes</button></div>
+    <div id="cmpout"></div>
+
+    <h2>Show</h2>
+    <label class="chk"><input type="checkbox" id="follow" checked> Follow the plane</label>
+    <label class="chk"><input type="checkbox" id="hup"> Heading up</label>
+    <label class="chk"><input type="checkbox" id="lights" checked> Edge lights</label>
+    <label class="chk"><input type="checkbox" id="wing"> Wingtip tracks</label>
+    <label class="chk"><input type="checkbox" id="body" checked> Airplane outline</label>
+    <label class="chk"><input type="checkbox" id="hint" checked> Route line (a hint when you are steering)</label>
+
+    <details><summary>Airplane dimensions</summary>
+      <div class="geo" id="geo"></div>
+      <p class="note" id="src"></p>
+    </details>
+    <details><summary>About the picture</summary>
+      <p class="note">Taxiway centre lines, runways and aprons are OpenStreetMap's. Pavement edges are drawn at a standard <span id="twm"></span> either side of each centre line, with blue edge lights along them, so real fillets and edges differ: the margins are for illustration. The plane moves by low-speed geometry only (no tire scrub, braking, thrust, or body-gear and aft-axle steering). Not approved training material and not for operational use.</p>
+      <p class="note" id="ours"></p>
+      <p class="note">Map data © OpenStreetMap contributors.</p>
+    </details>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="read">
+    <span>Ground speed</span><b id="r-gs">0 kt</b>
+    <span>Nose gear steering</span><b id="r-st">0°</b>
+    <span><i class="dot" style="background:var(--nose)"></i>Nose gear off the line</span><b id="r-nl">–</b>
+    <span><i class="dot" style="background:var(--main)"></i>Left main tire to edge</span><b id="r-ml">–</b>
+    <span><i class="dot" style="background:var(--main)"></i>Right main tire to edge</span><b id="r-mr">–</b>
+    <span>Closest so far</span><b id="r-min">–</b>
+  </div>
+  <div class="note" style="margin-top:6px"><i class="dot" style="background:var(--cock)"></i>cockpit <i class="dot" style="background:var(--nose);margin-left:8px"></i>nose gear <i class="dot" style="background:var(--main);margin-left:8px"></i>main tires</div>
+  <div class="note" id="fine">Edge = a standard width from the line, not surveyed.<br>For illustration only. Not for training or operational use.</div>
+</div>
+<div id="msg"></div>
+<div id="clr"></div>
+<div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
+<div id="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zc" title="Centre on the plane">◎</button></div>
+
+<div id="tiller">
+  <div class="row"><span>Tiller</span><b id="t-ang">0°</b></div>
+  <svg viewBox="-110 -105 220 120" id="tsvg">
+    <path d="M -94 0 A 94 94 0 0 1 94 0" fill="none" stroke="#2b3a5c" stroke-width="10" stroke-linecap="round"/>
+    <g id="tticks"></g>
+    <line id="tarm" x1="0" y1="0" x2="0" y2="-94" stroke="#F2B705" stroke-width="5" stroke-linecap="round"/>
+    <circle id="tknob" cx="0" cy="-94" r="13" fill="#F2B705"/>
+    <circle cx="0" cy="0" r="8" fill="#4a5d8a"/>
+  </svg>
+  <div class="thr"><span>Thrust</span><input type="range" id="thr" min="0" max="100" value="0"><b id="thrv">idle</b></div>
+  <button id="brk">BRAKE (hold)</button>
+</div>
+<a id="brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
+
+<script>
+"use strict";
+var BOOT = {"airports":[["ABI","Abilene (ABI)"],["AUH","Abu Dhabi (AUH)"],["CAK","Akron/Canton (CAK)"],["ALB","Albany (ALB)"],["ABQ","Albuquerque (ABQ)"],["AEX","Alexandria (AEX)"],["ABE","Allentown (ABE)"],["AMA","Amarillo (AMA)"],["AMS","Amsterdam (AMS)"],["ANC","Anchorage (ANC)"],["ATW","Appleton (ATW)"],["ACV","Arcata/Eureka (ACV)"],["AVL","Asheville (AVL)"],["ASE","Aspen (ASE)"],["ATH","Athens (ATH)"],["ATL","Atlanta (ATL)"],["AKL","Auckland (AKL)"],["AGS","Augusta (AGS)"],["AUS","Austin (AUS)"],["BFL","Bakersfield (BFL)"],["DPS","Bali (Denpasar) (DPS)"],["BWI","Baltimore/Washington (BWI)"],["DMK","Bangkok Don Mueang (DMK)"],["BKK","Bangkok Suvarnabhumi (BKK)"],["BGR","Bangor (BGR)"],["BCN","Barcelona (BCN)"],["BTR","Baton Rouge (BTR)"],["PEK","Beijing Capital (PEK)"],["BER","Berlin (BER)"],["BHX","BHX"],["BIL","Billings (BIL)"],["BHM","Birmingham (BHM)"],["BIS","Bismarck (BIS)"],["BMI","Bloomington (BMI)"],["BOI","Boise (BOI)"],["BOS","Boston (BOS)"],["BZN","Bozeman (BZN)"],["BNE","Brisbane (BNE)"],["BRO","Brownsville (BRO)"],["BRU","Brussels (BRU)"],["OTP","Bucharest (OTP)"],["BUD","Budapest (BUD)"],["BUF","Buffalo (BUF)"],["BUR","Burbank (BUR)"],["BTV","Burlington (BTV)"],["YYC","Calgary (YYC)"],["CPT","Cape Town (CPT)"],["CPR","Casper (CPR)"],["CID","Cedar Rapids (CID)"],["CHS","Charleston, SC (CHS)"],["CRW","Charleston, WV (CRW)"],["CLT","Charlotte (CLT)"],["CHO","Charlottesville (CHO)"],["CHA","Chattanooga (CHA)"],["MDW","Chicago Midway (MDW)"],["ORD","Chicago O’Hare (ORD)"],["CVG","Cincinnati (CVG)"],["CLE","Cleveland (CLE)"],["COS","Colorado Springs (COS)"],["COU","Columbia, MO (COU)"],["CAE","Columbia, SC (CAE)"],["CMH","Columbus (CMH)"],["CPH","Copenhagen (CPH)"],["CRP","Corpus Christi (CRP)"],["DAL","Dallas Love Field (DAL)"],["DFW","Dallas/Fort Worth (DFW)"],["DAY","Dayton (DAY)"],["DAB","Daytona Beach (DAB)"],["DEL","Delhi (DEL)"],["DEN","Denver (DEN)"],["DSM","Des Moines (DSM)"],["VPS","Destin/Fort Walton Beach (VPS)"],["DTW","Detroit (DTW)"],["DOH","Doha (DOH)"],["DXB","Dubai (DXB)"],["DUB","Dublin (DUB)"],["DBV","Dubrovnik (DBV)"],["DLH","Duluth (DLH)"],["DRO","Durango (DRO)"],["DUS","Düsseldorf (DUS)"],["ELP","El Paso (ELP)"],["EUG","Eugene (EUG)"],["EVV","Evansville (EVV)"],["PAE","Everett (PAE)"],["FAI","Fairbanks (FAI)"],["FAR","Fargo (FAR)"],["FAY","Fayetteville (FAY)"],["FLL","Fort Lauderdale (FLL)"],["RSW","Fort Myers (RSW)"],["FWA","Fort Wayne (FWA)"],["FRA","Frankfurt (FRA)"],["FAT","Fresno (FAT)"],["FUK","Fukuoka (FUK)"],["GNV","Gainesville (GNV)"],["GVA","Geneva (GVA)"],["GJT","Grand Junction (GJT)"],["GRR","Grand Rapids (GRR)"],["GTF","Great Falls (GTF)"],["GRB","Green Bay (GRB)"],["GSO","Greensboro (GSO)"],["GSP","Greenville/Spartanburg (GSP)"],["CAN","Guangzhou (CAN)"],["GPT","Gulfport/Biloxi (GPT)"],["HAM","Hamburg (HAM)"],["HRL","Harlingen (HRL)"],["MDT","Harrisburg (MDT)"],["BDL","Hartford (BDL)"],["HEL","Helsinki (HEL)"],["ITO","Hilo (ITO)"],["HKG","Hong Kong (HKG)"],["HNL","Honolulu (HNL)"],["IAH","Houston Bush (IAH)"],["HOU","Houston Hobby (HOU)"],["HSV","Huntsville (HSV)"],["HYA","Hyannis (HYA)"],["IDA","Idaho Falls (IDA)"],["IND","Indianapolis (IND)"],["IST","Istanbul (IST)"],["JAC","Jackson Hole (JAC)"],["JAN","Jackson, MS (JAN)"],["MKL","Jackson, TN (MKL)"],["JAX","Jacksonville (JAX)"],["OAJ","Jacksonville, NC (OAJ)"],["CGK","Jakarta (CGK)"],["CJU","Jeju (CJU)"],["JNB","Johannesburg (JNB)"],["OGG","Kahului (Maui) (OGG)"],["FCA","Kalispell (FCA)"],["MCI","Kansas City (MCI)"],["EYW","Key West (EYW)"],["GRK","Killeen (GRK)"],["TYS","Knoxville (TYS)"],["KOA","Kona (KOA)"],["KRK","Kraków (KRK)"],["KUL","Kuala Lumpur (KUL)"],["LFT","Lafayette (LFT)"],["LRD","Laredo (LRD)"],["LAS","Las Vegas (LAS)"],["LEX","Lexington (LEX)"],["LIH","Lihue (Kauai) (LIH)"],["LIM","Lima (LIM)"],["LNK","Lincoln (LNK)"],["LIT","Little Rock (LIT)"],["LHR","London Heathrow (LHR)"],["STN","London Stansted (STN)"],["LGB","Long Beach (LGB)"],["ISP","Long Island/Islip (ISP)"],["LAX","Los Angeles (LAX)"],["SDF","Louisville (SDF)"],["LBB","Lubbock (LBB)"],["LYH","Lynchburg (LYH)"],["MSN","Madison (MSN)"],["MAD","Madrid (MAD)"],["MAN","Manchester (MAN)"],["MHT","Manchester, NH (MHT)"],["MVY","Martha's Vineyard (MVY)"],["MCW","Mason City (MCW)"],["MFE","McAllen (MFE)"],["MFR","Medford (MFR)"],["MEL","Melbourne (MEL)"],["MLB","Melbourne, FL (MLB)"],["MEM","Memphis (MEM)"],["MEX","Mexico City (MEX)"],["MIA","Miami (MIA)"],["MAF","Midland (MAF)"],["MXP","Milan Malpensa (MXP)"],["MKE","Milwaukee (MKE)"],["MSP","Minneapolis/St. Paul (MSP)"],["MOT","Minot (MOT)"],["MSO","Missoula (MSO)"],["MOB","Mobile (MOB)"],["MLI","Moline/Quad Cities (MLI)"],["MLU","Monroe (MLU)"],["MRY","Monterey (MRY)"],["MGM","Montgomery (MGM)"],["YUL","Montreal (YUL)"],["MTJ","Montrose (MTJ)"],["BOM","Mumbai (BOM)"],["MYR","Myrtle Beach (MYR)"],["AGP","Málaga (AGP)"],["NGO","Nagoya (NGO)"],["ACK","Nantucket (ACK)"],["BNA","Nashville (BNA)"],["EWN","New Bern (EWN)"],["HVN","New Haven (HVN)"],["MSY","New Orleans (MSY)"],["JFK","New York JFK (JFK)"],["LGA","New York LaGuardia (LGA)"],["EWR","Newark (EWR)"],["ORF","Norfolk (ORF)"],["XNA","Northwest Arkansas (XNA)"],["OAK","Oakland (OAK)"],["OKA","Okinawa (OKA)"],["OKC","Oklahoma City (OKC)"],["OMA","Omaha (OMA)"],["ONT","Ontario (ONT)"],["SNA","Orange County (SNA)"],["MCO","Orlando (MCO)"],["SFB","Orlando Sanford (SFB)"],["KIX","Osaka Kansai (KIX)"],["OSL","Oslo (OSL)"],["PSP","Palm Springs (PSP)"],["PMI","Palma de Mallorca (PMI)"],["PTY","Panama City (PTY)"],["ECP","Panama City Beach (ECP)"],["PBH","Paro (PBH)"],["PSC","Pasco (PSC)"],["PNS","Pensacola (PNS)"],["PIA","Peoria (PIA)"],["PHL","Philadelphia (PHL)"],["PHX","Phoenix (PHX)"],["HKT","Phuket (HKT)"],["PIT","Pittsburgh (PIT)"],["PDX","Portland (PDX)"],["PWM","Portland, ME (PWM)"],["PRG","Prague (PRG)"],["PVD","Providence (PVD)"],["RDU","Raleigh/Durham (RDU)"],["RAP","Rapid City (RAP)"],["RDD","Redding (RDD)"],["RDM","Redmond/Bend (RDM)"],["RNO","Reno (RNO)"],["KEF","Reykjavík (KEF)"],["RIC","Richmond (RIC)"],["ROA","Roanoke (ROA)"],["RST","Rochester, MN (RST)"],["ROC","Rochester, NY (ROC)"],["ROW","Roswell (ROW)"],["SMF","Sacramento (SMF)"],["MBS","Saginaw (MBS)"],["SLC","Salt Lake City (SLC)"],["SAT","San Antonio (SAT)"],["SBD","San Bernardino (SBD)"],["SAN","San Diego (SAN)"],["SFO","San Francisco (SFO)"],["SJC","San Jose (SJC)"],["SJU","San Juan (SJU)"],["SBP","San Luis Obispo (SBP)"],["SBA","Santa Barbara (SBA)"],["SAF","Santa Fe (SAF)"],["STS","Santa Rosa (STS)"],["CTS","Sapporo (CTS)"],["SRQ","Sarasota (SRQ)"],["SAV","Savannah (SAV)"],["SEA","Seattle (SEA)"],["ICN","Seoul Incheon (ICN)"],["SZX","Shenzhen (SZX)"],["SHV","Shreveport (SHV)"],["SIN","Singapore (SIN)"],["FSD","Sioux Falls (FSD)"],["SBN","South Bend (SBN)"],["GEG","Spokane (GEG)"],["SGF","Springfield (SGF)"],["SPU","SPU"],["SGU","St. George (SGU)"],["STL","St. Louis (STL)"],["PIE","St. Petersburg/Clearwater (PIE)"],["STT","St. Thomas (STT)"],["SCE","State College (SCE)"],["ARN","Stockholm (ARN)"],["SUN","Sun Valley (SUN)"],["SYD","Sydney (SYD)"],["SYR","Syracuse (SYR)"],["TPE","Taipei Taoyuan (TPE)"],["TLH","Tallahassee (TLH)"],["TPA","Tampa (TPA)"],["HND","Tokyo Haneda (HND)"],["NRT","Tokyo Narita (NRT)"],["YYZ","Toronto Pearson (YYZ)"],["TVC","Traverse City (TVC)"],["TRI","Tri-Cities (Bristol/Johnson City) (TRI)"],["TUS","Tucson (TUS)"],["TUL","Tulsa (TUL)"],["VCE","Venice (VCE)"],["VIE","Vienna (VIE)"],["IAD","Washington Dulles (IAD)"],["DCA","Washington National (DCA)"],["DJT","West Palm Beach (DJT)"],["HPN","White Plains (HPN)"],["ICT","Wichita (ICT)"],["AVP","Wilkes-Barre/Scranton (AVP)"],["ILM","Wilmington (ILM)"],["WSI","WSI"],["ZRH","Zurich (ZRH)"]],"first":"LAX"};      // {airports: [[code, name] ...], data: {CODE: {...}}} when the data is inside the page
+var D = null;
+
+// ---------- the airplanes (metres) ----------
+// len, span, wb = wheelbase, track = main gear strut to strut, wheels on each main truck, eye = pilot's eye ahead of
+// the nose gear, nose = nose tip ahead of the nose gear, fus = fuselage width, steer = most nose gear steering (degrees).
+// Rows with a `src` were read from that Boeing "Airplane Characteristics for Airport Planning" document (Dec 8, 2026:
+// general dimensions, landing gear footprint, visibility from cockpit and turning radii pages).  The others are
+// approximate and unchecked (Airbus's document server refuses automated downloads).  Every figure can be edited on the page.
+var TRUCK = {2: {wheelLat: 0.88, axle: 0, tire: 0.42}, 4: {wheelLat: 1.30, axle: 1.46, tire: 0.51}, 6: {wheelLat: 1.40, axle: 1.45, tire: 0.52}};
+var NG737 = {wheelLat: 0.86, tire: 0.42, noseLat: 0.41, stab: 14.35}, T777 = {wheelLat: 1.40, axle: 1.45, tire: 0.51, noseLat: 0.78, stab: 21.53};
+function also(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
+var PLANE_LIST = [
+  // group, name, len, span, wb, track, wheels, eye, nose, fus, steer, extra
+  ["Boeing", "737-800", 39.47, 35.79, 15.60, 5.72, 2, 1.60, 4.09, 3.76, 78, also(NG737, {src: "Boeing D6-58325-7 Rev C"})],
+  ["Boeing", "737 MAX 8", 39.47, 35.92, 15.60, 5.72, 2, 1.60, 4.09, 3.76, 78, also(NG737, {src: "Boeing D6-38A004 Rev K"})],
+  ["Boeing", "757-200", 47.32, 38.05, 18.29, 7.32, 4, 3.66, 5.89, 3.76, 65, {wheelLat: 0.86, axle: 1.14, tire: 0.37, noseLat: 0.61, stab: 15.21, src: "Boeing D6-58327 Rev H"}],
+  ["Boeing", "767-300ER", 54.94, 47.57, 22.76, 9.30, 4, 2.29, 4.55, 5.03, 65, {wheelLat: 1.14, axle: 1.42, tire: 0.46, noseLat: 0.64, stab: 18.62, src: "Boeing D6-58328 Rev K"}],
+  ["Boeing", "777-200", 63.73, 60.93, 25.88, 10.97, 6, 3.63, 5.89, 6.20, 70, also(T777, {src: "Boeing D6-58329 Rev E"})],
+  ["Boeing", "777-300ER", 73.86, 64.80, 31.22, 10.97, 6, 3.63, 5.89, 6.20, 70, also(T777, {src: "Boeing D6-58329-2 Rev G"})],
+  ["Boeing", "787-8", 56.72, 60.12, 22.78, 9.80, 4, 2.77, 5.41, 5.77, 70, {wheelLat: 1.30, axle: 1.46, tire: 0.51, noseLat: 0.72, stab: 19.81, src: "Boeing D6-58333 Rev Q"}],
+  ["Boeing", "787-9", 62.81, 60.12, 25.83, 9.80, 4, 2.77, 5.41, 5.77, 70, {wheelLat: 1.52, axle: 1.51, tire: 0.53, noseLat: 0.72, stab: 19.81, src: "Boeing D6-58333 Rev Q"}],
+  ["Boeing", "787-10", 68.30, 60.12, 28.88, 9.80, 4, 2.77, 5.41, 5.77, 70, {wheelLat: 1.52, axle: 1.51, tire: 0.53, noseLat: 0.72, stab: 19.81, src: "Boeing D6-58333 Rev Q"}],
+  // 747-8: four main trucks.  wb is to the point midway between the wing gear and the body gear (what the plane
+  // turns about, Boeing's 97 ft 4 in); the wing gear is mainX ahead of it, the body gear body.x behind.
+  ["Boeing", "747-8", 76.25, 68.40, 29.66, 11.00, 4, 2.28, 7.74, 6.50, 70, {wheelLat: 1.19, axle: 1.44, tire: 0.53, noseLat: 0.91, stab: 21.99, eng: 4, mainX: 1.535,
+    body: {x: 1.535, track: 3.84, wheels: 4}, src: "Boeing D6-58326-3 Rev E"}],
+  ["Airbus", "A220-300", 38.71, 35.08, 15.14, 6.73, 2, 2.0, 4.2, 3.50, 80],
+  ["Airbus", "A320", 37.57, 35.80, 12.64, 7.59, 2, 2.6, 5.07, 3.95, 75, {wheelLat: 0.93, tire: 0.45}],
+  ["Airbus", "A321", 44.51, 35.80, 16.91, 7.59, 2, 2.6, 5.07, 3.95, 75, {wheelLat: 0.93, tire: 0.45}],
+  ["Airbus", "A330-300", 63.66, 60.30, 25.38, 10.68, 4, 4.0, 6.67, 5.64, 72, {wheelLat: 1.40, axle: 1.98}],
+  ["Airbus", "A350-900", 66.80, 64.75, 28.66, 10.60, 4, 2.5, 5.0, 5.96, 72, {wheelLat: 1.74, axle: 2.04}],
+  ["Airbus", "A350-1000", 73.79, 64.75, 32.48, 10.73, 6, 2.5, 5.0, 5.96, 72],
+  ["Airbus", "A380-800", 72.72, 79.75, 29.70, 12.46, 4, 2.1, 5.0, 7.14, 70, {eng: 4, body: {x: 3.0, track: 5.26, wheels: 6}}],
+  ["Regional", "Embraer E175", 31.68, 28.65, 11.40, 5.20, 2, 1.6, 3.6, 3.01, 76, {wheelLat: 0.70, tire: 0.33}],
+  ["Regional", "CRJ-900", 36.20, 24.90, 17.25, 4.07, 2, 1.8, 3.9, 2.69, 80, {wheelLat: 0.62, tire: 0.30, eng: "rear"}]
+];
+var PLANES = {};
+PLANE_LIST.forEach(function (r) {
+  var p = {group: r[0], len: r[2], span: r[3], wb: r[4], track: r[5], wheels: r[6], eye: r[7], nose: r[8], fus: r[9], maxSteer: r[10],
+           noseLat: r[6] === 2 ? 0.6 : 0.9, noseTire: r[6] === 2 ? 0.3 : 0.4, eng: 2, mainX: 0, stab: r[3] * 0.33}, k;
+  for (k in TRUCK[r[6]]) p[k] = TRUCK[r[6]][k];
+  if (r[11]) for (k in r[11]) p[k] = r[11][k];
+  PLANES[r[1]] = p;
+});
+var GEO_FIELDS = [["wb", "Wheelbase"], ["eye", "Pilot's eye ahead of nose gear"], ["nose", "Nose tip ahead of nose gear"],
+                  ["len", "Overall length"], ["span", "Wingspan"], ["track", "Main gear track (strut to strut)"],
+                  ["wheelLat", "Main wheel spacing on a truck"], ["axle", "Truck axle spacing"], ["tire", "Main tire width"],
+                  ["maxSteer", "Max nose gear steering (°)"]];
+var KT = 0.514444, STEP = 0.5, DEG = Math.PI / 180;
+var MODES = {cockpit: "Cockpit on the line", nose: "Nose gear on the line", main: "Main gear on the line"};
+var MODE_COLOR = {nose: "#facc15", cockpit: "#38bdf8", main: "#4ade80"};
+
+var S = {variant: "787-9", mode: "cockpit", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, thr: 0, brk: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: false, lights: true, wing: false, body: true,
+         cx: 0, cy: 0, scale: 4, rot: 0, route: 0, target: null, path: null, runs: null, idx: 0, compare: null,
+         man: null, trace: [], minM: null, key: {}};
+function P() { return PLANES[S.variant]; }
+
+// ---------- geometry of the field ----------
+var SEGS = [], GRID = {}, CELL = 60, NODES = {}, LIGHTS = [], EXTRA = [], EDGE = {};
+function key(p) { return Math.round(p[0] * 10) + "," + Math.round(p[1] * 10); }
+function addSeg(a, b, hw, kind, ref) {
+  var s = {a: a, b: b, hw: hw, k: kind, ref: ref}, i = SEGS.length; SEGS.push(s);
+  var x0 = Math.floor((Math.min(a[0], b[0]) - hw - 30) / CELL), x1 = Math.floor((Math.max(a[0], b[0]) + hw + 30) / CELL);
+  var y0 = Math.floor((Math.min(a[1], b[1]) - hw - 30) / CELL), y1 = Math.floor((Math.max(a[1], b[1]) + hw + 30) / CELL);
+  for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) (GRID[x + "," + y] = GRID[x + "," + y] || []).push(i);
+}
+function distSeg(px, py, a, b) {
+  var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / l2 : 0;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t);
+}
+function inRing(px, py, r) {
+  var c = false;
+  for (var i = 0, j = r.length - 1; i < r.length; j = i++)
+    if ((r[i][1] > py) !== (r[j][1] > py) && px < (r[j][0] - r[i][0]) * (py - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
+  return c;
+}
+// How far inside the pavement a point is (metres; negative = off it).
+function inside(px, py, skip) {
+  var best = -30, g = GRID[Math.floor(px / CELL) + "," + Math.floor(py / CELL)], i, s, d;
+  if (g) for (i = 0; i < g.length; i++) { if (g[i] === skip) continue; s = SEGS[g[i]]; d = s.hw - distSeg(px, py, s.a, s.b); if (d > best) best = d; }
+  for (i = 0; i < EXTRA.length; i++) { s = EXTRA[i]; d = s.hw - distSeg(px, py, s.a, s.b); if (d > best) best = d; }
+  if (best < 0) for (i = 0; i < D.aprons.length; i++) { var b = D.aprons[i].box; if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3] && inRing(px, py, D.aprons[i])) return 5; }
+  return best;
+}
+// Distance to the nearest taxi centre line.
+function offLine(px, py) {
+  var best = 99, g = GRID[Math.floor(px / CELL) + "," + Math.floor(py / CELL)], i, d;
+  if (g) for (i = 0; i < g.length; i++) { if (SEGS[g[i]].k !== "t") continue; d = distSeg(px, py, SEGS[g[i]].a, SEGS[g[i]].b); if (d < best) best = d; }
+  for (i = 0; i < EXTRA.length; i++) { d = distSeg(px, py, EXTRA[i].a, EXTRA[i].b); if (d < best) best = d; }
+  return best;
+}
+function setup() {
+  SEGS = []; GRID = {}; NODES = {}; LIGHTS = []; EXTRA = []; EDGE = {}; LABELS = null;
+  D.aprons.forEach(function (r) {
+    var b = [1e9, 1e9, -1e9, -1e9];
+    r.forEach(function (p) { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); });
+    r.box = b;
+  });
+  D.lines.forEach(function (l) {
+    for (var i = 0; i + 1 < l.p.length; i++) {
+      addSeg(l.p[i], l.p[i + 1], l.w / 2, l.k, l.ref);
+      if (l.k === "t") {
+        var a = key(l.p[i]), b = key(l.p[i + 1]);
+        (NODES[a] = NODES[a] || {p: l.p[i], to: []}).to.push(b);
+        (NODES[b] = NODES[b] || {p: l.p[i + 1], to: []}).to.push(a);
+        if (l.ref || !EDGE[a + ">" + b]) EDGE[a + ">" + b] = EDGE[b + ">" + a] = l.ref;
+      }
+    }
+  });
+  // Edge lights: points on a taxiway's edge that no other pavement covers.
+  var n0 = 0;
+  D.lines.forEach(function (l) {
+    var carry = 0;
+    for (var i = 0; i + 1 < l.p.length; i++, n0++) {
+      if (l.k !== "t") continue;
+      var a = l.p[i], b = l.p[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!len) continue;
+      var ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, gap = len < 25 ? 10 : 30;
+      for (var d = carry; d < len; d += gap) {
+        for (var sd = -1; sd <= 1; sd += 2) {
+          var x = a[0] + ux * d - uy * sd * l.w / 2, y = a[1] + uy * d + ux * sd * l.w / 2;
+          if (inside(x, y, n0) < 0.4) LIGHTS.push([x, y]);
+        }
+      }
+      carry = d - len; if (carry > gap) carry = 0;
+    }
+  });
+}
+
+// ---------- finding a way along the taxi lines ----------
+function nearestOnLines(px, py, hdg) {
+  var best = null;
+  SEGS.forEach(function (s) {
+    if (s.k !== "t") return;
+    var d = distSeg(px, py, s.a, s.b); if (best && d >= best.d) return;
+    var ang = Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0]), fwd = hdg == null ? true : Math.cos(ang - hdg) >= 0;
+    var dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], l2 = dx * dx + dy * dy, u = l2 ? Math.max(0, Math.min(1, ((px - s.a[0]) * dx + (py - s.a[1]) * dy) / l2)) : 0;
+    best = {d: d, from: fwd ? s.a : s.b, to: fwd ? s.b : s.a, at: [s.a[0] + dx * u, s.a[1] + dy * u], h: fwd ? ang : ang + Math.PI, ref: s.ref};
+  });
+  return best;
+}
+function findWay(start, hdg, target, reach) {
+  var st = nearestOnLines(start[0], start[1], hdg), goal = nearestOnLines(target[0], target[1], null);
+  if (!st || !goal || goal.d > (reach || 60)) return null;
+  var ga = key(goal.from), gb = key(goal.to), a0 = key(st.from), b0 = key(st.to);
+  var dist = {}, prev = {}, open = [[0, a0, b0]], done = {};
+  dist[a0 + ">" + b0] = 0;
+  var endKey = null;
+  while (open.length) {
+    var bi = 0; for (var i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
+    var cur = open.splice(bi, 1)[0], ck = cur[1] + ">" + cur[2];
+    if (done[ck]) continue; done[ck] = 1;
+    if (cur[2] === ga || cur[2] === gb) { endKey = ck; break; }
+    var pa = NODES[cur[1]].p, pb = NODES[cur[2]].p, h1 = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
+    NODES[cur[2]].to.forEach(function (nk) {
+      if (nk === cur[1]) return;
+      var pc = NODES[nk].p, h2 = Math.atan2(pc[1] - pb[1], pc[0] - pb[0]);
+      var turn = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1)));
+      if (turn > 125 * DEG) return;
+      var c = cur[0] + Math.hypot(pc[0] - pb[0], pc[1] - pb[1]) + (turn > 35 * DEG ? 25 + 60 * turn : 0), k2 = cur[2] + ">" + nk;
+      if (dist[k2] == null || c < dist[k2]) { dist[k2] = c; prev[k2] = ck; open.push([c, cur[2], nk]); }
+    });
+  }
+  if (!endKey) return null;
+  var pts = [], k = endKey;
+  while (k) { pts.push(NODES[k.split(">")[1]].p); if (!prev[k]) pts.push(NODES[k.split(">")[0]].p); k = prev[k]; }
+  pts.reverse();
+  // start from the plane's own spot, a straight lead-in behind it
+  var lead = [start[0] - Math.cos(hdg) * 60, start[1] - Math.sin(hdg) * 60];
+  while (pts.length > 1 && (pts[0][0] - start[0]) * Math.cos(hdg) + (pts[0][1] - start[1]) * Math.sin(hdg) < 2) pts.shift();
+  pts.unshift(start.slice()); pts.unshift(lead);
+  return pts;
+}
+// Round every corner with an arc, as a painted lead line would be (OpenStreetMap lines are short straight pieces).
+function roundCorners(pts, R) {
+  var out = [pts[0]];
+  for (var i = 1; i + 1 < pts.length; i++) {
+    var a = out[out.length - 1], b = pts[i], c = pts[i + 1];
+    var l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    if (l1 < 0.01 || l2 < 0.01) continue;
+    var u1 = [(b[0] - a[0]) / l1, (b[1] - a[1]) / l1], u2 = [(c[0] - b[0]) / l2, (c[1] - b[1]) / l2];
+    var cross = u1[0] * u2[1] - u1[1] * u2[0], turn = Math.atan2(cross, u1[0] * u2[0] + u1[1] * u2[1]);
+    if (Math.abs(turn) < 1.5 * DEG) { out.push(b); continue; }
+    var t = Math.min(R * Math.tan(Math.abs(turn) / 2), l1 * 0.95, l2 * 0.48), r = t / Math.tan(Math.abs(turn) / 2);
+    var p1 = [b[0] - u1[0] * t, b[1] - u1[1] * t], sgn = turn > 0 ? 1 : -1;
+    var cen = [p1[0] - u1[1] * r * sgn, p1[1] + u1[0] * r * sgn], a0 = Math.atan2(p1[1] - cen[1], p1[0] - cen[0]);
+    var n = Math.max(3, Math.ceil(Math.abs(turn) / (4 * DEG)));
+    for (var j = 0; j <= n; j++) { var an = a0 + turn * j / n; out.push([cen[0] + Math.cos(an) * r, cen[1] + Math.sin(an) * r]); }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+function resample(pts) {
+  var out = [pts[0].slice()], carry = STEP;
+  for (var i = 0; i + 1 < pts.length; i++) {
+    var a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!len) continue;
+    var d = carry;
+    for (; d <= len; d += STEP) out.push([a[0] + (b[0] - a[0]) * d / len, a[1] + (b[1] - a[1]) * d / len]);
+    carry = d - len;
+  }
+  return out;
+}
+function smooth(pts, half, times) {     // a moving average: takes the kinks out of a line drawn as short straight pieces
+  for (var t = 0; t < times; t++) {
+    var o = [];
+    for (var i = 0; i < pts.length; i++) {
+      var h = Math.min(half, i, pts.length - 1 - i), x = 0, y = 0;
+      for (var j = i - h; j <= i + h; j++) { x += pts[j][0]; y += pts[j][1]; }
+      o.push([x / (2 * h + 1), y / (2 * h + 1)]);
+    }
+    pts = o;
+  }
+  return pts;
+}
+// The named taxiway under a point ('' when none within 10 m).
+function refAt(px, py) {
+  var best = 10, ref = "", g = GRID[Math.floor(px / CELL) + "," + Math.floor(py / CELL)], i, s, d;
+  if (g) for (i = 0; i < g.length; i++) { s = SEGS[g[i]]; if (s.k !== "t" || !s.ref) continue; d = distSeg(px, py, s.a, s.b); if (d < best) { best = d; ref = s.ref; } }
+  return ref;
+}
+// The clearance for a way along the lines: each named taxiway in turn, with the way the plane turns onto it.
+function clearance(way, startRef) {
+  var steps = [], last = startRef || "", hPrev = null, i;
+  for (i = 2; i + 1 < way.length; i++) {
+    var a = way[i], b = way[i + 1], ref = EDGE[key(a) + ">" + key(b)], h = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    if (ref === undefined) break;                      // past the taxi lines: the lead-in
+    if (ref && ref !== last) {
+      var turn = hPrev == null ? 0 : Math.atan2(Math.sin(h - hPrev), Math.cos(h - hPrev)) / DEG;
+      steps.push({ref: ref, turn: turn > 25 ? "left" : turn < -25 ? "right" : "", done: false});
+      last = ref;
+    }
+    if (ref) hPrev = h;
+    else if (hPrev == null) hPrev = h;
+  }
+  return steps;
+}
+function makePath() {
+  var st = [S.start.x, S.start.y], hdg = S.start.h * DEG, gate = S.gate;
+  var target = gate ? gate.p[0] : S.target || (D.routes && D.routes[S.route] && D.routes[S.route].to);
+  S.path = null; S.stop = null; S.steps = []; EXTRA = [];
+  if (!target) return;
+  var way = findWay(st, hdg, target, gate ? 400 : 60); if (!way) return;
+  if (gate) {
+    var near = nearestOnLines(st[0], st[1], hdg), join = nearestOnLines(target[0], target[1], null);
+    S.steps = clearance(way, near && near.ref); S.startRef = near && near.ref;
+    way.push(join.at);
+    gate.p.forEach(function (q) { way.push(q); });
+    var g = gate.p, e = g[g.length - 1], k = g.length - 2, back = e;
+    while (k > 0 && Math.hypot(e[0] - g[k][0], e[1] - g[k][1]) < 25) k--;
+    back = g[k];
+    var gl = Math.hypot(e[0] - back[0], e[1] - back[1]) || 1;
+    S.stop = {x: e[0], y: e[1], ux: (e[0] - back[0]) / gl, uy: (e[1] - back[1]) / gl};
+  }
+  var n = way.length, ex = way[n - 1][0] - way[n - 2][0], ey = way[n - 1][1] - way[n - 2][1], el = Math.hypot(ex, ey) || 1;
+  if (S.stop) { ex = S.stop.ux; ey = S.stop.uy; el = 1; }
+  way.push([way[n - 1][0] + ex / el * (gate ? 14 : 80), way[n - 1][1] + ey / el * (gate ? 14 : 80)]);   // run on straight past the end
+  var rounded = roundCorners(way, 50);
+  var pts = smooth(resample(rounded), gate ? 6 : 12, 2), show = [];
+  for (var i = 0; i < pts.length; i += 4) show.push(pts[i]);
+  show.push(pts[pts.length - 1]);
+  for (i = 0; i + 1 < show.length; i++) EXTRA.push({a: show[i], b: show[i + 1], hw: D.tw / 2});
+  S.path = {pts: pts, show: show, lead: Math.round(60 / STEP)};
+}
+// Where the nose gear is against the gate's stop point: metres still to go (negative = past it) and metres left of the line.
+function docking(st) {
+  if (!S.stop) return null;
+  var dx = S.stop.x - st[0], dy = S.stop.y - st[1];
+  return {d: dx * S.stop.ux + dy * S.stop.uy, lat: S.stop.ux * -dy - S.stop.uy * -dx,
+          hdg: Math.atan2(Math.sin(st[2] - Math.atan2(S.stop.uy, S.stop.ux)), Math.cos(st[2] - Math.atan2(S.stop.uy, S.stop.ux))) / DEG};
+}
+// An auto run to a gate ends with the nose gear on the stop point, whichever part of the plane follows the line.
+function runFor(mode, p) {
+  var r = trace(mode, p);
+  if (!S.stop) return r;
+  for (var i = 0; i < r.length; i++) if (Math.hypot(r[i][0] - S.stop.x, r[i][1] - S.stop.y) < 40 && docking(r[i]).d <= 0) return r.slice(0, i + 1);
+  return r;
+}
+
+// ---------- the airplane's motion ----------
+// A state is [nose gear x, nose gear y, heading, steering angle (right positive)].
+function trace(mode, p) {
+  var pts = S.path.pts, L = p.wb, a = p.eye, out = [], th = S.start.h * DEG, i;
+  var first = S.path.lead, n = pts.length;
+  if (mode === "main") {
+    var win = 6;
+    for (i = first - Math.round(L / STEP); i < n - Math.round(L / STEP); i++) {
+      var j = Math.max(i, 0), j0 = Math.max(j - win, 0), j1 = Math.min(j + win, n - 1);
+      th = Math.atan2(pts[j1][1] - pts[j0][1], pts[j1][0] - pts[j0][0]);
+      var mx = i < 0 ? pts[0][0] + Math.cos(th) * i * STEP : pts[j][0], my = i < 0 ? pts[0][1] + Math.sin(th) * i * STEP : pts[j][1];
+      out.push([mx + Math.cos(th) * L, my + Math.sin(th) * L, th, 0]);
+    }
+    for (i = 0; i < out.length; i++) {          // steering = the way the nose gear is moving, against the heading
+      var q = out[Math.min(i + 1, out.length - 1)], q0 = out[Math.max(i - 1, 0)];
+      var mv = Math.atan2(q[1] - q0[1], q[0] - q0[0]);
+      out[i][3] = -Math.atan2(Math.sin(mv - out[i][2]), Math.cos(mv - out[i][2]));
+    }
+    return out;
+  }
+  var arm = mode === "cockpit" ? L + a : L, lead = mode === "cockpit" ? a : 0;
+  for (i = first + Math.round(lead / STEP); i < n; i++) {
+    if (i > 0) {
+      var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1], ds = Math.hypot(dx, dy), ph = Math.atan2(dy, dx);
+      th += Math.sin(ph - th) * ds / arm;
+    }
+    var nx = pts[i][0] - Math.cos(th) * lead, ny = pts[i][1] - Math.sin(th) * lead;
+    out.push([nx, ny, th, 0]);
+  }
+  for (i = 0; i < out.length; i++) {
+    var r = out[Math.min(i + 1, out.length - 1)], r0 = out[Math.max(i - 1, 0)];
+    var m2 = Math.atan2(r[1] - r0[1], r[0] - r0[0]);
+    out[i][3] = -Math.atan2(Math.sin(m2 - out[i][2]), Math.cos(m2 - out[i][2]));
+  }
+  return out;
+}
+function axles(wheels, gap) { return wheels === 2 ? [0] : wheels === 4 ? [gap / 2, -gap / 2] : [gap, 0, -gap]; }
+// Where everything is for one state.
+function parts(st, p) {
+  var c = Math.cos(st[2]), s = Math.sin(st[2]), mx = st[0] - c * p.wb, my = st[1] - s * p.wb;
+  function at(x, y) { return [mx + c * x - s * y, my + s * x + c * y]; }
+  var out = p.track / 2 + p.wheelLat / 2;
+  var o = {nose: [st[0], st[1]], cock: at(p.wb + p.eye, 0), main: [mx, my], at: at,
+           ml: at(p.mainX, out + p.tire / 2), mr: at(p.mainX, -out - p.tire / 2), wl: at(-12 * p.span / 60, p.span / 2), wr: at(-12 * p.span / 60, -p.span / 2)};
+  function side(sg) {
+    var m = 99;
+    axles(p.wheels, p.axle).forEach(function (ax) { var q = at(ax + p.mainX, sg * (out + p.tire / 2)); m = Math.min(m, inside(q[0], q[1])); });
+    return m;
+  }
+  o.margL = side(1); o.margR = side(-1); o.off = offLine(st[0], st[1]);
+  return o;
+}
+function current() {
+  if (S.mode === "manual") return S.man;
+  if (!S.runs) return [S.start.x, S.start.y, S.start.h * DEG, 0];
+  var r = S.runs, i = Math.min(Math.floor(S.idx), r.length - 1), f = Math.min(S.idx - i, 1), a = r[i], b = r[Math.min(i + 1, r.length - 1)];
+  var dth = Math.atan2(Math.sin(b[2] - a[2]), Math.cos(b[2] - a[2]));
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + dth * f, a[3] + (b[3] - a[3]) * f];
+}
+function reset(keepCompare) {
+  S.running = false; S.idx = 0; S.trace = []; S.minM = null; S.v = 0; S.thr = 0; S.brk = 0; S.scored = null; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0;
+  S.man = [S.start.x, S.start.y, S.start.h * DEG, 0];
+  if (!keepCompare) { S.compare = null; el("cmpout").innerHTML = ""; }
+  makePath();
+  S.runs = S.path && S.mode !== "manual" ? runFor(S.mode, P()) : null;
+  var st = current(); S.cx = st[0]; S.cy = st[1];
+  ui();
+}
+function record(st) {
+  var p = P(), o = parts(st, p), last = S.trace[S.trace.length - 1];
+  if (!last || Math.hypot(last.nose[0] - o.nose[0], last.nose[1] - o.nose[1]) > 0.4) S.trace.push(o);
+  var m = Math.min(o.margL, o.margR);
+  if (S.stop && Math.hypot(S.stop.x - st[0], S.stop.y - st[1]) < 150) return o;      // the gate area has no drawn edge to measure against
+  if (S.minM == null || m < S.minM) S.minM = m;
+  return o;
+}
+function tick(dt) {
+  var p = P();
+  if (S.mode === "manual") {
+    var st = S.man, max = p.maxSteer * DEG;
+    if (!S.drag) {
+      if (S.key.ArrowLeft) st[3] = Math.max(-max, st[3] - 40 * DEG * dt);
+      else if (S.key.ArrowRight) st[3] = Math.min(max, st[3] + 40 * DEG * dt);
+      else if (S.pad != null) st[3] = S.pad * max;
+      else st[3] -= Math.sign(st[3]) * Math.min(Math.abs(st[3]), 50 * DEG * dt);
+    }
+    if (S.key.ArrowUp) S.thr = Math.min(1, S.thr + 0.45 * dt);
+    if (S.key.ArrowDown) S.thr = Math.max(0, S.thr - 0.9 * dt);
+    var braking = S.key[" "] || S.key.b || S.key.B || S.brakeHeld;
+    S.brk = braking ? Math.min(1, S.brk + 2.5 * dt) : 0;
+    if (braking) S.thr = Math.max(0, S.thr - 1.5 * dt);
+    // thrust against rolling drag, air drag, tire scrub in a turn, and the brakes
+    var acc = S.thr * 0.9 - 0.04 - 0.003 * S.v * S.v - 0.12 * Math.abs(Math.sin(st[3])) - S.brk * 2.2;
+    S.v = Math.max(0, Math.min(30 * KT, S.v + acc * dt));
+    var v = S.v, mv = st[2] - st[3];
+    S.moved += v * dt;
+    st[0] += Math.cos(mv) * v * dt; st[1] += Math.sin(mv) * v * dt; st[2] -= v * Math.sin(st[3]) / p.wb * dt;
+  } else if (S.running && S.runs) {
+    var left = (S.runs.length - 1 - S.idx) * STEP, sp = S.speed;
+    if (S.stop) sp = Math.min(sp, left < 6 ? 2 : left < 40 ? 5 : sp);   // slow into the gate
+    S.autoV = sp;
+    S.idx += sp * KT * dt / STEP;
+    if (S.idx >= S.runs.length - 1) { S.idx = S.runs.length - 1; S.running = false; ui(); }
+  }
+}
+
+// ---------- drawing ----------
+var cv = el("map"), cx = cv.getContext("2d"), W = 0, H = 0, DPR = 1;
+function el(id) { return document.getElementById(id); }
+function size() { DPR = window.devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; }
+function viewCentre() { var wide = W > 760; return [wide ? (W + 320) / 2 : W / 2, H / 2]; }
+function world() {          // sets the canvas so drawing is in metres, y north
+  var c = viewCentre();
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.translate(c[0], c[1]); cx.rotate(S.rot); cx.scale(S.scale, -S.scale); cx.translate(-S.cx, -S.cy);
+}
+function toWorld(sx, sy) {
+  var c = viewCentre(), x = (sx - c[0]), y = (sy - c[1]), cr = Math.cos(-S.rot), sr = Math.sin(-S.rot);
+  var rx = x * cr - y * sr, ry = x * sr + y * cr;
+  return [S.cx + rx / S.scale, S.cy - ry / S.scale];
+}
+function toScreen(wx, wy) {
+  var c = viewCentre(), x = (wx - S.cx) * S.scale, y = -(wy - S.cy) * S.scale, cr = Math.cos(S.rot), sr = Math.sin(S.rot);
+  return [c[0] + x * cr - y * sr, c[1] + x * sr + y * cr];
+}
+function poly(pts, close) { cx.beginPath(); for (var i = 0; i < pts.length; i++) i ? cx.lineTo(pts[i][0], pts[i][1]) : cx.moveTo(pts[i][0], pts[i][1]); if (close) cx.closePath(); }
+function px(n) { return n / S.scale; }
+function draw() {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = "#16231b"; cx.fillRect(0, 0, W, H);
+  world(); cx.lineJoin = "round"; cx.lineCap = "round";
+  var i, l;
+  cx.fillStyle = "#30353d"; D.aprons.forEach(function (r) { poly(r, true); cx.fill(); });
+  cx.strokeStyle = "#3b4048";
+  for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "t") continue; cx.lineWidth = l.w; poly(l.p); cx.stroke(); }
+  if (S.path) { cx.lineWidth = D.tw; poly(S.path.show); cx.stroke(); }
+  cx.strokeStyle = "#23262c";
+  for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "r") continue; cx.lineCap = "butt"; cx.lineWidth = l.w; poly(l.p); cx.stroke(); }
+  cx.strokeStyle = "#d9dde3"; cx.setLineDash([30, 24]);
+  for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "r") continue; cx.lineWidth = Math.max(0.9, px(1)); poly(l.p); cx.stroke(); }
+  cx.setLineDash([]); cx.lineCap = "round";
+  cx.fillStyle = "#222b3d"; cx.strokeStyle = "#3a4763"; cx.lineWidth = px(1);
+  D.terminals.forEach(function (r) { poly(r, true); cx.fill(); cx.stroke(); });
+  cx.strokeStyle = "#c9a40e"; cx.lineWidth = Math.max(0.3, px(1.1));
+  for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "t") continue; poly(l.p); cx.stroke(); }
+  if (D.gates.length && S.scale > 1.1) {
+    cx.strokeStyle = "#b8960c"; cx.lineWidth = Math.max(0.25, px(1));
+    D.gates.forEach(function (g) { poly(g.p); cx.stroke(); });
+  }
+  if (S.path && (S.hint || S.mode !== "manual")) {
+    cx.strokeStyle = "#ffe14d"; cx.lineWidth = Math.max(0.45, px(2.2)); poly(S.path.show.slice(30)); cx.stroke();
+  }
+  if (S.lights && S.scale > 0.6) {
+    var r = Math.max(0.35, px(1.8)); cx.fillStyle = "#4f8dff";
+    var a = toWorld(0, 0), b = toWorld(W, H), c2 = toWorld(W, 0), d2 = toWorld(0, H);
+    var x0 = Math.min(a[0], b[0], c2[0], d2[0]), x1 = Math.max(a[0], b[0], c2[0], d2[0]), y0 = Math.min(a[1], b[1], c2[1], d2[1]), y1 = Math.max(a[1], b[1], c2[1], d2[1]);
+    cx.beginPath();
+    for (i = 0; i < LIGHTS.length; i++) { var q = LIGHTS[i]; if (q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1) continue; cx.moveTo(q[0] + r, q[1]); cx.arc(q[0], q[1], r, 0, 6.3); }
+    cx.fill();
+  }
+  if (S.compare) S.compare.forEach(function (c) {
+    cx.strokeStyle = c.color; cx.lineWidth = Math.max(0.5, px(2));
+    poly(c.ml); cx.stroke(); poly(c.mr); cx.stroke();
+    cx.setLineDash([px(6), px(5)]); cx.lineWidth = Math.max(0.3, px(1.4)); poly(c.nose); cx.stroke(); cx.setLineDash([]);
+  });
+  var T = S.trace;
+  if (T.length > 1) {
+    function tr(k, col, w) { cx.strokeStyle = col; cx.lineWidth = Math.max(w, px(2)); cx.beginPath(); for (var j = 0; j < T.length; j++) j ? cx.lineTo(T[j][k][0], T[j][k][1]) : cx.moveTo(T[j][k][0], T[j][k][1]); cx.stroke(); }
+    var p0 = P();
+    if (S.wing) { tr("wl", "#a3e635", 0.3); tr("wr", "#a3e635", 0.3); }
+    tr("ml", "#f472b6", p0.tire); tr("mr", "#f472b6", p0.tire); tr("nose", "#facc15", 0.35); tr("cock", "#38bdf8", 0.3);
+  }
+  drawPlane(current());
+  labels();
+}
+function drawPlane(st) {
+  var p = P(), o = parts(st, p), at = o.at, nt = p.wb + p.nose, tail = nt - p.len, f = p.fus / 2, hs = p.span / 2, k = p.span / 60.12;
+  function shape(list) { poly(list.map(function (q) { return at(q[0], q[1]); }), true); }
+  if (S.body) {
+    cx.fillStyle = "rgba(226,232,240,.16)"; cx.strokeStyle = "rgba(226,232,240,.75)"; cx.lineWidth = Math.max(0.15, px(1));
+    // wings (a sketch scaled to the span; the gear and the eye point are the measured parts)
+    var w = [[10.5 * k, f], [-7.5 * k, hs - 1.2 * k], [-11.5 * k, hs], [-12.6 * k, hs], [-10.2 * k, hs - 5 * k], [-4.5 * k, Math.max(f, 9.5 * k)], [-5.2 * k, f]];
+    shape(w.concat(w.slice().reverse().map(function (q) { return [q[0], -q[1]]; })));
+    cx.fill(); cx.stroke();
+    var hst = p.stab / 2, ks = p.stab / 19.8;
+    shape([[tail + 9.5 * ks, 1], [tail + 3.6 * ks, hst], [tail + 1.4 * ks, hst], [tail + 3.2 * ks, 1], [tail + 3.2 * ks, -1], [tail + 1.4 * ks, -hst], [tail + 3.6 * ks, -hst], [tail + 9.5 * ks, -1]]);
+    cx.fill(); cx.stroke();
+    var engs = p.eng === "rear" ? [[tail + 13.5, tail + 9.3, f + 0.2, f + 1.8]] :
+      [[11.2 * k, 5.8 * k, 8.1 * k, 11.3 * k]].concat(p.eng === 4 ? [[4.2 * k, -0.6 * k, 17.6 * k, 20.4 * k]] : []);
+    engs.forEach(function (e) { [1, -1].forEach(function (sg) { shape([[e[0], sg * e[2]], [e[0], sg * e[3]], [e[1], sg * (e[3] - 0.3 * k)], [e[1], sg * (e[2] + 0.3 * k)]]); cx.fill(); cx.stroke(); }); });
+    var body = [], i, taper = Math.min(7.5, p.len * 0.13), cone = Math.min(13, p.len * 0.2);
+    for (i = 0; i <= 10; i++) { var u = i / 10; body.push([nt - taper * (1 - Math.cos(u * Math.PI / 2)), f * Math.sin(u * Math.PI / 2)]); }
+    body.push([tail + cone, f]); body.push([tail + 0.3, 0.4]);
+    cx.fillStyle = "rgba(226,232,240,.22)"; shape(body.concat(body.slice().reverse().map(function (q) { return [q[0], -q[1]]; }))); cx.fill(); cx.stroke();
+  }
+  function tire(x, y, len, wid, ang, col) {
+    var c = Math.cos(ang), s = Math.sin(ang);
+    shape([[x + c * len / 2 - s * wid / 2, y + s * len / 2 + c * wid / 2], [x + c * len / 2 + s * wid / 2, y + s * len / 2 - c * wid / 2],
+           [x - c * len / 2 + s * wid / 2, y - s * len / 2 - c * wid / 2], [x - c * len / 2 - s * wid / 2, y - s * len / 2 + c * wid / 2]]);
+    cx.fillStyle = col; cx.fill();
+  }
+  function truck(x, track, wheels, lat, gap, wid, sg, col) {
+    axles(wheels, gap).forEach(function (ax) { [1, -1].forEach(function (w2) { tire(x + ax, sg * (track / 2 + w2 * lat / 2), wid * 2.5, wid, 0, col); }); });
+  }
+  [1, -1].forEach(function (sg) {
+    var col = (sg > 0 ? o.margL : o.margR) < 0 ? "#f87171" : "#f472b6";
+    truck(p.mainX, p.track, p.wheels, p.wheelLat, p.axle, p.tire, sg, col);
+    if (p.body) truck(-p.body.x, p.body.track, p.body.wheels, p.wheelLat, TRUCK[p.body.wheels].axle, p.tire, sg, "#f9a8d4");
+  });
+  [1, -1].forEach(function (w2) {
+    var c = Math.cos(-st[3]), s = Math.sin(-st[3]), y = w2 * p.noseLat / 2;
+    tire(p.wb - s * y, c * y, p.noseTire * 2.5, p.noseTire, -st[3], "#facc15");
+  });
+  cx.strokeStyle = "rgba(244,114,182,.6)"; cx.lineWidth = Math.max(0.12, px(1)); poly([at(p.mainX, p.track / 2), at(p.mainX, -p.track / 2)]); cx.stroke();
+  cx.fillStyle = "#38bdf8"; cx.beginPath(); cx.arc(o.cock[0], o.cock[1], Math.max(0.45, px(4)), 0, 6.3); cx.fill();
+  cx.strokeStyle = "#0b1220"; cx.lineWidth = px(1); cx.stroke();
+  cx.fillStyle = "#facc15"; cx.beginPath(); cx.arc(o.nose[0], o.nose[1], Math.max(0.2, px(2.5)), 0, 6.3); cx.fill();
+}
+var LABELS = null;
+function labels() {
+  if (!LABELS) {
+    LABELS = [];
+    D.lines.forEach(function (l) {
+      if (!l.ref) return;
+      var len = 0, i; for (i = 0; i + 1 < l.p.length; i++) len += Math.hypot(l.p[i + 1][0] - l.p[i][0], l.p[i + 1][1] - l.p[i][1]);
+      var every = l.k === "r" ? 1e9 : 420, n = Math.max(1, Math.round(len / every)), want = [], k;
+      for (k = 0; k < n; k++) want.push(len * (k + 0.5) / n);
+      var run = 0;
+      for (i = 0; i + 1 < l.p.length && want.length; i++) {
+        var d = Math.hypot(l.p[i + 1][0] - l.p[i][0], l.p[i + 1][1] - l.p[i][1]);
+        while (want.length && want[0] <= run + d) { var t = (want.shift() - run) / (d || 1); LABELS.push([l.p[i][0] + (l.p[i + 1][0] - l.p[i][0]) * t, l.p[i][1] + (l.p[i + 1][1] - l.p[i][1]) * t, l.ref, l.k]); }
+        run += d;
+      }
+    });
+  }
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (S.scale < 0.35) return;
+  cx.font = "600 11px system-ui,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+  if (S.scale > 2.2) D.gates.forEach(function (g) {
+    var e = g.p[g.p.length - 1], s = toScreen(e[0], e[1]); if (s[0] < -20 || s[0] > W + 20 || s[1] < -20 || s[1] > H + 20) return;
+    var on = S.gate === g, w = cx.measureText(g.ref).width + 8;
+    cx.fillStyle = on ? "#F2B705" : "#e8ecf3"; cx.fillRect(s[0] - w / 2, s[1] - 8, w, 16);
+    cx.fillStyle = "#14213D"; cx.fillText(g.ref, s[0], s[1] + 0.5);
+  });
+  LABELS.forEach(function (L) {
+    if (L[3] === "t" && S.scale < 0.9) return;
+    var s = toScreen(L[0], L[1]); if (s[0] < -20 || s[0] > W + 20 || s[1] < -20 || s[1] > H + 20) return;
+    var w = cx.measureText(L[2]).width + 8;
+    cx.fillStyle = L[3] === "r" ? "#b91c1c" : "#111"; cx.fillRect(s[0] - w / 2, s[1] - 8, w, 16);
+    cx.fillStyle = L[3] === "r" ? "#fff" : "#facc15"; cx.fillText(L[2], s[0], s[1] + 0.5);
+  });
+}
+
+// ---------- the panel ----------
+function fmtM(m) {
+  if (m == null) return "–";
+  var ft = m * 3.28084, cls = m < 0 ? "bad" : m < 3 ? "warn" : "good";
+  return '<span class="' + cls + '">' + (m < 0 ? "OVER by " + (-m).toFixed(1) : m.toFixed(1)) + " m · " + Math.abs(ft).toFixed(0) + " ft</span>";
+}
+function readout(o, st) {
+  el("r-gs").textContent = (S.mode === "manual" ? S.v / KT : S.running ? (S.autoV == null ? S.speed : S.autoV) : 0).toFixed(S.mode === "manual" && S.v < 5 * KT ? 1 : 0) + " kt";
+  var a = st[3] / DEG; el("r-st").textContent = Math.abs(a) < 0.5 ? "0°" : Math.abs(a).toFixed(0) + "° " + (a > 0 ? "right" : "left");
+  el("r-nl").textContent = o.off > 90 ? "–" : o.off.toFixed(1) + " m";
+  el("r-ml").innerHTML = fmtM(Math.min(o.margL, 30)); el("r-mr").innerHTML = fmtM(Math.min(o.margR, 30)); el("r-min").innerHTML = fmtM(S.minM);
+  el("t-ang").textContent = el("r-st").textContent;
+  var x = Math.sin(st[3]) * 94, y = -Math.cos(st[3]) * 94;
+  el("tarm").setAttribute("x2", x); el("tarm").setAttribute("y2", y); el("tknob").setAttribute("cx", x); el("tknob").setAttribute("cy", y);
+}
+function distText(d) {
+  if (d > 1.8) return String(Math.max(2, Math.round(d)));
+  if (d > 1.0) return (Math.ceil(d / 0.2 - 1e-6) * 0.2).toFixed(1);
+  return (Math.max(1, Math.ceil(d / 0.1 - 1e-6)) * 0.1).toFixed(1);
+}
+function guidance(st, o, dt) {
+  var clr = el("clr"), dock = el("dock");
+  if (!S.gate || !S.stop) { clr.style.display = dock.style.display = "none"; return; }
+  // the clearance and how far along it the plane is
+  var cur = refAt(st[0], st[1]), nextI = -1, i, allowed = {};
+  for (i = 0; i < S.steps.length; i++) { allowed[S.steps[i].ref] = 1; if (!S.steps[i].done && nextI < 0) nextI = i; }
+  if (nextI >= 0 && cur === S.steps[nextI].ref) { S.steps[nextI].done = true; nextI = nextI + 1 < S.steps.length ? nextI + 1 : -1; }
+  var k = docking(st), off = S.mode === "manual" && cur && !allowed[cur] && cur !== S.startRef && k.d > 60;
+  S.offFor = off ? S.offFor + dt : 0;
+  if (S.offFor > 4) S.offEver = true;
+  var h = "<b>Ground:</b> taxi to gate " + S.gate.ref + (S.steps.length ? " via " : "");
+  h += S.steps.map(function (s, j) { return '<span class="' + (s.done ? "done" : j === nextI ? "next" : "") + '">' + (s.turn ? s.turn + " on " : "") + s.ref + (s.done ? " ✓" : "") + "</span>"; }).join(", ");
+  if (S.offFor > 4) h += '<span class="warn2">You are on ' + cur + ", which is not in your clearance.</span>";
+  if (clr.dataset.h !== h) { clr.innerHTML = h; clr.dataset.h = h; }
+  clr.className = S.offFor > 4 ? "off" : ""; clr.style.display = "block";
+  // zoom in for the lead-in line
+  var dist = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]);
+  if (S.follow && !S.userZoom && dist < 170) S.scale += (Math.max(S.scale, dist < 60 ? 11 : 7) - S.scale) * Math.min(1, dt * 1.2);
+  // the docking display
+  var seen = dist < 110 && Math.abs(k.lat) < 25 && k.d > -8;
+  dock.style.display = seen ? "block" : "none";
+  if (!seen) return;
+  var gs = S.mode === "manual" ? S.v : S.running ? (S.autoV || 0) * KT : 0, stopped = gs < 0.03;
+  el("dk-type").textContent = S.variant + " · GATE " + S.gate.ref;
+  var a = Math.abs(k.lat), n = a < 0.2 ? 0 : a < 1 ? 1 : a < 3 ? 2 : 3, arrows = "";
+  for (i = 0; i < n; i++) arrows += k.lat > 0 ? "▶" : "◀";
+  el("dk-lat").textContent = n ? (k.lat > 0 ? "│ " + arrows : arrows + " │") : "▲ │ ▲";
+  var dd = el("dk-d"), txt, cls = "";
+  if (k.d < -0.5) { txt = "TOO FAR"; cls = "stop"; }
+  else if (k.d <= 0.05) { txt = stopped ? "OK" : "STOP"; cls = stopped ? "ok" : "stop"; }
+  else if (k.d > 30) txt = "";
+  else txt = distText(k.d);
+  dd.textContent = txt; dd.className = "dk-d " + cls;
+  el("dk-sub").textContent = k.d > 30 ? "follow the lead-in line" : gs > 6 * KT && k.d < 25 ? "SLOW DOWN" : n ? "steer " + (k.lat > 0 ? "right" : "left") + " · " + a.toFixed(1) + " m" : k.d > 0.05 ? "metres to stop" : "";
+  // the result, once you have stopped at the gate yourself
+  var res = el("dk-res");
+  if (S.mode === "manual" && stopped && S.moved > 20 && k.d < 3 && !S.scored) {
+    var route = S.steps.every(function (s) { return s.done; }) && !S.offEver;
+    S.scored = "<b>Parked at gate " + S.gate.ref + "</b><br>" +
+      (k.d < -0.05 ? (-k.d).toFixed(1) + " m past the stop point" : k.d > 0.05 ? k.d.toFixed(1) + " m short of the stop point" : "On the stop point") + "<br>" +
+      (a < 0.05 ? "On the line" : a.toFixed(1) + " m " + (k.lat > 0 ? "left" : "right") + " of the line") + " · " + Math.abs(k.hdg).toFixed(0) + "° off its heading<br>" +
+      "Clearance " + (route ? "followed" : "not followed") + (S.minM == null ? "" : "<br>Closest main tire to a taxiway edge: " + (S.minM < 0 ? "over by " + (-S.minM).toFixed(1) : S.minM.toFixed(1)) + " m");
+  }
+  if (S.scored && (!stopped || S.mode !== "manual")) S.scored = S.mode === "manual" && k.d < 3 ? S.scored : null;
+  if (S.scored && !stopped) S.scored = null;
+  res.style.display = S.scored ? "block" : "none";
+  if (S.scored && res.dataset.h !== S.scored) { res.innerHTML = S.scored; res.dataset.h = S.scored; }
+}
+function setSpeed(v) { S.speed = v; el("spd").value = Math.round(v); el("spdv").textContent = Math.round(v) + " kt"; }
+function ui() {
+  el("place").className = S.placing ? "arm" : ""; el("place").textContent = S.placing ? "Now click a taxiway…" : "Move the plane";
+  cv.style.cursor = S.placing ? "crosshair" : "grab";
+  [].forEach.call(el("modes").children, function (b) { b.className = b.dataset.m === S.mode ? "on" : ""; });
+  el("go").textContent = S.running ? "❚❚ Pause" : "▶ Taxi";
+  el("go").style.display = el("spdrow").style.display = S.mode === "manual" ? "none" : "";
+  el("tiller").style.display = S.mode === "manual" ? "block" : "none";
+  el("routenote").textContent = S.placing ? "Click the taxiway where the plane should start." :
+    S.mode === "manual" ? (S.gate ? "Taxi it to gate " + S.gate.ref + " by the clearance at the top, and stop on the docking display." : "You are steering. Pick a gate below to taxi to, or just drive.") :
+    S.path ? "Click any taxiway on the map to send the plane there." :
+    !(S.target || (D && D.routes[S.route])) ? "Now click a taxiway on the map to choose where the plane goes." :
+    "No way found to that spot from here. Click another taxiway, or turn the plane around.";
+}
+function geoPanel() {
+  var p = P(), h = "";
+  GEO_FIELDS.forEach(function (f) { h += "<span>" + f[1] + '</span><input type="number" step="0.01" data-g="' + f[0] + '" value="' + p[f[0]] + '">'; });
+  el("geo").innerHTML = h;
+  el("src").textContent = "Metres. " + (p.src ? "From " + p.src + ", Airplane Characteristics for Airport Planning." :
+    "Approximate: not yet checked against the manufacturer's airport-planning document.") + " Change a figure and the page uses yours.";
+}
+function compare() {
+  if (!S.path) return;
+  var p = P(), rows = "";
+  S.compare = Object.keys(MODES).map(function (m) {
+    var run = runFor(m, p), c = {mode: m, color: MODE_COLOR[m], ml: [], mr: [], nose: [], min: 99, steer: 0, off: 0};
+    for (var i = 0; i < run.length; i += 2) {
+      var o = parts(run[i], p); c.ml.push(o.ml); c.mr.push(o.mr); c.nose.push(o.nose);
+      c.min = Math.min(c.min, o.margL, o.margR); c.steer = Math.max(c.steer, Math.abs(run[i][3]) / DEG); c.off = Math.max(c.off, o.off);
+    }
+    rows += '<tr><td><i class="dot" style="background:' + c.color + '"></i>' + MODES[m] + "</td><td>" + fmtM(c.min) + "</td><td>" + c.off.toFixed(1) + " m</td><td>" + c.steer.toFixed(0) + "°</td></tr>";
+    return c;
+  });
+  el("cmpout").innerHTML = '<table style="margin-top:8px"><tr><th>' + S.variant + "</th><th>Main tire to edge, closest</th><th>Nose gear off line</th><th>Most steering</th></tr>" + rows +
+    '</table><p class="note">Solid lines: outer main tires. Dashed: nose gear.</p>';
+}
+// A start for an airport with none set: a fifth of the way along its longest named taxiway, going its way.
+function autoStart() {
+  var best = null, bl = 0;
+  D.lines.forEach(function (l) {
+    if (l.k !== "t") return;
+    var len = 0; for (var i = 0; i + 1 < l.p.length; i++) len += Math.hypot(l.p[i + 1][0] - l.p[i][0], l.p[i + 1][1] - l.p[i][1]);
+    if (l.ref) len *= 3;
+    if (len > bl) { bl = len; best = l; }
+  });
+  function along(l, share) {
+    var tot = 0, i; for (i = 0; i + 1 < l.p.length; i++) tot += Math.hypot(l.p[i + 1][0] - l.p[i][0], l.p[i + 1][1] - l.p[i][1]);
+    var want = tot * share, run = 0;
+    for (i = 0; i + 1 < l.p.length; i++) {
+      var a = l.p[i], b = l.p[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (run + d >= want && d > 0) { var u = (want - run) / d; return {x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, h: Math.atan2(b[1] - a[1], b[0] - a[0]) / DEG}; }
+      run += d;
+    }
+    return {x: l.p[0][0], y: l.p[0][1], h: 0};
+  }
+  var s = along(best, 0.2), e = along(best, 0.85);
+  S.target = [e.x, e.y];
+  return s;
+}
+function showAirport(data) {
+  D = data; D.routes = D.routes || []; D.gates = D.gates || []; D.missions = D.missions || [];
+  D.tw = 23; D.lines.forEach(function (l) { if (l.k === "t" && !l.ours) D.tw = l.w; });
+  setup();
+  S.target = null; S.route = 0; S.compare = null; S.placing = false;
+  S.start = D.start ? {x: D.start.x, y: D.start.y, h: D.start.h} : autoStart();
+  el("twm").textContent = (D.tw / 2).toFixed(1) + " m (" + Math.round(D.tw / 2 * 3.28084) + " ft)";
+  el("ours").textContent = D.lines.some(function (l) { return l.ours; }) ? "One or more lead-in curves at this airport were drawn by us where OpenStreetMap has a square corner." : "";
+  var r = el("route"); r.innerHTML = "";
+  D.routes.forEach(function (x, i) { var o = document.createElement("option"); o.value = i; o.textContent = x.name; r.appendChild(o); });
+  D.missions.forEach(function (x, i) { var o = document.createElement("option"); o.value = "m" + i; o.textContent = "Exercise: " + x.name; r.appendChild(o); });
+  var o = document.createElement("option"); o.value = "x"; o.textContent = D.routes.length ? "A spot clicked on the map" : "Click a taxiway to choose where it goes"; r.appendChild(o);
+  if (!D.routes.length) r.value = "x";
+  var gs = el("gate"); gs.innerHTML = "";
+  o = document.createElement("option"); o.value = ""; o.textContent = D.gates.length ? "Taxi to a gate… (" + D.gates.length + ")" : "No gate lead-in lines mapped here"; gs.appendChild(o);
+  D.gates.forEach(function (g) { var o2 = document.createElement("option"); o2.value = g.ref; o2.textContent = "Gate " + g.ref; gs.appendChild(o2); });
+  gs.disabled = !D.gates.length; S.gate = null;
+  S.follow = true; el("follow").checked = true; S.scale = W < 760 ? 2.2 : 4;
+  el("msg").style.display = "none";
+  reset(); where();
+}
+function pickGate(ref) {
+  S.gate = null;
+  D.gates.forEach(function (g) { if (g.ref === ref) S.gate = g; });
+  el("gate").value = S.gate ? ref : "";
+  if (S.gate) { S.target = null; if (el("route").value.charAt(0) !== "m") el("route").value = "x"; }
+  reset();
+}
+function where() {
+  var near = nearestOnLines(S.start.x, S.start.y, null);
+  el("sub").textContent = D.name + (near && near.ref ? " · taxiway " + near.ref : "");
+  try { history.replaceState(null, "", "?airport=" + D.code.toLowerCase() + "&plane=" + encodeURIComponent(S.variant)); } catch (e) {}
+}
+function say(text) { el("msg").textContent = text; el("msg").style.display = text ? "block" : "none"; }
+function loadAirport(code) {
+  code = code.toUpperCase(); el("airport").value = code;
+  if (BOOT.data && BOOT.data[code]) return showAirport(BOOT.data[code]);
+  say("Loading " + code + "…");
+  fetch("data/" + code.toLowerCase() + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) { BOOT.data = BOOT.data || {}; BOOT.data[code] = d; if (el("airport").value === code) showAirport(d); })
+    .catch(function () { say("Could not load " + code + "."); });
+}
+function start() {
+  var q = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  var h = (location.hash || "").replace("#", "");
+  var a = el("airport");
+  BOOT.airports.forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; a.appendChild(o); });
+  var groups = {};
+  Object.keys(PLANES).forEach(function (n) {
+    var g = PLANES[n].group; if (!groups[g]) { groups[g] = document.createElement("optgroup"); groups[g].label = g; el("plane").appendChild(groups[g]); }
+    var o = document.createElement("option"); o.value = n; o.textContent = n + (PLANES[n].src ? "" : " (approx.)"); groups[g].appendChild(o);
+  });
+  if (q.plane && PLANES[q.plane]) S.variant = q.plane;
+  el("plane").value = S.variant; geoPanel();
+  var want = (q.airport || h || "").toUpperCase(), codes = BOOT.airports.map(function (x) { return x[0]; });
+  loadAirport(codes.indexOf(want) >= 0 ? want : codes.indexOf(BOOT.first) >= 0 ? BOOT.first : codes[0]);
+}
+function build() {
+  var t = ""; for (var a = -60; a <= 60; a += 20) t += '<line x1="' + Math.sin(a * DEG) * 80 + '" y1="' + -Math.cos(a * DEG) * 80 + '" x2="' + Math.sin(a * DEG) * 86 + '" y2="' + -Math.cos(a * DEG) * 86 + '" stroke="#6b7da6" stroke-width="2"/>';
+  el("tticks").innerHTML = t;
+  el("airport").onchange = function () { loadAirport(this.value); };
+  el("plane").onchange = function () { S.variant = this.value; geoPanel(); var c = S.compare; reset(); if (c) compare(); where(); };
+  el("place").onclick = function () { S.placing = !S.placing; ui(); };
+  el("flip").onclick = function () { S.start.h += 180; reset(); };
+
+  el("modes").onclick = function (e) { var b = e.target.closest("button"); if (b) { S.mode = b.dataset.m; reset(true); } };
+  el("route").onchange = function () {
+    if (this.value === "x") return;
+    if (this.value.charAt(0) === "m") {          // an exercise: start short of the runway, you steer, no route line
+      var m = D.missions[+this.value.slice(1)];
+      S.start = {x: m.start.x, y: m.start.y, h: m.start.h}; S.mode = "manual"; S.hint = false; el("hint").checked = false; S.target = null;
+      S.follow = true; el("follow").checked = true;
+      pickGate(m.gate); where(); return;
+    }
+    S.gate = null; el("gate").value = ""; S.route = +this.value; S.target = null; if (D.start) S.start = {x: D.start.x, y: D.start.y, h: D.start.h}; reset(); where(); };
+  el("go").onclick = function () { if (S.mode === "manual") return; if (S.runs && S.idx >= S.runs.length - 1) { reset(true); } S.running = !S.running; ui(); };
+  el("thr").oninput = function () { S.thr = +this.value / 100; };
+  var bk = el("brk");
+  bk.addEventListener("pointerdown", function (e) { bk.setPointerCapture(e.pointerId); S.brakeHeld = true; });
+  bk.addEventListener("pointerup", function () { S.brakeHeld = false; }); bk.addEventListener("pointercancel", function () { S.brakeHeld = false; });
+  el("gate").onchange = function () { pickGate(this.value); };
+  el("reset").onclick = function () { reset(); };
+  el("cmp").onclick = compare;
+  el("spd").oninput = function () { setSpeed(+this.value); };
+  ["follow", "hup", "lights", "wing", "body", "hint"].forEach(function (k) { el(k).onchange = function () { S[k] = this.checked; if (k === "hup" && !S.hup) S.rot = 0; }; });
+  el("geo").oninput = function (e) {
+    var k = e.target.dataset.g, v = parseFloat(e.target.value); if (!k || !(v >= 0)) return;
+    PLANES[S.variant][k] = v;
+    var c = S.compare; reset(); if (c) compare();
+  };
+  el("toggle").onclick = function () { el("panel").classList.toggle("open"); };
+  el("zi").onclick = function () { S.scale = Math.min(40, S.scale * 1.4); S.userZoom = true; };
+  el("zo").onclick = function () { S.scale = Math.max(0.08, S.scale / 1.4); S.userZoom = true; };
+  el("zc").onclick = function () { S.follow = true; el("follow").checked = true; };
+
+  // map: drag to pan, wheel or pinch to zoom, click a taxiway to go there
+  var ptrs = {}, moved = 0, pinch = 0;
+  cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); ptrs[e.pointerId] = [e.clientX, e.clientY]; moved = 0; pinch = 0; });
+  cv.addEventListener("pointermove", function (e) {
+    var p = ptrs[e.pointerId]; if (!p) return;
+    var ids = Object.keys(ptrs);
+    if (ids.length === 2) {
+      var o = ptrs[ids[0] == e.pointerId ? ids[1] : ids[0]], d = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
+      if (pinch) { S.scale = Math.max(0.08, Math.min(40, S.scale * d / pinch)); S.userZoom = true; } pinch = d; moved = 99;
+    } else {
+      var dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 6) { var a = toWorld(0, 0), b = toWorld(dx, dy); S.cx -= b[0] - a[0]; S.cy -= b[1] - a[1]; if (S.follow) { S.follow = false; el("follow").checked = false; } }
+    }
+    ptrs[e.pointerId] = [e.clientX, e.clientY];
+  });
+  function up(e) {
+    if (ptrs[e.pointerId] && moved <= 6 && D) {
+      var w = toWorld(e.clientX, e.clientY), n = nearestOnLines(w[0], w[1], null);
+      if (S.placing) {
+        if (n && n.d < 60) { S.start = {x: n.at[0], y: n.at[1], h: n.h / DEG}; S.placing = false; S.target = null; el("route").value = "x"; S.follow = true; el("follow").checked = true; reset(); where(); }
+      } else {
+        var hit = null, hd = 9;
+        D.gates.forEach(function (g) { for (var i = 0; i + 1 < g.p.length; i++) { var d = distSeg(w[0], w[1], g.p[i], g.p[i + 1]); if (d < hd) { hd = d; hit = g; } } });
+        if (hit && (!n || hd < n.d)) pickGate(hit.ref);
+        else if (S.mode !== "manual" && n && n.d < 40) { S.target = w; S.gate = null; el("gate").value = ""; el("route").value = "x"; reset(); }
+      }
+    }
+    delete ptrs[e.pointerId]; pinch = 0;
+  }
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", function (e) { delete ptrs[e.pointerId]; });
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); S.userZoom = true; S.scale = Math.max(0.08, Math.min(40, S.scale * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
+
+  // tiller
+  var ts = el("tsvg");
+  function steer(e) {
+    var r = ts.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 220 - 110, y = (e.clientY - r.top) / r.height * 120 - 105;
+    var max = P().maxSteer * DEG; S.man[3] = Math.max(-max, Math.min(max, Math.atan2(x, Math.max(-y, 1))));
+  }
+  ts.addEventListener("pointerdown", function (e) { ts.setPointerCapture(e.pointerId); S.drag = true; steer(e); });
+  ts.addEventListener("pointermove", function (e) { if (S.drag) steer(e); });
+  ts.addEventListener("pointerup", function () { S.drag = false; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
+  window.addEventListener("keydown", function (e) {
+    if (/INPUT|SELECT/.test(e.target.tagName) && e.target.type !== "checkbox" && e.target.type !== "range") return;
+    if (e.key.indexOf("Arrow") === 0 || e.key === " " || e.key === "b" || e.key === "B") {
+      if (e.key !== "b" && e.key !== "B") e.preventDefault();
+      if (e.key === " " && S.mode !== "manual") { if (!e.repeat) el("go").click(); return; }
+      S.key[e.key] = 1;
+    }
+  });
+  window.addEventListener("keyup", function (e) { delete S.key[e.key]; });
+  window.addEventListener("resize", size);
+}
+var lastT = 0;
+function frame(t) {
+  var dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
+  if (!D) { requestAnimationFrame(frame); return; }
+  S.pad = null;
+  if (S.mode === "manual" && navigator.getGamepads) { var g = navigator.getGamepads()[0]; if (g && Math.abs(g.axes[0]) > 0.06) S.pad = g.axes[0]; }
+  tick(dt);
+  var st = current(), o = record(st);
+  if (S.follow) { S.cx = st[0]; S.cy = st[1]; }
+  if (S.hup) S.rot = st[2] - Math.PI / 2;
+  guidance(st, o, dt);
+  if (S.mode === "manual") {
+    if (document.activeElement !== el("thr")) el("thr").value = Math.round(S.thr * 100);
+    el("thrv").textContent = S.brk > 0 ? "brake" : S.thr < 0.02 ? "idle" : Math.round(S.thr * 100) + "%";
+    el("brk").className = S.brk > 0 ? "on" : "";
+  }
+  draw(); readout(o, st);
+  requestAnimationFrame(frame);
+}
+build(); size(); start(); requestAnimationFrame(frame);
+window.__taxi = {S: S, get D() { return D; }, P: P, parts: parts, trace: trace, inside: inside, toScreen: toScreen, compare: compare};
+</script>
+</body>
+</html>
