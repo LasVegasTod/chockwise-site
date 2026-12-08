@@ -29,6 +29,7 @@ button.go{background:#166534;border-color:#22803f;font-weight:600}
 .col button{display:block;width:100%;text-align:left;margin-bottom:6px}
 .col button small{display:block;color:var(--mute);font-size:11.5px;font-weight:400}
 .col button.on small{color:#3b3413}
+#autos{margin-left:14px;border-left:2px solid var(--line);padding-left:8px}
 select,input[type=number]{font:inherit;color:var(--ink);background:#1c2947;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
 label.chk{display:flex;align-items:center;gap:7px;margin:4px 0;color:#cfd7e6}
 .row{display:flex;align-items:center;gap:8px}
@@ -82,6 +83,13 @@ kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monos
 #tiller .keys{font-size:11.5px;color:var(--mute);margin-top:6px;line-height:1.75}
 #tiller .thr b{flex:1;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
 #tiller .thr button{padding:6px 8px}
+#keys{position:fixed;left:calc(50% + 40px);bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;transition:transform .4s,padding .4s;transform-origin:50% 100%;z-index:3}
+#keys .kc{display:grid;grid-template-columns:repeat(3,34px);gap:5px}
+#keys kbd{min-width:0;height:32px;line-height:28px;font-size:15px;padding:0 8px;transition:background .08s}
+#keys kbd.on{background:var(--chock);color:#14213D;border-color:var(--chock)}
+#keys .kt{font-size:13.5px;line-height:1.75;color:#cfd7e6;white-space:nowrap}#keys .kt b{color:#fff}#keys .kt span{color:var(--mute);font-size:12px;margin-left:4px}
+#keys.big{transform:translateX(-50%) scale(1.55);border-color:var(--chock);box-shadow:0 0 0 3px rgba(242,183,5,.18)}
+@media (max-width:760px),(pointer:coarse){#keys{display:none !important}}
 #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:none;z-index:6}
 #fine{font-size:11px;margin-top:6px}
 button.arm{background:#7c2d12;border-color:#c2410c}
@@ -118,10 +126,13 @@ button.arm{background:#7c2d12;border-color:#c2410c}
 
     <h2>Who is steering</h2>
     <div class="col" id="modes">
-      <button data-m="cockpit">Auto: cockpit on the line<small>What it looks like from the seat</small></button>
-      <button data-m="nose">Auto: nose gear on the line<small>The main gear cuts inside the turn</small></button>
-      <button data-m="main">Auto: main gear centred on the line<small>Shows where the nose has to go (oversteer)</small></button>
       <button data-m="manual">You drive<small>W faster, S slower (1 kt a press) · A D or ← → steer · Space stop</small></button>
+      <button id="autobtn">Auto mode<small>Watch it taxi itself, three ways</small></button>
+      <div id="autos" hidden>
+        <button data-m="main">Main gear centred on the line<small>Shows where the nose has to go (oversteer)</small></button>
+        <button data-m="nose">Nose gear on the line<small>The main gear cuts inside the turn</small></button>
+        <button data-m="cockpit">Cockpit on the line<small>What it looks like from the seat</small></button>
+      </div>
     </div>
 
     <h2>Where</h2>
@@ -186,6 +197,10 @@ button.arm{background:#7c2d12;border-color:#c2410c}
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
+</div>
+<div id="keys" class="big">
+  <div class="kc"><i></i><kbd data-k="w">W</kbd><i></i><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd></div>
+  <div class="kt"><div><b>W</b> faster · <b>S</b> slower <span>1 knot each press</span></div><div><b>A</b> steer left · <b>D</b> steer right <span>hold</span></div><div><kbd data-k=" ">Space</kbd> stop</div></div>
 </div>
 <div id="msg"></div>
 <div id="clr"></div>
@@ -259,10 +274,10 @@ var GEO_FIELDS = [["wb", "Wheelbase"], ["eye", "Pilot's eye ahead of nose gear"]
                   ["wheelLat", "Main wheel spacing on a truck"], ["axle", "Truck axle spacing"], ["tire", "Main tire width"],
                   ["maxSteer", "Max nose gear steering (°)"]];
 var KT = 0.514444, STEP = 0.5, DEG = Math.PI / 180;
-var MODES = {cockpit: "Cockpit on the line", nose: "Nose gear on the line", main: "Main gear on the line"};
+var MODES = {main: "Main gear on the line", nose: "Nose gear on the line", cockpit: "Cockpit on the line"};
 var MODE_COLOR = {nose: "#facc15", cockpit: "#38bdf8", main: "#4ade80"};
 
-var S = {variant: "787-9", mode: "cockpit", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, tgt: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: false, lights: true, wing: false, body: true,
+var S = {variant: "787-9", mode: "manual", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, tgt: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: false, lights: true, wing: false, body: true,
          cx: 0, cy: 0, scale: 4, rot: 0, route: 0, target: null, path: null, runs: null, idx: 0, compare: null,
          man: null, trace: [], minM: null, key: {}};
 function P() { return PLANES[S.variant]; }
@@ -873,7 +888,10 @@ function setSpeed(v) { S.speed = v; el("spd").value = Math.round(v); el("spdv").
 function ui() {
   el("place").className = S.placing ? "arm" : ""; el("place").textContent = S.placing ? "Now click a taxiway…" : "Move the plane";
   cv.style.cursor = S.placing ? "crosshair" : "grab";
-  [].forEach.call(el("modes").children, function (b) { b.className = b.dataset.m === S.mode ? "on" : ""; });
+  [].forEach.call(el("modes").querySelectorAll("button[data-m]"), function (b) { b.className = b.dataset.m === S.mode ? "on" : ""; });
+  var auto = S.mode !== "manual";
+  el("autobtn").className = auto ? "on" : ""; el("autos").hidden = !auto;
+  el("keys").style.display = auto ? "none" : "";
   el("go").textContent = S.running ? "❚❚ Pause" : "▶ Taxi";
   el("go").style.display = el("spdrow").style.display = S.mode === "manual" ? "none" : "";
   el("tiller").style.display = S.mode === "manual" ? "block" : "none";
@@ -1013,7 +1031,7 @@ function start() {
     el("start").className = ""; loadAirport(sa.value);
   }
   el("st-drive").onclick = function () { go("manual"); };
-  el("st-watch").onclick = function () { go("cockpit"); };
+  el("st-watch").onclick = function () { go("main"); };
   sa.ondblclick = function () { go("manual"); };
   if (BOOT.airports.length < 2) el("st-change").style.display = "none";
   if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) el("st-fsrow").style.display = "none";
@@ -1028,7 +1046,11 @@ function build() {
   el("place").onclick = function () { S.placing = !S.placing; ui(); };
   el("flip").onclick = function () { S.start.h += 180; reset(); };
 
-  el("modes").onclick = function (e) { var b = e.target.closest("button"); if (b) { S.mode = b.dataset.m; reset(true); } };
+  el("modes").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.id === "autobtn") { if (S.mode === "manual") { S.mode = "main"; reset(true); } return; }   // opens on main gear centred
+    S.mode = b.dataset.m; reset(true);
+  };
   el("route").onchange = function () {
     if (this.value === "x") return;
     if (this.value.charAt(0) === "m") {          // an exercise: start short of the runway, you steer, no route line
@@ -1113,6 +1135,8 @@ function build() {
     if (el("start").className === "on") return;
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === "ArrowUp") k = "w"; if (k === "ArrowDown") k = "s";
+    var cap = el("keys").querySelector('kbd[data-k="' + (k === "ArrowLeft" ? "a" : k === "ArrowRight" ? "d" : k) + '"]');
+    if (cap) { cap.className = "on"; setTimeout(function () { if (!S.key[k]) cap.className = ""; }, 180); }
     if (k === "w" || k === "s") {                       // a knot a press, in either mode
       e.preventDefault(); if (e.repeat) return;
       faster(k === "w" ? 1 : -1);
@@ -1122,7 +1146,10 @@ function build() {
       if (S.mode === "manual") S.tgt = 0; else el("go").click();
     } else if (k === "a" || k === "d" || k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); S.key[k] = 1; }
   });
-  window.addEventListener("keyup", function (e) { delete S.key[e.key.length === 1 ? e.key.toLowerCase() : e.key]; });
+  window.addEventListener("keyup", function (e) {
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; delete S.key[k];
+    var cap = el("keys").querySelector('kbd[data-k="' + (k === "ArrowLeft" ? "a" : k === "ArrowRight" ? "d" : k) + '"]'); if (cap) cap.className = "";
+  });
   // a menu or button that was just used must not keep the keyboard: the driving keys go to the plane
   document.addEventListener("change", function (e) { if (e.target.tagName === "SELECT" && e.target.blur) e.target.blur(); });
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b && b.blur) b.blur(); });
@@ -1141,6 +1168,7 @@ function frame(t) {
   guidance(st, o, dt);
   if (S.mode === "manual") {
     el("tgtv").textContent = S.tgt + " kt";
+    el("keys").className = S.moved > 40 ? "" : "big";
   }
   draw(); readout(o, st);
   requestAnimationFrame(frame);
