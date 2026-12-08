@@ -53,7 +53,7 @@ summary{cursor:pointer;color:#cfd7e6}
 #brand b{color:var(--chock)}
 #clr{position:fixed;top:12px;left:calc(50% + 40px);transform:translateX(-50%);max-width:min(560px,calc(100vw - 640px));background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--chock);border-radius:10px;padding:8px 12px;display:none;font-size:13.5px}
 #clr b{color:var(--chock)}#clr span{margin-right:3px}#clr .done{color:var(--good)}#clr .next{color:#fff;font-weight:600}#clr.off{border-left-color:var(--bad)}#clr .warn2{color:var(--bad);display:block;margin-top:2px}
-#dock{position:fixed;top:74px;left:calc(50% + 40px);transform:translateX(-50%);width:210px;background:#050505;border:3px solid #2a2a2a;border-radius:10px;padding:8px 10px 10px;display:none;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ffb000}
+#dock{position:fixed;top:14px;left:334px;width:210px;background:#050505;border:3px solid #2a2a2a;border-radius:10px;padding:8px 10px 10px;display:none;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ffb000}
 #dock .dk-type{font-size:13px;letter-spacing:1px;color:#ffd166}
 #dock .dk-lat{font-size:26px;height:34px;line-height:34px;letter-spacing:2px}
 #dock .dk-d{font-size:44px;font-weight:700;line-height:1.05;min-height:48px}
@@ -64,7 +64,7 @@ summary{cursor:pointer;color:#cfd7e6}
 #tiller .thr input{flex:1}
 #brk{width:100%;margin-top:6px;background:#7f1d1d;border-color:#b91c1c;font-weight:700}
 #brk.on{background:#ef4444}
-#start{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#1b2a4d 0%,#0d1420 70%);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#start{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 40%,rgba(13,20,32,.2) 0%,rgba(13,20,32,.6) 80%);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
 #start.on{display:flex}
 .st-card{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 16px}
 .st-card h1{margin:0;font-size:30px}.st-card h1 span{color:var(--chock)}
@@ -75,7 +75,15 @@ summary{cursor:pointer;color:#cfd7e6}
 .st-card select[size] option{padding:4px 6px;border-radius:5px}
 #st-apline{display:flex;align-items:baseline;gap:10px;font-size:16px}#st-change{font-size:12.5px;color:var(--chock)}
 .st-go{display:flex;gap:8px;margin-top:16px}.st-go button{flex:1;padding:11px 10px;font-size:15px}
-.st-keys{margin-top:14px;font-size:13px;color:#cfd7e6;line-height:1.7}
+.st-keys{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:#cfd7e6}
+.st-card label.chk{display:flex;text-transform:none;letter-spacing:0;font-size:13px;color:#cfd7e6}.st-card label.chk input{width:auto}
+.kb{display:grid;grid-template-columns:repeat(3,78px);gap:6px;justify-content:center}
+.kb div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.kb kbd{width:44px;height:40px;line-height:36px;font-size:18px;padding:0;transition:background .08s}
+.kb em{font-style:normal;font-size:12.5px;color:#e8ecf3;white-space:nowrap}
+.kb .sp{grid-column:1 / 4}.kb .sp kbd{width:170px;font-size:14px}
+.kb kbd.on{background:var(--chock);color:#14213D;border-color:var(--chock)}
+body.starting #keys,body.starting #clr,body.starting #dock,body.starting #msg{display:none !important}
 .st-fine{color:var(--mute);font-size:11.5px;margin:12px 0 4px}
 .st-brand{font-size:12.5px;color:#cfd7e6;text-decoration:none}.st-brand b{color:var(--chock)}
 kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monospace,Menlo,monospace;background:#0b1220;border:1px solid #4a5d8a;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#fff}
@@ -83,12 +91,12 @@ kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monos
 #tiller .keys{font-size:11.5px;color:var(--mute);margin-top:6px;line-height:1.75}
 #tiller .thr b{flex:1;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
 #tiller .thr button{padding:6px 8px}
-#keys{position:fixed;left:calc(50% + 40px);bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;transition:transform .4s,padding .4s;transform-origin:50% 100%;z-index:3}
+#keys{position:fixed;left:calc(50% + 40px);bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;transition:transform .4s,padding .4s;transform-origin:50% 100%;z-index:3}
 #keys .kc{display:grid;grid-template-columns:repeat(3,34px);gap:5px}
 #keys kbd{min-width:0;height:32px;line-height:28px;font-size:15px;padding:0 8px;transition:background .08s}
 #keys kbd.on{background:var(--chock);color:#14213D;border-color:var(--chock)}
 #keys .kt{font-size:13.5px;line-height:1.75;color:#cfd7e6;white-space:nowrap}#keys .kt b{color:#fff}#keys .kt span{color:var(--mute);font-size:12px;margin-left:4px}
-#keys.big{transform:translateX(-50%) scale(1.55);border-color:var(--chock);box-shadow:0 0 0 3px rgba(242,183,5,.18)}
+#keys.big{transform:translateX(-50%) scale(1.3);border-color:var(--chock);box-shadow:0 0 0 3px rgba(242,183,5,.18)}
 @media (max-width:760px),(pointer:coarse){#keys{display:none !important}}
 #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:none;z-index:6}
 #fine{font-size:11px;margin-top:6px}
@@ -100,7 +108,7 @@ button.arm{background:#7c2d12;border-color:#c2410c}
 @media (max-width:760px){
   #fine{display:none}
   #clr{top:auto;bottom:52px;left:10px;right:10px;transform:none;max-width:none}
-  #dock{top:150px;left:50%;width:170px}
+  #dock{top:150px;left:8px;width:170px}
   #dock .dk-d{font-size:34px;min-height:38px}
   #panel{z-index:4}
   #panel.open ~ #hud{display:none}
@@ -193,15 +201,12 @@ button.arm{background:#7c2d12;border-color:#c2410c}
     </div>
     <div class="st-go"><button class="go" id="st-drive">Drive it yourself</button><button id="st-watch">Watch it taxi</button></div>
     <label class="chk" id="st-fsrow" style="margin-top:10px"><input type="checkbox" id="st-fs"> Open full screen</label>
-    <div class="st-keys"><b>Driving:</b> <kbd>W</kbd> faster and <kbd>S</kbd> slower, 1 knot a press (down to 0 is stopped) · <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> steer · <kbd>Space</kbd> stop · <kbd>F</kbd> full screen. On a phone, use the buttons and drag the tiller.</div>
+    <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span>W and S change the speed 1 knot a press (0 is stopped). Hold A or D to steer. <kbd>F</kbd> full screen. On a phone, use the buttons and drag the tiller.</span></div>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
 </div>
-<div id="keys" class="big">
-  <div class="kc"><i></i><kbd data-k="w">W</kbd><i></i><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd></div>
-  <div class="kt"><div><b>W</b> faster · <b>S</b> slower <span>1 knot each press</span></div><div><b>A</b> steer left · <b>D</b> steer right <span>hold</span></div><div><kbd data-k=" ">Space</kbd> stop</div></div>
-</div>
+<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute)">1 knot each press · hold A or D to steer</span></div>
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
@@ -277,7 +282,7 @@ var KT = 0.514444, STEP = 0.5, DEG = Math.PI / 180;
 var MODES = {main: "Main gear on the line", nose: "Nose gear on the line", cockpit: "Cockpit on the line"};
 var MODE_COLOR = {nose: "#facc15", cockpit: "#38bdf8", main: "#4ade80"};
 
-var S = {variant: "787-9", mode: "manual", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, tgt: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: false, lights: true, wing: false, body: true,
+var S = {clock: 0, turny: 0, variant: "787-9", mode: "manual", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, tgt: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: false, lights: true, wing: false, body: true,
          cx: 0, cy: 0, scale: 4, rot: 0, route: 0, target: null, path: null, runs: null, idx: 0, compare: null,
          man: null, trace: [], minM: null, key: {}};
 function P() { return PLANES[S.variant]; }
@@ -366,7 +371,7 @@ function nearestOnLines(px, py, hdg) {
   });
   return best;
 }
-function findWay(start, hdg, target, reach) {
+function findWay(start, hdg, target, reach, noSpot) {
   var st = nearestOnLines(start[0], start[1], hdg), goal = nearestOnLines(target[0], target[1], null);
   if (!st || !goal || goal.d > (reach || 60)) return null;
   var ga = key(goal.from), gb = key(goal.to), a0 = key(st.from), b0 = key(st.to);
@@ -392,6 +397,11 @@ function findWay(start, hdg, target, reach) {
   var pts = [], k = endKey;
   while (k) { pts.push(NODES[k.split(">")[1]].p); if (!prev[k]) pts.push(NODES[k.split(">")[0]].p); k = prev[k]; }
   pts.reverse();
+  // end on the spot asked for, going forward: a way that ran the whole of the last piece stops at its near end
+  var en = endKey.split(">");
+  if ((en[0] === ga && en[1] === gb) || (en[0] === gb && en[1] === ga)) pts.pop();
+  var lastP = pts[pts.length - 1];
+  if (!noSpot && goal.at && Math.hypot(goal.at[0] - lastP[0], goal.at[1] - lastP[1]) > 0.3) pts.push(goal.at);
   // start from the plane's own spot, a straight lead-in behind it
   var lead = [start[0] - Math.cos(hdg) * 60, start[1] - Math.sin(hdg) * 60];
   while (pts.length > 1 && (pts[0][0] - start[0]) * Math.cos(hdg) + (pts[0][1] - start[1]) * Math.sin(hdg) < 2) pts.shift();
@@ -497,17 +507,24 @@ function joinFor(st, hdg, gate) {
     var u = l2 ? Math.max(0, Math.min(1, ((tail[0] - s.a[0]) * dx + (tail[1] - s.a[1]) * dy) / l2)) : 0;
     var at = [s.a[0] + dx * u, s.a[1] + dy * u], k = Math.round(at[0]) + "," + Math.round(at[1]);
     if (seen[k]) continue; seen[k] = 1;
-    var way = findWay(st, hdg, at, 5); if (!way || way.length < 2) continue;
-    var pts = way.concat([at, tail, next]), len = 0, turn = 0, n = pts.length, j;
+    var way = findWay(st, hdg, at, 5, true); if (!way || way.length < 2) continue;
+    // leave the taxi line early, at about 30 degrees, not square off it level with the tail
+    var en = way[way.length - 1], far = key(en) === key(s.a) ? s.b : key(en) === key(s.b) ? s.a : null;
+    if (!far) continue;
+    var sl = Math.hypot(far[0] - en[0], far[1] - en[1]) || 1, ux = (far[0] - en[0]) / sl, uy = (far[1] - en[1]) / sl;
+    var along = (at[0] - en[0]) * ux + (at[1] - en[1]) * uy, off = Math.hypot(tail[0] - at[0], tail[1] - at[1]);
+    var go = Math.max(0, along - off * 1.73), turnOff = [en[0] + ux * go, en[1] + uy * go];
+    way = way.slice(); if (go > 0.5) way.push(turnOff);
+    var pts = way.concat([tail, next]), len = 0, turn = 0, n = pts.length, j;
     for (j = 0; j + 1 < n; j++) len += Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]);
-    for (j = Math.max(1, n - 5); j + 1 < n; j++) {          // the turning over the last few pieces, onto the lead-in
+    for (j = Math.max(1, n - 4); j + 1 < n; j++) {          // the turning over the last few pieces, onto the lead-in
       var a = pts[j - 1], b = pts[j], c = pts[j + 1];
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5 || Math.hypot(c[0] - b[0], c[1] - b[1]) < 0.5) continue;
       var h1 = Math.atan2(b[1] - a[1], b[0] - a[0]), h2 = Math.atan2(c[1] - b[1], c[0] - b[0]);
       turn += Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))) / DEG;
     }
     var cost = len + Math.max(0, turn - 60) * 6;
-    if (!best || cost < best.cost) best = {cost: cost, way: way, join: {at: at}};
+    if (!best || cost < best.cost) best = {cost: cost, way: way};
   }
   return best;
 }
@@ -519,13 +536,12 @@ function makePath() {
   var way = null, join = null;
   if (gate) {
     var pick = joinFor(st, hdg, gate); if (!pick) return;
-    way = pick.way; join = pick.join;
+    way = pick.way;
   } else way = findWay(st, hdg, target, 60);
   if (!way) return;
   if (gate) {
     var near = nearestOnLines(st[0], st[1], hdg);
     S.steps = clearance(way, near && near.ref); S.startRef = near && near.ref;
-    way.push(join.at);
     gate.p.forEach(function (q) { way.push(q); });
     var g = gate.p, e = g[g.length - 1], k = g.length - 2, back = e;
     while (k > 0 && Math.hypot(e[0] - g[k][0], e[1] - g[k][1]) < 25) k--;
@@ -618,7 +634,7 @@ function current() {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + dth * f, a[3] + (b[3] - a[3]) * f];
 }
 function reset(keepCompare) {
-  S.running = false; S.idx = 0; S.trace = []; S.minM = null; S.v = 0; S.tgt = 0; S.scored = null; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0;
+  S.running = false; S.idx = 0; S.trace = []; S.turny = 0; S.minM = null; S.v = 0; S.tgt = 0; S.scored = null; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0;
   S.man = [S.start.x, S.start.y, S.start.h * DEG, 0];
   if (!keepCompare) { S.compare = null; el("cmpout").innerHTML = ""; }
   makePath();
@@ -626,9 +642,11 @@ function reset(keepCompare) {
   var st = current(); S.cx = st[0]; S.cy = st[1];
   ui();
 }
+var TRAIL_S = 10, TRAIL_LONG_S = 20;      // seconds a track stays: main gear (and wingtips), then nose gear and cockpit
 function record(st) {
   var p = P(), o = parts(st, p), last = S.trace[S.trace.length - 1];
-  if (!last || Math.hypot(last.nose[0] - o.nose[0], last.nose[1] - o.nose[1]) > 0.4) S.trace.push(o);
+  if (!last || Math.hypot(last.nose[0] - o.nose[0], last.nose[1] - o.nose[1]) > 0.4) { o.t = S.clock; S.trace.push(o); }
+  while (S.trace.length && S.trace[0].t < S.clock - TRAIL_LONG_S) S.trace.shift();
   var m = Math.min(o.margL, o.margR);
   if (S.stop && Math.hypot(S.stop.x - st[0], S.stop.y - st[1]) < 150) return o;      // the gate area has no drawn edge to measure against
   if (S.minM == null || m < S.minM) S.minM = m;
@@ -719,10 +737,19 @@ function draw() {
   });
   var T = S.trace;
   if (T.length > 1) {
-    function tr(k, col, w) { cx.strokeStyle = col; cx.lineWidth = Math.max(w, px(2)); cx.beginPath(); for (var j = 0; j < T.length; j++) j ? cx.lineTo(T[j][k][0], T[j][k][1]) : cx.moveTo(T[j][k][0], T[j][k][1]); cx.stroke(); }
+    // the tracks fade away behind the plane: the main gear's sooner, the nose gear's and cockpit's once they are clear of its shape
+    function tr(k, col, w, keep) {
+      cx.strokeStyle = col; cx.lineWidth = Math.max(w, px(2));
+      for (var j = 1; j < T.length; j++) {
+        var left = keep - (S.clock - T[j].t); if (left <= 0) continue;
+        cx.globalAlpha = Math.min(1, left / (keep * 0.35));
+        cx.beginPath(); cx.moveTo(T[j - 1][k][0], T[j - 1][k][1]); cx.lineTo(T[j][k][0], T[j][k][1]); cx.stroke();
+      }
+      cx.globalAlpha = 1;
+    }
     var p0 = P();
-    if (S.wing) { tr("wl", "#a3e635", 0.3); tr("wr", "#a3e635", 0.3); }
-    tr("ml", "#f472b6", p0.tire); tr("mr", "#f472b6", p0.tire); tr("nose", "#facc15", 0.35); tr("cock", "#38bdf8", 0.3);
+    if (S.wing) { tr("wl", "#a3e635", 0.3, TRAIL_S); tr("wr", "#a3e635", 0.3, TRAIL_S); }
+    tr("ml", "#f472b6", p0.tire, TRAIL_S); tr("mr", "#f472b6", p0.tire, TRAIL_S); tr("nose", "#facc15", 0.35, TRAIL_LONG_S); tr("cock", "#38bdf8", 0.3, TRAIL_LONG_S);
   }
   drawPlane(current());
   labels();
@@ -847,9 +874,7 @@ function guidance(st, o, dt) {
   if (S.offFor > 4) h += '<span class="warn2">You are on ' + cur + ", which is not in your clearance.</span>";
   if (clr.dataset.h !== h) { clr.innerHTML = h; clr.dataset.h = h; }
   clr.className = S.offFor > 4 ? "off" : ""; clr.style.display = "block";
-  // zoom in for the lead-in line
   var dist = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]);
-  if (S.follow && !S.userZoom && dist < 170) S.scale += (Math.max(S.scale, dist < 60 ? 11 : 7) - S.scale) * Math.min(1, dt * 1.2);
   // the docking display
   var seen = dist < 110 && Math.abs(k.lat) < 25 && k.d > -8;
   dock.style.display = seen ? "block" : "none";
@@ -965,11 +990,19 @@ function showAirport(data) {
   gs.disabled = !D.gates.length; S.gate = null;
   S.follow = true; el("follow").checked = true; S.scale = W < 760 ? 2.2 : 4;
   el("msg").style.display = "none";
-  if (S.wantMission && D.missions.length) {       // 'Drive it yourself': the airport's exercise, from its start
-    S.wantMission = false; r.value = "m0"; r.onchange(); return;
-  }
-  S.wantMission = false;
+  // the airport's exercise is where it opens: always when driving, and for watching where no route is set by hand
+  var drive = S.wantMission || S.mode === "manual"; S.wantMission = false;
+  if (D.missions.length && (drive || !D.routes.length)) { startMission(0, drive); return; }
   reset(); where();
+}
+// An exercise: the plane at its start (a runway exit), a gate to taxi to.  drive = you steer, with no route line.
+function startMission(i, drive) {
+  var m = D.missions[i]; if (!m) return;
+  S.start = {x: m.start.x, y: m.start.y, h: m.start.h}; S.target = null;
+  if (drive) { S.mode = "manual"; S.hint = false; el("hint").checked = false; }
+  S.follow = true; el("follow").checked = true;
+  el("route").value = "m" + i;
+  pickGate(m.gate); where();
 }
 function pickGate(ref) {
   S.gate = null;
@@ -981,6 +1014,7 @@ function pickGate(ref) {
 function where() {
   var near = nearestOnLines(S.start.x, S.start.y, null);
   el("sub").textContent = D.name + (near && near.ref ? " · taxiway " + near.ref : "");
+  if (document.body.className === "starting") return;
   try { history.replaceState(null, "", "?airport=" + D.code.toLowerCase() + "&plane=" + encodeURIComponent(S.variant)); } catch (e) {}
 }
 function say(text) { el("msg").textContent = text; el("msg").style.display = text ? "block" : "none"; }
@@ -1000,7 +1034,7 @@ function start() {
   var groups = {};
   Object.keys(PLANES).forEach(function (n) {
     var g = PLANES[n].group; if (!groups[g]) { groups[g] = document.createElement("optgroup"); groups[g].label = g; el("plane").appendChild(groups[g]); }
-    var o = document.createElement("option"); o.value = n; o.textContent = n + (PLANES[n].src ? "" : " (approx.)"); groups[g].appendChild(o);
+    var o = document.createElement("option"); o.value = n; o.textContent = n; groups[g].appendChild(o);
   });
   if (q.plane && PLANES[q.plane]) S.variant = q.plane;
   el("plane").value = S.variant; geoPanel();
@@ -1020,7 +1054,7 @@ function start() {
   fill(""); sp.innerHTML = el("plane").innerHTML; sp.value = S.variant;
   // it starts on the first airport (LAX on the website); the list opens only when they ask to change it
   function named() { var o = sa.options[sa.selectedIndex]; el("st-apname").textContent = o ? o.textContent : ""; }
-  named(); sa.onchange = named;
+  named(); sa.onchange = function () { named(); S.wantMission = true; loadAirport(sa.value); };
   el("st-find").oninput = function () { fill(this.value); named(); };
   el("st-change").onclick = function (e) { e.preventDefault(); el("st-ap").hidden = false; this.style.display = "none"; el("st-find").focus(); };
   function go(mode) {
@@ -1028,7 +1062,7 @@ function start() {
     if (el("st-fs").checked && !document.fullscreenElement) S.fullScreen();
     S.variant = sp.value; el("plane").value = S.variant; geoPanel(); S.mode = mode;
     S.wantMission = mode === "manual";
-    el("start").className = ""; loadAirport(sa.value);
+    el("start").className = ""; document.body.className = ""; loadAirport(sa.value);
   }
   el("st-drive").onclick = function () { go("manual"); };
   el("st-watch").onclick = function () { go("main"); };
@@ -1036,7 +1070,7 @@ function start() {
   if (BOOT.airports.length < 2) el("st-change").style.display = "none";
   if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) el("st-fsrow").style.display = "none";
   if (codes.indexOf(want) >= 0) loadAirport(want);
-  else el("start").className = "on";
+  else { el("start").className = "on"; document.body.className = "starting"; S.wantMission = true; loadAirport(first); }
 }
 function build() {
   var t = ""; for (var a = -60; a <= 60; a += 20) t += '<line x1="' + Math.sin(a * DEG) * 80 + '" y1="' + -Math.cos(a * DEG) * 80 + '" x2="' + Math.sin(a * DEG) * 86 + '" y2="' + -Math.cos(a * DEG) * 86 + '" stroke="#6b7da6" stroke-width="2"/>';
@@ -1053,17 +1087,12 @@ function build() {
   };
   el("route").onchange = function () {
     if (this.value === "x") return;
-    if (this.value.charAt(0) === "m") {          // an exercise: start short of the runway, you steer, no route line
-      var m = D.missions[+this.value.slice(1)];
-      S.start = {x: m.start.x, y: m.start.y, h: m.start.h}; S.mode = "manual"; S.hint = false; el("hint").checked = false; S.target = null;
-      S.follow = true; el("follow").checked = true;
-      pickGate(m.gate); where(); return;
-    }
+    if (this.value.charAt(0) === "m") { startMission(+this.value.slice(1), true); return; }
     S.gate = null; el("gate").value = ""; S.route = +this.value; S.target = null; if (D.start) S.start = {x: D.start.x, y: D.start.y, h: D.start.h}; reset(); where(); };
   el("go").onclick = function () { if (S.mode === "manual") return; if (S.runs && S.idx >= S.runs.length - 1) { reset(true); } S.running = !S.running; ui(); };
   el("fast").onclick = function () { faster(1); }; el("slow").onclick = function () { faster(-1); };
   el("brk").onclick = function () { S.tgt = 0; };
-  el("tostart").onclick = function (e) { e.preventDefault(); S.running = false; S.tgt = 0; el("start").className = "on"; };
+  el("tostart").onclick = function (e) { e.preventDefault(); S.running = false; S.tgt = 0; el("start").className = "on"; document.body.className = "starting"; };
   el("gate").onchange = function () { pickGate(this.value); };
   el("reset").onclick = function () { reset(); };
   el("cmp").onclick = compare;
@@ -1087,7 +1116,7 @@ function build() {
   if (!canFs) el("fs").style.display = "none";
   el("fs").onclick = fullScreen; S.fullScreen = canFs ? fullScreen : function () {};
   document.addEventListener("fullscreenchange", function () { el("fs").className = document.fullscreenElement ? "on" : ""; setTimeout(size, 50); });
-  el("zc").onclick = function () { S.follow = true; el("follow").checked = true; };
+  el("zc").onclick = function () { S.follow = true; el("follow").checked = true; S.userZoom = false; };
 
   // map: drag to pan, wheel or pinch to zoom, click a taxiway to go there
   var ptrs = {}, moved = 0, pinch = 0;
@@ -1156,6 +1185,31 @@ function build() {
   window.addEventListener("resize", size);
 }
 var lastT = 0;
+// The view follows the plane and sizes itself: wide on a straight, closer in a turn (or just before one on the
+// route), closest on the lead-in line.  A zoom by hand switches it off until the centre button or a new start.
+var START_PAGE_ZOOM = 0.9, ZOOM_STRAIGHT = 2.2, ZOOM_TURN = 4.6, ZOOM_GATE = 8.5, ZOOM_STOP = 12.5, GATE_VIEW_M = 170, AHEAD_M = 110;
+function autoZoom(st, dt) {
+  if (document.body.className === "starting") { S.scale += (START_PAGE_ZOOM - S.scale) * Math.min(1, dt * 2); return; }     // the airport, behind the start page
+  if (S.userZoom) return;
+  var turn = Math.min(1, Math.abs(st[3]) / (16 * DEG));
+  if (S.path && S.path.pts.length > 4) {
+    var pts = S.path.pts, best = 1e9, at = 0, i;
+    for (i = 0; i < pts.length; i += 2) { var d = (pts[i][0] - st[0]) * (pts[i][0] - st[0]) + (pts[i][1] - st[1]) * (pts[i][1] - st[1]); if (d < best) { best = d; at = i; } }
+    if (best < 1600) {
+      var n = Math.round(AHEAD_M / STEP), h0 = null, most = 0;
+      for (i = at; i < Math.min(pts.length - 1, at + n); i += 4) {
+        var h = Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]);
+        if (h0 == null) h0 = h;
+        most = Math.max(most, Math.abs(Math.atan2(Math.sin(h - h0), Math.cos(h - h0))));
+      }
+      turn = Math.max(turn, Math.min(1, most / (40 * DEG)));
+    }
+  }
+  S.turny += (turn - S.turny) * Math.min(1, dt * (turn > S.turny ? 2 : 0.45));
+  var small = W < 760 ? 0.6 : 1, want = (ZOOM_STRAIGHT + (ZOOM_TURN - ZOOM_STRAIGHT) * S.turny) * small;
+  if (S.stop) { var g = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]); if (g < GATE_VIEW_M) want = Math.max(want, g < 60 ? ZOOM_STOP : ZOOM_GATE); }
+  S.scale += (want - S.scale) * Math.min(1, dt * 0.9);
+}
 function frame(t) {
   var dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   if (!D) { requestAnimationFrame(frame); return; }
@@ -1163,8 +1217,15 @@ function frame(t) {
   if (S.mode === "manual" && navigator.getGamepads) { var g = navigator.getGamepads()[0]; if (g && Math.abs(g.axes[0]) > 0.06) S.pad = g.axes[0]; }
   tick(dt);
   var st = current(), o = record(st);
-  if (S.follow) { S.cx = st[0]; S.cy = st[1]; }
+  S.clock += dt;
+  if (S.follow) { var mid = P().wb / 2; S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid; autoZoom(st, dt); }
   if (S.hup) S.rot = st[2] - Math.PI / 2;
+  else {
+    // in the gate area the map turns so the lead-in line runs straight up the screen; north up again elsewhere
+    var near = S.stop && S.follow && !S.userZoom && Math.hypot(S.stop.x - st[0], S.stop.y - st[1]) < GATE_VIEW_M;
+    var to = near ? Math.atan2(S.stop.uy, S.stop.ux) - Math.PI / 2 : 0, gap = Math.atan2(Math.sin(to - S.rot), Math.cos(to - S.rot));
+    S.rot = Math.abs(gap) < 0.002 ? to : S.rot + gap * Math.min(1, dt * 1.6);
+  }
   guidance(st, o, dt);
   if (S.mode === "manual") {
     el("tgtv").textContent = S.tgt + " kt";
