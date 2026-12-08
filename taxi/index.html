@@ -51,7 +51,7 @@ summary{cursor:pointer;color:#cfd7e6}
 #brand{position:fixed;right:16px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;color:#cfd7e6;text-decoration:none}
 #brand b{color:var(--chock)}
 #clr{position:fixed;top:12px;left:calc(50% + 40px);transform:translateX(-50%);max-width:min(560px,calc(100vw - 640px));background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--chock);border-radius:10px;padding:8px 12px;display:none;font-size:13.5px}
-#clr b{color:var(--chock)}#clr .done{color:var(--good)}#clr .next{color:#fff;font-weight:600}#clr.off{border-left-color:var(--bad)}#clr .warn2{color:var(--bad);display:block;margin-top:2px}
+#clr b{color:var(--chock)}#clr span{margin-right:3px}#clr .done{color:var(--good)}#clr .next{color:#fff;font-weight:600}#clr.off{border-left-color:var(--bad)}#clr .warn2{color:var(--bad);display:block;margin-top:2px}
 #dock{position:fixed;top:74px;left:calc(50% + 40px);transform:translateX(-50%);width:210px;background:#050505;border:3px solid #2a2a2a;border-radius:10px;padding:8px 10px 10px;display:none;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ffb000}
 #dock .dk-type{font-size:13px;letter-spacing:1px;color:#ffd166}
 #dock .dk-lat{font-size:26px;height:34px;line-height:34px;letter-spacing:2px}
@@ -181,7 +181,8 @@ button.arm{background:#7c2d12;border-color:#c2410c}
       <select id="st-airport" size="6"></select>
     </div>
     <div class="st-go"><button class="go" id="st-drive">Drive it yourself</button><button id="st-watch">Watch it taxi</button></div>
-    <div class="st-keys"><b>Driving:</b> <kbd>W</kbd> faster and <kbd>S</kbd> slower, 1 knot a press (down to 0 is stopped) · <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> steer · <kbd>Space</kbd> stop. On a phone, use the buttons and drag the tiller.</div>
+    <label class="chk" id="st-fsrow" style="margin-top:10px"><input type="checkbox" id="st-fs"> Open full screen</label>
+    <div class="st-keys"><b>Driving:</b> <kbd>W</kbd> faster and <kbd>S</kbd> slower, 1 knot a press (down to 0 is stopped) · <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> steer · <kbd>Space</kbd> stop · <kbd>F</kbd> full screen. On a phone, use the buttons and drag the tiller.</div>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
@@ -189,7 +190,7 @@ button.arm{background:#7c2d12;border-color:#c2410c}
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
-<div id="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zc" title="Centre on the plane">◎</button></div>
+<div id="zoom"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zc" title="Centre on the plane">◎</button><button id="fs" title="Full screen (F)">⛶</button></div>
 
 <div id="tiller">
   <div class="row"><span>Tiller</span><b id="t-ang">0°</b></div>
@@ -430,11 +431,30 @@ function refAt(px, py) {
   return ref;
 }
 // The clearance for a way along the lines: each named taxiway in turn, with the way the plane turns onto it.
+function crosses(a, b, c, d) {           // do the pieces a-b and c-d cross?
+  function side(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
 function clearance(way, startRef) {
-  var steps = [], last = startRef || "", hPrev = null, i;
-  for (i = 2; i + 1 < way.length; i++) {
-    var a = way[i], b = way[i + 1], ref = EDGE[key(a) + ">" + key(b)], h = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    if (ref === undefined) break;                      // past the taxi lines: the lead-in
+  var steps = [], last = startRef || "", hPrev = null, lastRw = "", i, j, onLines = true;
+  for (i = 1; i + 1 < way.length; i++) {
+    var a = way[i], b = way[i + 1];
+    for (j = 0; j < SEGS.length; j++) {                // a runway on the way is crossed by name
+      var s = SEGS[j];
+      if (s.k !== "r" || s.ref === lastRw) continue;
+      var over = crosses(a, b, s.a, s.b);
+      if (!over && distSeg(a[0], a[1], s.a, s.b) < 2) {      // a taxi line that ends on the runway's own line
+        var pv = way[i - 1], sd = function (q) { return (s.b[0] - s.a[0]) * (q[1] - s.a[1]) - (s.b[1] - s.a[1]) * (q[0] - s.a[0]); };
+        over = sd(pv) * sd(b) < 0;
+      }
+      if (over) {
+        lastRw = s.ref;
+        steps.push({cross: true, rw: s.ref, ref: (D.rw_names && D.rw_names[s.ref]) || s.ref, done: false});
+      }
+    }
+    if (i < 2 || !onLines) continue;
+    var ref = EDGE[key(a) + ">" + key(b)], h = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    if (ref === undefined) { onLines = false; continue; }   // past the taxi lines: the lead-in
     if (ref && ref !== last) {
       var turn = hPrev == null ? 0 : Math.atan2(Math.sin(h - hPrev), Math.cos(h - hPrev)) / DEG;
       steps.push({ref: ref, turn: turn > 25 ? "left" : turn < -25 ? "right" : "", done: false});
@@ -445,14 +465,50 @@ function clearance(way, startRef) {
   }
   return steps;
 }
+// Where the plane leaves the taxi lines for a gate's lead-in line.  Of the taxi lines near the line's tail it takes
+// the one that gives the shortest way with the least turning onto the lead-in (the nearest line can mean doubling back).
+function joinFor(st, hdg, gate) {
+  var tail = gate.p[0], next = gate.p[Math.min(gate.p.length - 1, 3)], cands = [], seen = {}, best = null;
+  SEGS.forEach(function (s) {
+    if (s.k !== "t") return;
+    var d = distSeg(tail[0], tail[1], s.a, s.b); if (d > 400) return;
+    cands.push([d, s]);
+  });
+  cands.sort(function (a, b) { return a[0] - b[0]; });
+  if (!cands.length) return null;
+  var reach = cands[0][0] + 35;
+  for (var i = 0; i < cands.length && i < 14 && cands[i][0] <= reach; i++) {
+    var s = cands[i][1], dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], l2 = dx * dx + dy * dy;
+    var u = l2 ? Math.max(0, Math.min(1, ((tail[0] - s.a[0]) * dx + (tail[1] - s.a[1]) * dy) / l2)) : 0;
+    var at = [s.a[0] + dx * u, s.a[1] + dy * u], k = Math.round(at[0]) + "," + Math.round(at[1]);
+    if (seen[k]) continue; seen[k] = 1;
+    var way = findWay(st, hdg, at, 5); if (!way || way.length < 2) continue;
+    var pts = way.concat([at, tail, next]), len = 0, turn = 0, n = pts.length, j;
+    for (j = 0; j + 1 < n; j++) len += Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]);
+    for (j = Math.max(1, n - 5); j + 1 < n; j++) {          // the turning over the last few pieces, onto the lead-in
+      var a = pts[j - 1], b = pts[j], c = pts[j + 1];
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5 || Math.hypot(c[0] - b[0], c[1] - b[1]) < 0.5) continue;
+      var h1 = Math.atan2(b[1] - a[1], b[0] - a[0]), h2 = Math.atan2(c[1] - b[1], c[0] - b[0]);
+      turn += Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))) / DEG;
+    }
+    var cost = len + Math.max(0, turn - 60) * 6;
+    if (!best || cost < best.cost) best = {cost: cost, way: way, join: {at: at}};
+  }
+  return best;
+}
 function makePath() {
   var st = [S.start.x, S.start.y], hdg = S.start.h * DEG, gate = S.gate;
   var target = gate ? gate.p[0] : S.target || (D.routes && D.routes[S.route] && D.routes[S.route].to);
   S.path = null; S.stop = null; S.steps = []; EXTRA = [];
   if (!target) return;
-  var way = findWay(st, hdg, target, gate ? 400 : 60); if (!way) return;
+  var way = null, join = null;
   if (gate) {
-    var near = nearestOnLines(st[0], st[1], hdg), join = nearestOnLines(target[0], target[1], null);
+    var pick = joinFor(st, hdg, gate); if (!pick) return;
+    way = pick.way; join = pick.join;
+  } else way = findWay(st, hdg, target, 60);
+  if (!way) return;
+  if (gate) {
+    var near = nearestOnLines(st[0], st[1], hdg);
     S.steps = clearance(way, near && near.ref); S.startRef = near && near.ref;
     way.push(join.at);
     gate.p.forEach(function (q) { way.push(q); });
@@ -759,13 +815,20 @@ function guidance(st, o, dt) {
   if (!S.gate || !S.stop) { clr.style.display = dock.style.display = "none"; return; }
   // the clearance and how far along it the plane is
   var cur = refAt(st[0], st[1]), nextI = -1, i, allowed = {};
-  for (i = 0; i < S.steps.length; i++) { allowed[S.steps[i].ref] = 1; if (!S.steps[i].done && nextI < 0) nextI = i; }
-  if (nextI >= 0 && cur === S.steps[nextI].ref) { S.steps[nextI].done = true; nextI = nextI + 1 < S.steps.length ? nextI + 1 : -1; }
+  for (i = 0; i < S.steps.length; i++) { if (!S.steps[i].cross) allowed[S.steps[i].ref] = 1; if (!S.steps[i].done && nextI < 0) nextI = i; }
+  var nx = nextI >= 0 ? S.steps[nextI] : null, reached = false;
+  if (nx && nx.cross) {                                 // crossed once the nose gear is on the runway
+    for (i = 0; i < SEGS.length && !reached; i++) if (SEGS[i].k === "r" && SEGS[i].ref === nx.rw && distSeg(st[0], st[1], SEGS[i].a, SEGS[i].b) < SEGS[i].hw) reached = true;
+  } else if (nx) reached = cur === nx.ref;
+  if (reached) { nx.done = true; nextI = nextI + 1 < S.steps.length ? nextI + 1 : -1; }
   var k = docking(st), off = S.mode === "manual" && cur && !allowed[cur] && cur !== S.startRef && k.d > 60;
   S.offFor = off ? S.offFor + dt : 0;
   if (S.offFor > 4) S.offEver = true;
-  var h = "<b>Ground:</b> taxi to gate " + S.gate.ref + (S.steps.length ? " via " : "");
-  h += S.steps.map(function (s, j) { return '<span class="' + (s.done ? "done" : j === nextI ? "next" : "") + '">' + (s.turn ? s.turn + " on " : "") + s.ref + (s.done ? " ✓" : "") + "</span>"; }).join(", ");
+  var h = "<b>Ground:</b> " + S.steps.map(function (s, j) {
+    var words = s.cross ? "Cross " + s.ref : (s.turn ? s.turn + " on " : "") + s.ref;
+    if (!j) words = words.charAt(0).toUpperCase() + words.slice(1);
+    return '<span class="' + (s.done ? "done" : j === nextI ? "next" : "") + '">' + words + (s.done ? " ✓" : "") + "</span>";
+  }).join(" ") + (S.steps.length ? " to " : "Taxi to gate ") + S.gate.ref;
   if (S.offFor > 4) h += '<span class="warn2">You are on ' + cur + ", which is not in your clearance.</span>";
   if (clr.dataset.h !== h) { clr.innerHTML = h; clr.dataset.h = h; }
   clr.className = S.offFor > 4 ? "off" : ""; clr.style.display = "block";
@@ -884,6 +947,10 @@ function showAirport(data) {
   gs.disabled = !D.gates.length; S.gate = null;
   S.follow = true; el("follow").checked = true; S.scale = W < 760 ? 2.2 : 4;
   el("msg").style.display = "none";
+  if (S.wantMission && D.missions.length) {       // 'Drive it yourself': the airport's exercise, from its start
+    S.wantMission = false; r.value = "m0"; r.onchange(); return;
+  }
+  S.wantMission = false;
   reset(); where();
 }
 function pickGate(ref) {
@@ -940,13 +1007,16 @@ function start() {
   el("st-change").onclick = function (e) { e.preventDefault(); el("st-ap").hidden = false; this.style.display = "none"; el("st-find").focus(); };
   function go(mode) {
     if (!sa.value) return;
+    if (el("st-fs").checked && !document.fullscreenElement) S.fullScreen();
     S.variant = sp.value; el("plane").value = S.variant; geoPanel(); S.mode = mode;
+    S.wantMission = mode === "manual";
     el("start").className = ""; loadAirport(sa.value);
   }
   el("st-drive").onclick = function () { go("manual"); };
   el("st-watch").onclick = function () { go("cockpit"); };
   sa.ondblclick = function () { go("manual"); };
   if (BOOT.airports.length < 2) el("st-change").style.display = "none";
+  if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) el("st-fsrow").style.display = "none";
   if (codes.indexOf(want) >= 0) loadAirport(want);
   else el("start").className = "on";
 }
@@ -985,6 +1055,16 @@ function build() {
   el("toggle").onclick = function () { el("panel").classList.toggle("open"); };
   el("zi").onclick = function () { S.scale = Math.min(40, S.scale * 1.4); S.userZoom = true; };
   el("zo").onclick = function () { S.scale = Math.max(0.08, S.scale / 1.4); S.userZoom = true; };
+  var root = document.documentElement, canFs = root.requestFullscreen || root.webkitRequestFullscreen;
+  function fullScreen() {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { var r = canFs.call(root); if (r && r.catch) r.catch(function () {}); }
+    } catch (e) {}
+  }
+  if (!canFs) el("fs").style.display = "none";
+  el("fs").onclick = fullScreen; S.fullScreen = canFs ? fullScreen : function () {};
+  document.addEventListener("fullscreenchange", function () { el("fs").className = document.fullscreenElement ? "on" : ""; setTimeout(size, 50); });
   el("zc").onclick = function () { S.follow = true; el("follow").checked = true; };
 
   // map: drag to pan, wheel or pinch to zoom, click a taxiway to go there
@@ -1029,19 +1109,23 @@ function build() {
   ts.addEventListener("pointermove", function (e) { if (S.drag) steer(e); });
   ts.addEventListener("pointerup", function () { S.drag = false; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
   window.addEventListener("keydown", function (e) {
-    if (/INPUT|SELECT/.test(e.target.tagName) && e.target.type !== "checkbox" && e.target.type !== "range") return;
+    if (e.target.tagName === "INPUT" && /^(text|search|number)$/.test(e.target.type)) return;
     if (el("start").className === "on") return;
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === "ArrowUp") k = "w"; if (k === "ArrowDown") k = "s";
     if (k === "w" || k === "s") {                       // a knot a press, in either mode
       e.preventDefault(); if (e.repeat) return;
       faster(k === "w" ? 1 : -1);
+    } else if (k === "f" && !e.ctrlKey && !e.metaKey) { S.fullScreen();
     } else if (k === " ") {
       e.preventDefault(); if (e.repeat) return;
       if (S.mode === "manual") S.tgt = 0; else el("go").click();
     } else if (k === "a" || k === "d" || k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); S.key[k] = 1; }
   });
   window.addEventListener("keyup", function (e) { delete S.key[e.key.length === 1 ? e.key.toLowerCase() : e.key]; });
+  // a menu or button that was just used must not keep the keyboard: the driving keys go to the plane
+  document.addEventListener("change", function (e) { if (e.target.tagName === "SELECT" && e.target.blur) e.target.blur(); });
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b && b.blur) b.blur(); });
   window.addEventListener("resize", size);
 }
 var lastT = 0;
