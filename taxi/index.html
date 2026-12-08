@@ -61,8 +61,27 @@ summary{cursor:pointer;color:#cfd7e6}
 #dock .dk-res{font:12.5px/1.45 system-ui,sans-serif;color:#e8ecf3;text-align:left;margin-top:6px;border-top:1px solid #333;padding-top:6px;display:none}
 #tiller .thr{display:flex;align-items:center;gap:8px;margin-top:6px}
 #tiller .thr input{flex:1}
-#brk{width:100%;margin-top:6px;background:#7f1d1d;border-color:#b91c1c;font-weight:700;touch-action:none}
+#brk{width:100%;margin-top:6px;background:#7f1d1d;border-color:#b91c1c;font-weight:700}
 #brk.on{background:#ef4444}
+#start{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#1b2a4d 0%,#0d1420 70%);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#start.on{display:flex}
+.st-card{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 16px}
+.st-card h1{margin:0;font-size:30px}.st-card h1 span{color:var(--chock)}
+.st-lead{color:#cfd7e6;margin:6px 0 14px}
+.st-card label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute);margin:12px 0 5px}
+.st-card select,.st-card input{font:inherit;color:var(--ink);background:#1c2947;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.st-card select[size]{margin-top:6px;padding:4px}
+.st-card select[size] option{padding:4px 6px;border-radius:5px}
+#st-apline{display:flex;align-items:baseline;gap:10px;font-size:16px}#st-change{font-size:12.5px;color:var(--chock)}
+.st-go{display:flex;gap:8px;margin-top:16px}.st-go button{flex:1;padding:11px 10px;font-size:15px}
+.st-keys{margin-top:14px;font-size:13px;color:#cfd7e6;line-height:1.7}
+.st-fine{color:var(--mute);font-size:11.5px;margin:12px 0 4px}
+.st-brand{font-size:12.5px;color:#cfd7e6;text-decoration:none}.st-brand b{color:var(--chock)}
+kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monospace,Menlo,monospace;background:#0b1220;border:1px solid #4a5d8a;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#fff}
+#tostart{font-size:11.5px;font-weight:400;color:var(--mute);text-decoration:none;margin-left:6px}
+#tiller .keys{font-size:11.5px;color:var(--mute);margin-top:6px;line-height:1.75}
+#tiller .thr b{flex:1;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
+#tiller .thr button{padding:6px 8px}
 #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:none;z-index:6}
 #fine{font-size:11px;margin-top:6px}
 button.arm{background:#7c2d12;border-color:#c2410c}
@@ -90,7 +109,7 @@ button.arm{background:#7c2d12;border-color:#c2410c}
 <canvas id="map"></canvas>
 <button id="toggle">☰ Controls</button>
 <div id="panel">
-  <header><h1>Taxi <span>Demo</span></h1><div class="sub" id="sub">Loading…</div></header>
+  <header><h1>Taxi <span>Demo</span> <a href="#" id="tostart">‹ start page</a></h1><div class="sub" id="sub">Loading…</div></header>
   <div id="scroll">
     <h2>Airport</h2>
     <select id="airport"></select>
@@ -102,7 +121,7 @@ button.arm{background:#7c2d12;border-color:#c2410c}
       <button data-m="cockpit">Auto: cockpit on the line<small>What it looks like from the seat</small></button>
       <button data-m="nose">Auto: nose gear on the line<small>The main gear cuts inside the turn</small></button>
       <button data-m="main">Auto: main gear centred on the line<small>Shows where the nose has to go (oversteer)</small></button>
-      <button data-m="manual">You: tiller, thrust and brakes<small>← → steer, ↑ ↓ thrust, hold Space to brake</small></button>
+      <button data-m="manual">You drive<small>W faster, S slower (1 kt a press) · A D or ← → steer · Space stop</small></button>
     </div>
 
     <h2>Where</h2>
@@ -149,6 +168,24 @@ button.arm{background:#7c2d12;border-color:#c2410c}
   <div class="note" style="margin-top:6px"><i class="dot" style="background:var(--cock)"></i>cockpit <i class="dot" style="background:var(--nose);margin-left:8px"></i>nose gear <i class="dot" style="background:var(--main);margin-left:8px"></i>main tires</div>
   <div class="note" id="fine">Edge = a standard width from the line, not surveyed.<br>For illustration only. Not for training or operational use.</div>
 </div>
+<div id="start">
+  <div class="st-card">
+    <h1>Taxi <span>Demo</span></h1>
+    <p class="st-lead">Taxi an airliner on a real airport's taxiways and see where the main gear really goes in a turn.</p>
+    <label>Aircraft</label>
+    <select id="st-plane"></select>
+    <label>Airport</label>
+    <div id="st-apline"><b id="st-apname"></b><a href="#" id="st-change">change airport</a></div>
+    <div id="st-ap" hidden>
+      <input type="search" id="st-find" placeholder="Type a city or code to narrow the list" autocomplete="off">
+      <select id="st-airport" size="6"></select>
+    </div>
+    <div class="st-go"><button class="go" id="st-drive">Drive it yourself</button><button id="st-watch">Watch it taxi</button></div>
+    <div class="st-keys"><b>Driving:</b> <kbd>W</kbd> faster and <kbd>S</kbd> slower, 1 knot a press (down to 0 is stopped) · <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> steer · <kbd>Space</kbd> stop. On a phone, use the buttons and drag the tiller.</div>
+    <p class="st-fine">For illustration only. Not for training or operational use.</p>
+    <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
+  </div>
+</div>
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
@@ -163,8 +200,9 @@ button.arm{background:#7c2d12;border-color:#c2410c}
     <circle id="tknob" cx="0" cy="-94" r="13" fill="#F2B705"/>
     <circle cx="0" cy="0" r="8" fill="#4a5d8a"/>
   </svg>
-  <div class="thr"><span>Thrust</span><input type="range" id="thr" min="0" max="100" value="0"><b id="thrv">idle</b></div>
-  <button id="brk">BRAKE (hold)</button>
+  <div class="thr"><button id="slow" title="S">− slower</button><b id="tgtv">0 kt</b><button id="fast" title="W">faster +</button></div>
+  <button id="brk">STOP</button>
+  <div class="keys"><kbd>W</kbd> faster · <kbd>S</kbd> slower, 1 kt a press<br><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> steer · <kbd>Space</kbd> stop</div>
 </div>
 <a id="brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
 
@@ -223,7 +261,7 @@ var KT = 0.514444, STEP = 0.5, DEG = Math.PI / 180;
 var MODES = {cockpit: "Cockpit on the line", nose: "Nose gear on the line", main: "Main gear on the line"};
 var MODE_COLOR = {nose: "#facc15", cockpit: "#38bdf8", main: "#4ade80"};
 
-var S = {variant: "787-9", mode: "cockpit", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, thr: 0, brk: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: false, lights: true, wing: false, body: true,
+var S = {variant: "787-9", mode: "cockpit", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, tgt: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: false, lights: true, wing: false, body: true,
          cx: 0, cy: 0, scale: 4, rot: 0, route: 0, target: null, path: null, runs: null, idx: 0, compare: null,
          man: null, trace: [], minM: null, key: {}};
 function P() { return PLANES[S.variant]; }
@@ -509,7 +547,7 @@ function current() {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + dth * f, a[3] + (b[3] - a[3]) * f];
 }
 function reset(keepCompare) {
-  S.running = false; S.idx = 0; S.trace = []; S.minM = null; S.v = 0; S.thr = 0; S.brk = 0; S.scored = null; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0;
+  S.running = false; S.idx = 0; S.trace = []; S.minM = null; S.v = 0; S.tgt = 0; S.scored = null; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0;
   S.man = [S.start.x, S.start.y, S.start.h * DEG, 0];
   if (!keepCompare) { S.compare = null; el("cmpout").innerHTML = ""; }
   makePath();
@@ -530,19 +568,15 @@ function tick(dt) {
   if (S.mode === "manual") {
     var st = S.man, max = p.maxSteer * DEG;
     if (!S.drag) {
-      if (S.key.ArrowLeft) st[3] = Math.max(-max, st[3] - 40 * DEG * dt);
-      else if (S.key.ArrowRight) st[3] = Math.min(max, st[3] + 40 * DEG * dt);
+      if (S.key.ArrowLeft || S.key.a) st[3] = Math.max(-max, st[3] - 40 * DEG * dt);
+      else if (S.key.ArrowRight || S.key.d) st[3] = Math.min(max, st[3] + 40 * DEG * dt);
       else if (S.pad != null) st[3] = S.pad * max;
       else st[3] -= Math.sign(st[3]) * Math.min(Math.abs(st[3]), 50 * DEG * dt);
     }
-    if (S.key.ArrowUp) S.thr = Math.min(1, S.thr + 0.45 * dt);
-    if (S.key.ArrowDown) S.thr = Math.max(0, S.thr - 0.9 * dt);
-    var braking = S.key[" "] || S.key.b || S.key.B || S.brakeHeld;
-    S.brk = braking ? Math.min(1, S.brk + 2.5 * dt) : 0;
-    if (braking) S.thr = Math.max(0, S.thr - 1.5 * dt);
-    // thrust against rolling drag, air drag, tire scrub in a turn, and the brakes
-    var acc = S.thr * 0.9 - 0.04 - 0.003 * S.v * S.v - 0.12 * Math.abs(Math.sin(st[3])) - S.brk * 2.2;
-    S.v = Math.max(0, Math.min(30 * KT, S.v + acc * dt));
+    // the speed asked for (W and S, a knot a press); the plane picks it up and sheds it like a heavy one
+    var want = S.tgt * KT;
+    S.v += Math.max(-1.3 * dt, Math.min(0.6 * dt, want - S.v));
+    if (S.tgt === 0 && S.v < 0.02) S.v = 0;
     var v = S.v, mv = st[2] - st[3];
     S.moved += v * dt;
     st[0] += Math.cos(mv) * v * dt; st[1] += Math.sin(mv) * v * dt; st[2] -= v * Math.sin(st[3]) / p.wb * dt;
@@ -768,6 +802,10 @@ function guidance(st, o, dt) {
   res.style.display = S.scored ? "block" : "none";
   if (S.scored && res.dataset.h !== S.scored) { res.innerHTML = S.scored; res.dataset.h = S.scored; }
 }
+function faster(by) {
+  if (S.mode === "manual") S.tgt = Math.max(0, Math.min(30, S.tgt + by));
+  else setSpeed(Math.max(0, Math.min(30, S.speed + by)));
+}
 function setSpeed(v) { S.speed = v; el("spd").value = Math.round(v); el("spdv").textContent = Math.round(v) + " kt"; }
 function ui() {
   el("place").className = S.placing ? "arm" : ""; el("place").textContent = S.placing ? "Now click a taxiway…" : "Move the plane";
@@ -882,7 +920,35 @@ function start() {
   if (q.plane && PLANES[q.plane]) S.variant = q.plane;
   el("plane").value = S.variant; geoPanel();
   var want = (q.airport || h || "").toUpperCase(), codes = BOOT.airports.map(function (x) { return x[0]; });
-  loadAirport(codes.indexOf(want) >= 0 ? want : codes.indexOf(BOOT.first) >= 0 ? BOOT.first : codes[0]);
+  var first = codes.indexOf(BOOT.first) >= 0 ? BOOT.first : codes[0];
+  // the opening page: pick an airport and a plane (a link that names an airport goes straight in)
+  var sa = el("st-airport"), sp = el("st-plane");
+  function fill(word) {
+    var w = (word || "").toLowerCase().trim(), keep = sa.value || first, n = 0;
+    sa.innerHTML = "";
+    BOOT.airports.forEach(function (x) {
+      if (w && (x[1] + " " + x[0]).toLowerCase().indexOf(w) < 0) return;
+      var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; sa.appendChild(o); n++;
+    });
+    sa.value = keep; if (!sa.value && n) sa.selectedIndex = 0;
+  }
+  fill(""); sp.innerHTML = el("plane").innerHTML; sp.value = S.variant;
+  // it starts on the first airport (LAX on the website); the list opens only when they ask to change it
+  function named() { var o = sa.options[sa.selectedIndex]; el("st-apname").textContent = o ? o.textContent : ""; }
+  named(); sa.onchange = named;
+  el("st-find").oninput = function () { fill(this.value); named(); };
+  el("st-change").onclick = function (e) { e.preventDefault(); el("st-ap").hidden = false; this.style.display = "none"; el("st-find").focus(); };
+  function go(mode) {
+    if (!sa.value) return;
+    S.variant = sp.value; el("plane").value = S.variant; geoPanel(); S.mode = mode;
+    el("start").className = ""; loadAirport(sa.value);
+  }
+  el("st-drive").onclick = function () { go("manual"); };
+  el("st-watch").onclick = function () { go("cockpit"); };
+  sa.ondblclick = function () { go("manual"); };
+  if (BOOT.airports.length < 2) el("st-change").style.display = "none";
+  if (codes.indexOf(want) >= 0) loadAirport(want);
+  else el("start").className = "on";
 }
 function build() {
   var t = ""; for (var a = -60; a <= 60; a += 20) t += '<line x1="' + Math.sin(a * DEG) * 80 + '" y1="' + -Math.cos(a * DEG) * 80 + '" x2="' + Math.sin(a * DEG) * 86 + '" y2="' + -Math.cos(a * DEG) * 86 + '" stroke="#6b7da6" stroke-width="2"/>';
@@ -903,10 +969,9 @@ function build() {
     }
     S.gate = null; el("gate").value = ""; S.route = +this.value; S.target = null; if (D.start) S.start = {x: D.start.x, y: D.start.y, h: D.start.h}; reset(); where(); };
   el("go").onclick = function () { if (S.mode === "manual") return; if (S.runs && S.idx >= S.runs.length - 1) { reset(true); } S.running = !S.running; ui(); };
-  el("thr").oninput = function () { S.thr = +this.value / 100; };
-  var bk = el("brk");
-  bk.addEventListener("pointerdown", function (e) { bk.setPointerCapture(e.pointerId); S.brakeHeld = true; });
-  bk.addEventListener("pointerup", function () { S.brakeHeld = false; }); bk.addEventListener("pointercancel", function () { S.brakeHeld = false; });
+  el("fast").onclick = function () { faster(1); }; el("slow").onclick = function () { faster(-1); };
+  el("brk").onclick = function () { S.tgt = 0; };
+  el("tostart").onclick = function (e) { e.preventDefault(); S.running = false; S.tgt = 0; el("start").className = "on"; };
   el("gate").onchange = function () { pickGate(this.value); };
   el("reset").onclick = function () { reset(); };
   el("cmp").onclick = compare;
@@ -965,13 +1030,18 @@ function build() {
   ts.addEventListener("pointerup", function () { S.drag = false; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
   window.addEventListener("keydown", function (e) {
     if (/INPUT|SELECT/.test(e.target.tagName) && e.target.type !== "checkbox" && e.target.type !== "range") return;
-    if (e.key.indexOf("Arrow") === 0 || e.key === " " || e.key === "b" || e.key === "B") {
-      if (e.key !== "b" && e.key !== "B") e.preventDefault();
-      if (e.key === " " && S.mode !== "manual") { if (!e.repeat) el("go").click(); return; }
-      S.key[e.key] = 1;
-    }
+    if (el("start").className === "on") return;
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === "ArrowUp") k = "w"; if (k === "ArrowDown") k = "s";
+    if (k === "w" || k === "s") {                       // a knot a press, in either mode
+      e.preventDefault(); if (e.repeat) return;
+      faster(k === "w" ? 1 : -1);
+    } else if (k === " ") {
+      e.preventDefault(); if (e.repeat) return;
+      if (S.mode === "manual") S.tgt = 0; else el("go").click();
+    } else if (k === "a" || k === "d" || k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); S.key[k] = 1; }
   });
-  window.addEventListener("keyup", function (e) { delete S.key[e.key]; });
+  window.addEventListener("keyup", function (e) { delete S.key[e.key.length === 1 ? e.key.toLowerCase() : e.key]; });
   window.addEventListener("resize", size);
 }
 var lastT = 0;
@@ -986,9 +1056,7 @@ function frame(t) {
   if (S.hup) S.rot = st[2] - Math.PI / 2;
   guidance(st, o, dt);
   if (S.mode === "manual") {
-    if (document.activeElement !== el("thr")) el("thr").value = Math.round(S.thr * 100);
-    el("thrv").textContent = S.brk > 0 ? "brake" : S.thr < 0.02 ? "idle" : Math.round(S.thr * 100) + "%";
-    el("brk").className = S.brk > 0 ? "on" : "";
+    el("tgtv").textContent = S.tgt + " kt";
   }
   draw(); readout(o, st);
   requestAnimationFrame(frame);
