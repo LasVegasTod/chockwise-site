@@ -952,7 +952,7 @@ function draw() {
 // straight at the fuselage.  It waits pulled back, its cab JB_SIDE_M off the fuselage side as the plane comes in, and
 // reaches in to the door once the plane has stopped on the stop point.  No terminal wall near = no bridge; a ramp
 // stop never has one.
-var JB_MAX_M = 80, JB_W = 3.2, JB_IN_S = 4.5, JB_OUT_S = 1.5, JB_SIDE_M = 3.5, JB_CAB_R = 2.1, JB_HINGES_M = [16, 13, 10];
+var JB_MAX_M = 80, JB_W = 3.2, JB_IN_S = 4.5, JB_OUT_S = 1.5, JB_SIDE_M = 3.5, JB_CAB_R = 2.1, JB_HEAD_M = 5.4, JB_HEAD_W = 3.0, JB_BELLOWS_M = 1.1, JB_HINGES_M = [16, 13, 10];
 function doorX(p) { return p.wb + p.nose - Math.max(4.6, Math.min(8, p.len * 0.115)); }      // the front left door, from the main gear
 function inRing(q, r) {
   var c = false;
@@ -993,12 +993,12 @@ function drawBridge(st) {
   var g = bridgeFor(); if (!g || S.scale < 1.1) { S.jb = 0; return; }
   var p = P(), f = p.fus / 2, h = Math.atan2(S.stop.uy, S.stop.ux), o = parts([S.stop.x, S.stop.y, h, 0], p);
   var k = docking(st), still = S.mode === "manual" ? Math.abs(S.v) < 0.05 : !S.running || (S.runs && S.idx >= S.runs.length - 1);
-  var here = parts(st, p).at(doorX(p), f + JB_CAB_R * 0.55), want = o.at(doorX(p), f + JB_CAB_R * 0.55);
+  var here = parts(st, p).at(doorX(p), f + JB_HEAD_M), want = o.at(doorX(p), f + JB_HEAD_M);      // the rotunda's middle when docked: its head reaches the fuselage side
   var parked = k && still && Math.abs(k.d) < 1.2 && Math.abs(k.lat) < 2.5 && Math.abs(k.hdg) < 12 && Math.hypot(here[0] - want[0], here[1] - want[1]) < 4;
   var dt = Math.max(0, Math.min(0.1, S.clock - (S.jbT == null ? S.clock : S.jbT))); S.jbT = S.clock;
   S.jb = Math.max(0, Math.min(1, (S.jb || 0) + (parked ? dt / JB_IN_S : -dt / JB_OUT_S)));
   if (parked) S.jbTo = here;
-  var e = S.jb * S.jb * (3 - 2 * S.jb), back = o.at(doorX(p), f + JB_SIDE_M + JB_CAB_R), to = S.jb > 0 && S.jbTo ? S.jbTo : want;
+  var e = S.jb * S.jb * (3 - 2 * S.jb), back = o.at(doorX(p), f + JB_SIDE_M + JB_HEAD_M), to = S.jb > 0 && S.jbTo ? S.jbTo : want;
   var cab = [back[0] + (to[0] - back[0]) * e, back[1] + (to[1] - back[1]) * e];      // straight in from the side, never from ahead
   function tunnel(a, b) {
     var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * JB_W / 2, ny = dx / l * JB_W / 2;
@@ -1014,7 +1014,16 @@ function drawBridge(st) {
   round([g.hinge[0] + (cab[0] - g.hinge[0]) * 0.7, g.hinge[1] + (cab[1] - g.hinge[1]) * 0.7], 1.1, "#39424f");      // the drive wheels under the tunnel
   if (g.d > 1) round(g.wall, 2.5, "#b9c2cf");
   round(g.hinge, 2.3, "#b9c2cf");
-  round(cab, JB_CAB_R, e > 0.98 ? "#e9edf3" : "#cdd5e0");
+  // The head that meets the plane: a square cab out of the rotunda with a dark bellows canopy at its end (Todd: not a round end).
+  var ax = o.at(doorX(p), 0), hx = ax[0] - back[0], hy = ax[1] - back[1], hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
+  function box(a0, a1, h0, h1) { poly([[cab[0] + hx * a0 - hy * h0, cab[1] + hy * a0 + hx * h0], [cab[0] + hx * a1 - hy * h1, cab[1] + hy * a1 + hx * h1],
+    [cab[0] + hx * a1 + hy * h1, cab[1] + hy * a1 - hx * h1], [cab[0] + hx * a0 + hy * h0, cab[1] + hy * a0 - hx * h0]], true); cx.fill(); cx.stroke(); }
+  var hw = JB_HEAD_W / 2, be = JB_HEAD_M - JB_BELLOWS_M;
+  cx.fillStyle = e > 0.98 ? "#e9edf3" : "#cdd5e0"; box(1.2, be, hw, hw + 0.35);       // the cab, a little wider toward the plane
+  cx.fillStyle = "#4a5565"; cx.strokeStyle = "#9aa6b8"; box(be, JB_HEAD_M, hw + 0.55, hw + 0.75);      // the bellows canopy
+  [0.33, 0.66].forEach(function (u) { var a = be + JB_BELLOWS_M * u, w = hw + 0.55 + 0.2 * u; cx.beginPath(); cx.moveTo(cab[0] + hx * a - hy * w, cab[1] + hy * a + hx * w); cx.lineTo(cab[0] + hx * a + hy * w, cab[1] + hy * a - hx * w); cx.stroke(); });      // its folds
+  cx.strokeStyle = "#5b6880";
+  round(cab, JB_CAB_R, "#b9c2cf");
   cx.restore();
 }
 function drawPlane(st) {
@@ -1209,7 +1218,7 @@ function speak(text) {
 }
 // Engine sound, made in the browser (no sound files): a low roar and a hiss cut from noise, and a faint fan whine,
 // all rising with the thrust. Thrust is idle at rest, more with speed, most while the plane is picking speed up.
-var ENGINE_VOL = 0.3, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.7, ENGINE_DUCK = 0.45, ENG = null;
+var ENGINE_VOL = 0.3, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.7, ENGINE_DUCK = 0.45, ENGINE_OFF_S = 7, DING_AT = 0.45, ENG = null;
 function engineStart() {
   var AC = window.AudioContext || window.webkitAudioContext;
   if (ENG || !AC || BOOT.show === "787") return;
@@ -1234,20 +1243,33 @@ function engineStart() {
     ENG = {ac: ac, last: lim, roar: roar, gR: gR, gH: gH, gW: gW, gT: gT, out: out, w1: w1, w2: w2, th: th, p: ENGINE_IDLE, v: 0};
   } catch (e) { ENG = null; }
 }
-function engine(v, dt) {
+// The seat belt sign chime: one soft bell tone, made here like the engine.
+function ding() {
+  if (!ENG || !el("engine").checked) return;
+  var ac = ENG.ac, t = ac.currentTime, g = ac.createGain(), vol = 0.22 * Math.min(1.5, +el("engvol").value / 50);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+  [[587.3, 1], [1174.7, 0.25], [1762, 0.08]].forEach(function (f) { var o = ac.createOscillator(), og = ac.createGain(); o.type = "sine"; o.frequency.value = f[0]; og.gain.value = f[1]; o.connect(og); og.connect(g); o.start(t); o.stop(t + 1.7); });
+  g.connect(ac.destination);
+}
+function engine(v, dt, st) {
   if (!ENG) return;
+  // Parked on the stop point: the engines wind down, and the seat belt chime sounds part way through.
+  var k = S.stop && S.gate && st ? docking(st) : null, atGate = !!(k && v < 0.05 && Math.abs(k.d) < 1.2 && Math.abs(k.lat) < 2.5 && !document.body.classList.contains("starting"));
+  var was = ENG.off || 0; ENG.off = Math.max(0, Math.min(1, was + (atGate ? dt / ENGINE_OFF_S : -dt / 1.5)));
+  if (!atGate && ENG.off < 0.05) ENG.dinged = false;
+  if (atGate && !ENG.dinged && ENG.off >= DING_AT) { ENG.dinged = true; if (!S.paused && !document.hidden) ding(); }
   var ac = ENG.ac, t = ac.currentTime, on = el("engine").checked && !S.paused && !document.hidden && !document.body.classList.contains("starting");
   if (on && ac.state === "suspended") ac.resume();
   var acc = dt > 0 ? (v - ENG.v) / dt : 0; ENG.v = v;
   ENG.acc = (ENG.acc || 0) + ((acc > 0 ? acc : 0) - (ENG.acc || 0)) * Math.min(1, dt * 3);
   var want = Math.max(ENGINE_IDLE, Math.min(1, ENGINE_IDLE + 0.22 * v / (30 * KT) + 0.9 * ENG.acc));
   ENG.p += Math.max(-ENGINE_DOWN * dt, Math.min(ENGINE_UP * dt, want - ENG.p));      // engines spool up slowly, down a little faster
-  var p = ENG.p, set = function (a, x) { a.setTargetAtTime(x, t, 0.08); };
+  var off = ENG.off, run = Math.pow(1 - off, 1.5), p = ENG.p * (1 - off), set = function (a, x) { a.setTargetAtTime(x, t, 0.08); };
   set(ENG.roar.frequency, 110 + 380 * p); set(ENG.gR.gain, 0.9 + 1.2 * p);       // the rumble: most of the sound
-  set(ENG.th.frequency, 58 + 46 * p); set(ENG.gT.gain, 0.10 + 0.10 * p);          // a low thrum under it
+  set(ENG.th.frequency, (58 + 46 * p) * (1 - 0.6 * off)); set(ENG.gT.gain, 0.10 + 0.10 * p);          // a low thrum under it
   set(ENG.gH.gain, 0.006 + 0.03 * p);                                             // a little air, far quieter than before
-  set(ENG.w1.frequency, 1900 + 2300 * p); set(ENG.w2.frequency, (1900 + 2300 * p) * 1.013); set(ENG.gW.gain, 0.002 + 0.007 * p);      // a faint fan whine, two tones beating slowly
-  set(ENG.out.gain, on ? ENGINE_VOL * (+el("engvol").value / 100) * (S.talking > S.clock ? ENGINE_DUCK : 1) : 0);      // quieter under the voice
+  set(ENG.w1.frequency, (1900 + 2300 * p) * (1 - 0.75 * off)); set(ENG.w2.frequency, (1900 + 2300 * p) * (1 - 0.75 * off) * 1.013); set(ENG.gW.gain, 0.002 + 0.007 * p);      // a faint fan whine, two tones beating slowly
+  set(ENG.out.gain, on ? run * ENGINE_VOL * (+el("engvol").value / 100) * (S.talking > S.clock ? ENGINE_DUCK : 1) : 0);      // quieter under the voice
 }
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 // A stop on a taxi line by the terminal (an airport with no parking lines mapped) is 'the ramp', not a gate.
@@ -1806,7 +1828,7 @@ function frame(t) {
   if (S.path) { var gp = S.path.pts, gb = 1e9, ga = S.at || 0; for (var gi = 0; gi < gp.length; gi += 2) { var gd = (gp[gi][0] - st[0]) * (gp[gi][0] - st[0]) + (gp[gi][1] - st[1]) * (gp[gi][1] - st[1]); if (gd < gb) { gb = gd; ga = gi; } } S.at = gb < 3600 ? Math.max(S.at || 0, ga) : (S.at || 0); }
   el("bs-v").textContent = Math.round(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0) / KT);
   el("bigspd").className = tooFast(st) ? "slow" : "";
-  engine(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0), dt);
+  engine(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0), dt, st);
   el("bs-set").textContent = S.mode !== "manual" ? "" : S.autoSpd ? "auto speed · you steer" : "set " + S.tgt + " kt · W / S";
   if (S.follow) { S.gateE = Math.max(0, Math.min(1, (S.gateE || 0) + (S.linedUp && S.stop && !S.userZoom ? dt : -dt) / 1.5));      // lined up for the gate: the nose gear low on the screen, so the stop line ahead is in view
     var ge = S.gateE * S.gateE * (3 - 2 * S.gateE), mid = P().wb / 2 * (1 - ge) - (S.hup && !document.body.classList.contains("starting") ? H * (AHEAD_SHARE + (GATE_AHEAD_SHARE - AHEAD_SHARE) * ge) / S.scale : 0); 
