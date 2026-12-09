@@ -57,6 +57,7 @@ body.docking #clr{display:none !important}
 #bigspd{position:fixed;left:334px;bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 18px 8px;text-align:center;z-index:3;min-width:150px}
 #bigspd b{font-size:60px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}#bigspd u{text-decoration:none;font-size:20px;color:var(--mute);margin-left:5px}#bigspd span{display:block;font-size:13px;color:var(--chock);min-height:17px}
 body.starting #bigspd{display:none}
+#bs-mode{display:none;margin:5px auto 1px;background:#1c2947;color:#fff;border:1px solid var(--chock);border-radius:8px;padding:5px 10px;font:600 12.5px/1.2 inherit;font-family:inherit;cursor:pointer}#bs-mode:hover{background:var(--chock);color:#14213D}#bs-mode kbd{font-size:11px;padding:0 5px;margin-left:3px}
 #bigspd i{display:none;font-style:normal;font-size:22px;font-weight:800;letter-spacing:1px;color:#ff3b30;margin-top:2px}
 #bigspd.slow{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}#bigspd.slow b{color:#ff3b30}#bigspd.slow i{display:block;animation:dkflash .5s steps(1) infinite}
 #clr .caret{display:inline-block;width:9px;height:19px;background:var(--chock);margin-left:2px;vertical-align:-3px;animation:caret .5s steps(1) infinite}@keyframes caret{50%{opacity:0}}
@@ -126,13 +127,13 @@ kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monos
 #tiller .keys{font-size:11.5px;color:var(--mute);margin-top:6px;line-height:1.75}
 #tiller .thr b{flex:1;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
 #tiller .thr button{padding:6px 8px}
-#keys{position:fixed;left:calc(50% + 40px);bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;transition:transform .4s,padding .4s;transform-origin:50% 100%;z-index:3}
+#keys{position:fixed;left:calc(50% + 110px);bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;transition:transform .4s,padding .4s;transform-origin:50% 100%;z-index:3}
 #keys .kc{display:grid;grid-template-columns:repeat(3,34px);gap:5px}
 #keys kbd{min-width:0;height:32px;line-height:28px;font-size:15px;padding:0 8px;transition:background .08s}
 #keys kbd.on{background:var(--chock);color:#14213D;border-color:var(--chock)}
 #keys .kt{font-size:13.5px;line-height:1.75;color:#cfd7e6;white-space:nowrap}#keys .kt b{color:#fff}#keys .kt span{color:var(--mute);font-size:12px;margin-left:4px}
 #keys.big{transform:translateX(-50%) scale(1.08);border-color:var(--chock);box-shadow:0 0 0 3px rgba(242,183,5,.18)}
-@media (max-width:760px),(pointer:coarse){#keys{display:none !important}}
+@media (max-width:1240px),(pointer:coarse){#keys{display:none !important}}
 html.autospd #tiller{background:none;border:0;padding:0;width:210px;right:8px;bottom:44px}
 html.autospd #tiller .row,html.autospd #tiller .thr,html.autospd #tiller #brk,html.autospd #tiller .keys{display:none !important}html.autospd #tilhint{width:200px;text-align:center;font-size:16px}html.autospd #tilhint:after{right:76px}#tilhint .tch{display:none}html.autospd #tilhint .tch{display:block}html.autospd #tilhint .key{display:none}html.autospd #tiller.hint svg{animation:tilglow2 1s ease-in-out infinite}
 @keyframes tilglow2{50%{filter:drop-shadow(0 0 14px #F2B705)}}
@@ -182,7 +183,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 
     <h2>Who is steering</h2>
     <div class="col" id="modes">
-      <button data-m="manual" class="nod">You drive<small>A D or ← → turn the tiller · the speed is automatic unless you choose to control it (then W faster, S slower, Space stop)</small></button>
+      <button data-m="manual" class="nod">You drive<small id="drvtxt"></small></button>
       <button id="autobtn" class="nod">Auto mode<small>Watch it taxi itself, three ways</small></button>
       <div id="autos" hidden>
         <button data-m="main">Main gear centred on the line<small>Shows where the nose has to go (oversteer)</small></button>
@@ -195,7 +196,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <select id="route" class="nod"></select>
     <p class="note nod" id="routenote"></p>
     <select id="gate" class="nod" style="margin-top:8px"></select>
-    <div class="seg nod" style="margin-top:8px"><button id="place">Move the plane</button><button id="flip">Turn it around</button></div>
+    <div class="seg nod" style="margin-top:8px"><button id="place">Move the plane</button><button id="flip">Alternate taxi path</button></div>
 
     <h2>Run</h2>
     <div class="seg"><button class="go" id="go">▶ Taxi</button><button id="reset">Reset</button></div>
@@ -259,7 +260,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
 </div>
-<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute)"><span class="spdtxt">W / S: 1 knot a press, or hold · </span>A / D: hold to turn the tiller, let go and it centres · P pauses</span></div>
+<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute);max-width:340px;text-align:center;line-height:1.45"><span class="spdtxt">W / S: 1 knot a press, or hold · </span>A / D: hold to turn the tiller (or drag it) · <span class="thrtxt">T: speed automatic / manual · </span>P pauses</span></div>
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="paused"><b>PAUSED</b><span>Press P to carry on</span></div>
@@ -267,12 +268,12 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
   <button id="ag-same" class="main">Same again<small>this airport, this plane</small></button>
   <button id="ag-ap">Another airport<small id="ag-apn"></small></button>
   <button id="ag-pl">Another plane<small id="ag-pln"></small></button></div></div>
-<div id="bigspd"><b id="bs-v">0</b><u>kt</u><span id="bs-set"></span><i id="bs-slow">SLOW DOWN</i></div>
+<div id="bigspd"><b id="bs-v">0</b><u>kt</u><span id="bs-set"></span><button id="bs-mode" type="button"></button><i id="bs-slow">SLOW DOWN</i></div>
 <div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-spd" id="dk-spd"></div><div class="dk-fast" id="dk-fast">TOO FAST</div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
 <div id="zoom"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zc" title="Centre on the plane">◎</button><button id="fs" title="Full screen (F)">⛶</button></div>
 
 <div id="tiller">
-  <div id="tilhint"><span class="key">You can steer with the tiller too<small>Drag the yellow knob left or right, instead of using A or D.</small></span><span class="tch">&#9660; Steer here &#9660;<small>Drag the yellow knob left or right. The speed is automatic.</small></span></div>
+  <div id="tilhint"><span class="key">&#9660; This is the tiller: it steers &#9660;<small>Hold A or D, or drag the yellow knob left or right.</small></span><span class="tch">&#9660; Steer here &#9660;<small>Drag the yellow knob left or right. The speed is automatic.</small></span></div>
   <div class="row"><span>Tiller</span><b id="t-ang">0°</b></div>
   <svg viewBox="-110 -105 220 120" id="tsvg">
     <path d="M -94 0 A 94 94 0 0 1 94 0" fill="none" stroke="#2b3a5c" stroke-width="10" stroke-linecap="round"/>
@@ -431,6 +432,9 @@ function nearestOnLines(px, py, hdg) {
   });
   return best;
 }
+// 'Alternate taxi path': the pieces of the ways already shown cost ALT_COST times their length, so the next way goes another way round.
+var AVOID = null, ALT_COST = 4, ALT_MAX = 4;
+function waySig(way) { return way.map(key).join(" "); }
 function findWay(start, hdg, target, reach, noSpot) {
   var st = nearestOnLines(start[0], start[1], hdg), goal = nearestOnLines(target[0], target[1], null);
   if (!st || !goal || goal.d > (reach || 60)) return null;
@@ -449,7 +453,8 @@ function findWay(start, hdg, target, reach, noSpot) {
       var pc = NODES[nk].p, h2 = Math.atan2(pc[1] - pb[1], pc[0] - pb[0]);
       var turn = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1)));
       if (turn > 125 * DEG) return;
-      var c = cur[0] + Math.hypot(pc[0] - pb[0], pc[1] - pb[1]) + (turn > 35 * DEG ? 25 + 60 * turn : 0), k2 = cur[2] + ">" + nk;
+      var k2 = cur[2] + ">" + nk, el2 = Math.hypot(pc[0] - pb[0], pc[1] - pb[1]);
+      var c = cur[0] + el2 * (AVOID && AVOID[k2] ? ALT_COST : 1) + (turn > 35 * DEG ? 25 + 60 * turn : 0);
       if (dist[k2] == null || c < dist[k2]) { dist[k2] = c; prev[k2] = ck; open.push([c, cur[2], nk]); }
     });
   }
@@ -591,7 +596,9 @@ function joinFor(st, hdg, gate) {
 function makePath() {
   var st = [S.start.x, S.start.y], hdg = S.start.h * DEG, gate = S.gate;
   var target = gate ? gate.p[0] : S.target || (D.routes && D.routes[S.route] && D.routes[S.route].to);
-  S.path = null; S.stop = null; S.linedUp = false; S.steps = []; EXTRA = [];
+  S.path = null; S.stop = null; S.linedUp = false; S.steps = []; EXTRA = []; S.way = null;
+  var altFor = [st[0], st[1], S.start.h, gate ? gate.ref : target && target.join()].join("|");
+  if (S.altFor !== altFor) { S.altFor = altFor; AVOID = null; S.alts = []; }      // a new start or gate: the usual way first
   if (!target) return;
   var way = null, join = null;
   if (gate) {
@@ -599,6 +606,7 @@ function makePath() {
     way = pick.way;
   } else way = findWay(st, hdg, target, 60);
   if (!way) return;
+  S.way = way.slice();
   if (gate) {
     var near = nearestOnLines(st[0], st[1], hdg);
     S.steps = clearance(way, near && near.ref); S.startRef = near && near.ref;
@@ -1140,6 +1148,11 @@ function ui() {
   cv.style.cursor = S.placing ? "crosshair" : "grab";
   [].forEach.call(el("modes").querySelectorAll("button[data-m]"), function (b) { b.className = b.dataset.m === S.mode ? "on" : ""; });
   var auto = S.mode !== "manual";
+  el("drvtxt").innerHTML = S.touch ? "Steer with the tiller · the speed is automatic" : auto ? "Steer with A D or the tiller · automatic or manual speed"
+    : S.autoSpd ? "<b>Speed: automatic</b> · you steer with A D or the tiller<br>Click here again (or press T) to work the thrust yourself"
+    : "<b>Speed: manual</b> · W faster, S slower, Space stop<br>Click here again (or press T) for automatic speed";
+  var bm = el("bs-mode"); bm.style.display = auto || S.touch || BOOT.show === "787" ? "none" : "block";
+  bm.innerHTML = S.autoSpd ? "Control the speed myself <kbd>T</kbd>" : "Back to automatic speed <kbd>T</kbd>";
   el("autobtn").className = auto ? "on" : ""; el("autos").hidden = !auto;
   el("keys").style.display = auto ? "none" : "";
   el("go").textContent = S.running ? "❚❚ Pause" : "▶ Taxi";
@@ -1276,6 +1289,8 @@ function start() {
     el("own").checked = el("st-own").checked = !on;
     if (!on) S.tgt = Math.round(Math.abs(S.v) / KT);
   }
+  S.setAuto = setAuto;
+  el("bs-mode").onclick = function () { this.blur(); setAuto(!S.autoSpd); ui(); };
   el("own").onchange = el("st-own").onchange = function () { setAuto(!this.checked); this.blur(); };
   setAuto(BOOT.show !== "787");
   if (BOOT.show === "787") {                            // the 787 oversteer demo: one turn, three variants, three ways to steer
@@ -1326,10 +1341,24 @@ function build() {
   el("airport").onchange = function () { loadAirport(this.value); };
   el("plane").onchange = function () { S.variant = this.value; geoPanel(); var c = S.compare; reset(); if (c) { compare(); if (S.compare) S.compare.hide = c.hide; } where(); };
   el("place").onclick = function () { S.placing = !S.placing; ui(); };
-  el("flip").onclick = function () { S.start.h += 180; reset(); };
+  el("flip").onclick = function () {                    // another way to the same place; the plane is not turned
+    this.blur(); if (!S.way) { say("No route to change: pick a gate or a destination first."); return; }
+    var was = waySig(S.way); if (!S.alts.length) S.alts = [was];
+    AVOID = AVOID || {};
+    for (var i = 0; i + 1 < S.way.length; i++) { var a = key(S.way[i]), b = key(S.way[i + 1]); AVOID[a + ">" + b] = AVOID[b + ">" + a] = 1; }
+    var alts = S.alts; reset(); S.alts = alts;
+    var now = S.way && waySig(S.way);
+    if (!now || alts.indexOf(now) >= 0 || alts.length >= ALT_MAX) {     // nothing new: back to the usual way
+      var only = alts.length < 2; AVOID = null; S.alts = []; reset();
+      say(only ? "There is no other way to get there from here." : "Back to the first route.");
+    } else { S.alts.push(now); say("Alternate taxi path " + (S.alts.length - 1) + (S.steps.length ? ": via " + S.steps.map(function (x) { return x.ref; }).filter(Boolean).join(", ") : "")); }
+    if (S.mode === "manual" && S.gate) { S.typed = 0; S.lit = 0; S.over = {w: 0, hold: OVERVIEW_S}; }
+    setTimeout(function () { say(""); }, 5000);
+  };
 
   el("modes").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.m === "manual" && S.mode === "manual") { if (!S.touch) { S.setAuto(!S.autoSpd); ui(); } return; }   // pressed again: thrust by hand on / off
     if (b.id === "autobtn") { if (S.mode === "manual") { S.mode = "main"; reset(true); } return; }   // opens on main gear centred
     S.mode = b.dataset.m; reset(true);
   };
@@ -1437,6 +1466,7 @@ function build() {
     if (k === "ArrowUp") k = "w"; if (k === "ArrowDown") k = "s";
     var cap = el("keys").querySelector('kbd[data-k="' + (k === "ArrowLeft" ? "a" : k === "ArrowRight" ? "d" : k) + '"]');
     if (cap) { cap.className = "on"; setTimeout(function () { if (!S.key[k]) cap.className = ""; }, 180); }
+    if (k === "t" && !e.ctrlKey && !e.metaKey && !e.repeat && S.mode === "manual" && !S.touch && BOOT.show !== "787") { S.setAuto(!S.autoSpd); ui(); return; }
     if (k === "p") { e.preventDefault(); if (!e.repeat) pause(!S.paused); return; }
     if (S.paused) return;
     if (S.mode === "manual" && !S.tilShown && /^(w|a|s|d| |ArrowLeft|ArrowRight)$/.test(k)) tillerHint(true);
@@ -1574,7 +1604,7 @@ function frame(t) {
     S.rot = Math.abs(gap) < 0.002 ? to : S.rot + gap * Math.min(1, dt * 3.2);
   }
   guidance(st, o, dt);
-  if (S.touch && S.mode === "manual" && !S.tilShown && S.gate && !S.over && S.typed == null && !document.body.classList.contains("starting")) window.tillerHint(true);      // a touch screen: the tiller is pointed out as the plane starts to roll
+  if (S.mode === "manual" && BOOT.show !== "787" && !S.tilShown && S.gate && !S.over && S.typed == null && !document.body.classList.contains("starting")) window.tillerHint(true);      // a touch screen: the tiller is pointed out as the plane starts to roll
   if (S.mode === "manual") {
     el("tgtv").textContent = S.tgt + " kt";
     el("keys").className = S.moved > 40 ? "" : "big";
