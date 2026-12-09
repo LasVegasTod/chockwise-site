@@ -133,6 +133,14 @@ kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monos
 #keys .kt{font-size:13.5px;line-height:1.75;color:#cfd7e6;white-space:nowrap}#keys .kt b{color:#fff}#keys .kt span{color:var(--mute);font-size:12px;margin-left:4px}
 #keys.big{transform:translateX(-50%) scale(1.08);border-color:var(--chock);box-shadow:0 0 0 3px rgba(242,183,5,.18)}
 @media (max-width:760px),(pointer:coarse){#keys{display:none !important}}
+html.autospd #tiller{background:none;border:0;padding:0;width:210px;right:8px;bottom:44px}
+html.autospd #tiller .row,html.autospd #tiller .thr,html.autospd #tiller #brk,html.autospd #tiller .keys,html.autospd #tilhint{display:none !important}
+html.autospd #tiller svg{filter:drop-shadow(0 0 6px rgba(0,0,0,.8))}
+html.autospd .st-keys,html.autospd #st-watch{display:none}#st-auto{display:none;margin-top:14px;font-size:13.5px;line-height:1.5;color:#cfd7e6;background:#1c2947;border:1px solid var(--line);border-left:4px solid var(--chock);border-radius:8px;padding:9px 12px}html.autov #st-auto{display:block}#st-auto .tch{display:none}html.autospd #st-auto .tch{display:inline}html.autospd #st-auto .dsk,html.autospd #st-ownrow,html.autospd #ownrow{display:none}
+html.autov .spdkey{visibility:hidden}html.autov .sp.spdkey,html.autov .kb > i,html.autov .spdkey.top{display:none}html.autov #tiller .thr,html.autov #tiller #brk,html.autov .spdtxt{display:none}
+html.autospd #panel{z-index:4;display:none;max-height:calc(100% - 70px);top:56px;bottom:auto}html.autospd #panel.open{display:flex}html.autospd #toggle{display:block}
+html.autospd #clr{left:130px}html.autospd #dock{left:10px;top:60px}html.autospd #bigspd{left:10px}
+@media (max-width:760px){html.autospd #hud,html.autospd #zoom{display:none}html.autospd #clr{top:56px;bottom:auto;left:10px;right:10px}html.autospd #bigspd{top:auto;bottom:14px}html.autospd #dock{top:150px}html.autospd #tiller{width:170px}}
 #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:none;z-index:6}
 #fine{font-size:11px;margin-top:6px}
 button.arm{background:#7c2d12;border-color:#c2410c}
@@ -173,7 +181,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 
     <h2>Who is steering</h2>
     <div class="col" id="modes">
-      <button data-m="manual" class="nod">You drive<small>W faster, S slower (1 kt a press) · A D or ← → turn the tiller · Space stop</small></button>
+      <button data-m="manual" class="nod">You drive<small>A D or ← → turn the tiller · the speed is automatic unless you choose to control it (then W faster, S slower, Space stop)</small></button>
       <button id="autobtn" class="nod">Auto mode<small>Watch it taxi itself, three ways</small></button>
       <div id="autos" hidden>
         <button data-m="main">Main gear centred on the line<small>Shows where the nose has to go (oversteer)</small></button>
@@ -202,7 +210,8 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <label class="chk"><input type="checkbox" id="body" checked> Airplane outline</label>
     <label class="chk nod"><input type="checkbox" id="voice" checked> Voice reads the taxi clearance</label>
     <label class="chk nod"><input type="checkbox" id="accent" checked> In the local accent, where this device has the voice</label>
-    <label class="chk nod"><input type="checkbox" id="hint" checked> Follow the greens (green lights along your cleared route)</label>
+    <label class="chk nod" id="ownrow"><input type="checkbox" id="own"> Control the speed myself (W / S)</label>
+    <label class="chk nod"><input type="checkbox" id="hint" checked> Green centre line lights along your cleared route</label>
 
     <details><summary>Airplane dimensions</summary>
       <div class="geo" id="geo"></div>
@@ -242,12 +251,14 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     </div>
     <div class="st-go"><button class="go" id="st-drive">Taxi now</button><button id="st-watch">Watch it taxi</button></div>
     <label class="chk" id="st-fsrow" style="margin-top:10px"><input type="checkbox" id="st-fs"> Open full screen</label>
-    <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span>W and S change the speed 1 knot a press, or hold them (0 is stopped). Hold A or D to turn the tiller; let go and it centres itself. <kbd>F</kbd> full screen. On a phone, use the buttons and drag the tiller.</span></div>
+    <div id="st-auto"><b>You only steer.</b> The taxi speed is automatic: 15 kt on taxiways, 8 kt in turns, 5 kt into the gate, and it stops itself on the stop point. <span class="tch">Drag the tiller at the lower right to turn.</span><span class="dsk">Steer with A and D, or drag the tiller.</span></div>
+    <label class="chk" id="st-ownrow" style="margin-top:8px"><input type="checkbox" id="st-own"> I'll control the speed myself (W faster, S slower)</label>
+    <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span><span class="spdtxt">W and S change the speed 1 knot a press, or hold them (0 is stopped). </span>Hold A or D to turn the tiller; let go and it centres itself. <kbd>F</kbd> full screen.</span></div>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
 </div>
-<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute)">W / S: 1 knot a press, or hold · A / D: hold to turn the tiller, let go and it centres · P pauses</span></div>
+<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute)"><span class="spdtxt">W / S: 1 knot a press, or hold · </span>A / D: hold to turn the tiller, let go and it centres · P pauses</span></div>
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="paused"><b>PAUSED</b><span>Press P to carry on</span></div>
@@ -271,7 +282,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
   </svg>
   <div class="thr"><button id="slow" title="S">− slower</button><b id="tgtv">0 kt</b><button id="fast" title="W">faster +</button></div>
   <button id="brk">STOP</button>
-  <div class="keys"><kbd>W</kbd> faster · <kbd>S</kbd> slower, 1 kt a press<br><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> hold to turn the tiller, let go to centre · <kbd>Space</kbd> stop</div>
+  <div class="keys"><span class="spdtxt"><kbd>W</kbd> faster · <kbd>S</kbd> slower, 1 kt a press<br></span><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> hold to turn the tiller, let go to centre · <kbd>Space</kbd> stop</div>
 </div>
 <a id="brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
 
@@ -623,6 +634,28 @@ function grade(k, route) {
   return {total: total, letter: letter, park: Math.round(park), taxi: Math.round(taxi), speed: Math.round(speed),
           color: total >= 90 ? "#4ade80" : total >= 80 ? "#a3e635" : total >= 70 ? "#facc15" : total >= 60 ? "#fb923c" : "#ff3b30"};
 }
+// Phones and tablets: the speed is automatic and the tiller is the only control (Todd).
+var AUTO_SIDE = 1, AUTO_KT = 15, AUTO_TURN_KT = 8, AUTO_GATE_KT = 5, AUTO_LAST_KT = 1, AUTO_LAST_M = 2, AUTO_EASE_M = 6, AUTO_GATE_M = 70, AUTO_TURN_AHEAD_M = 30, AUTO_SHIFT_PX = 60;
+function autoKt(st) {
+  if (S.scored || S.over || S.typed != null || S.talking > S.clock || document.body.classList.contains("starting")) return 0;      // waits for the clearance
+  var kt = AUTO_KT;
+  if (Math.abs(st[3]) > STEER_ZOOM_DEG * DEG) kt = AUTO_TURN_KT;
+  if (S.path && S.path.pts.length > 2) {
+    var z = turnsOf(S.path), at = Math.min(S.at || 0, z.s.length - 1), i = at, n = z.s.length;
+    while (i < n && !z.turn[i]) i++;
+    if (i < n && z.s[i] - z.s[at] < AUTO_TURN_AHEAD_M) kt = AUTO_TURN_KT;
+  }
+  var k = docking(st);
+  if (k && Math.hypot(S.stop.x - st[0], S.stop.y - st[1]) < AUTO_GATE_M) {
+    kt = Math.min(kt, AUTO_GATE_KT);
+    if (Math.abs(k.lat) < 25 && Math.abs(k.hdg) < 70) {
+      if (k.d <= 0.03) { S.v = 0; return 0; }
+      if (k.d < AUTO_LAST_M) kt = AUTO_LAST_KT;
+      else if (k.d < AUTO_EASE_M) kt = AUTO_LAST_KT + (AUTO_GATE_KT - AUTO_LAST_KT) * (k.d - AUTO_LAST_M) / (AUTO_EASE_M - AUTO_LAST_M);
+    }
+  }
+  return kt;
+}
 function docking(st) {
   if (!S.stop) return null;
   var dx = S.stop.x - st[0], dy = S.stop.y - st[1];
@@ -738,6 +771,7 @@ function tick(dt) {
       else if (!sh && st[3]) { var back = STEER_BACK_DPS * DEG * dt; st[3] = Math.abs(st[3]) <= back ? 0 : st[3] - back * (st[3] > 0 ? 1 : -1); }      // let go: it centres itself
     }
     // the speed asked for (W and S, a knot a press); the plane picks it up and sheds it like a heavy one
+    if (S.autoSpd) S.tgt = autoKt(st);
     var want = S.tgt * KT;
     S.v += Math.max(-1.3 * dt, Math.min(0.6 * dt, want - S.v));
     if (S.tgt === 0 && S.v < 0.02) S.v = 0;
@@ -757,7 +791,7 @@ function tick(dt) {
 var cv = el("map"), cx = cv.getContext("2d"), W = 0, H = 0, DPR = 1;
 function el(id) { return document.getElementById(id); }
 function size() { DPR = window.devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; }
-function viewCentre() { var wide = W > 760; return [wide ? (W + 320) / 2 : W / 2, H / 2]; }
+function viewCentre() { var wide = W > 760 && !S.touch; return [wide ? (W + 320) / 2 : W / 2, H / 2]; }
 function world() {          // sets the canvas so drawing is in metres, y north
   var c = viewCentre();
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.translate(c[0], c[1]); cx.rotate(S.rot); cx.scale(S.scale, -S.scale); cx.translate(-S.cx, -S.cy);
@@ -797,11 +831,11 @@ function draw() {
   if (S.path && S.mode !== "manual") {
     cx.strokeStyle = "#ffe14d"; cx.lineWidth = Math.max(0.45, px(2.2)); poly(S.path.show.slice(30)); cx.stroke();
   }
-  if (S.path && S.hint) {                               // follow the greens: centre line lights along the cleared route, lit ahead of the plane
-    var gp = S.path.pts, every = Math.round(GREEN_EVERY_M / STEP), gr = Math.max(0.4, px(2.1));
+  if (S.path && S.hint) {                               // green centre line lights along the cleared route, lit ahead of the plane
+    var gp = S.path.pts, every = Math.round(GREEN_EVERY_M / STEP), gr = Math.max(0.45, px(2.4));
     for (var gi = Math.ceil(((S.at || 0) + 6 / STEP) / every) * every; gi < gp.length * (S.lit == null ? 1 : S.lit); gi += every) {
-      cx.fillStyle = "rgba(61,240,138,.14)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr * 1.7, 0, 7); cx.fill();
-      cx.fillStyle = "rgba(61,240,138,.85)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr, 0, 7); cx.fill();
+      cx.fillStyle = "rgba(61,255,140,.3)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr * 1.9, 0, 7); cx.fill();
+      cx.fillStyle = "#52ff9a"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr, 0, 7); cx.fill();
     }
   }
   if (S.lights && S.scale > 0.6) {
@@ -996,13 +1030,18 @@ function speak(text) {
     setTimeout(go, 700); S.talking = S.clock + 1; return;
   }
   S.voiceWait = 0;
-  var u = new SpeechSynthesisUtterance(text), pick = voiceFor(all, accent());
-  if (pick) u.voice = pick;
-  u.lang = pick ? pick.lang : "en-US"; u.rate = pick && !/^en/i.test(pick.lang) ? 0.88 : 0.95;
-  if (!pick || !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // no man's voice on this device: the one it has, pitched down
-  S.talking = S.clock + Math.min(TALK_MAX_S, 1.5 + text.length / (TALK_CPS * u.rate));      // until the voice says it has finished, or about as long as the words take should the browser never say
-  u.onend = u.onerror = function () { if (ss.speaking || ss.pending) return; S.talking = 0; };
-  ss.speak(u);
+  // Each phrase is its own utterance, so there is a slight pause between them (Todd: it was running together).
+  var pick = voiceFor(all, accent()), rate = pick && !/^en/i.test(pick.lang) ? 0.88 : 0.95;
+  var phrases = text.split(/,\s*/).filter(function (t) { return t; }), left = phrases.length;
+  S.talking = S.clock + Math.min(TALK_MAX_S, 1.5 + 0.25 * left + text.length / (TALK_CPS * rate));      // until the voice says it has finished, or about as long as the words take should the browser never say
+  S.utts = phrases.map(function (t) {
+    var u = new SpeechSynthesisUtterance(t);
+    if (pick) u.voice = pick;
+    u.lang = pick ? pick.lang : "en-US"; u.rate = rate;
+    if (!pick || !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // no man's voice on this device: the one it has, pitched down
+    u.onend = u.onerror = function () { if (--left <= 0) S.talking = 0; };
+    ss.speak(u); return u;
+  });
 }
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 function guidance(st, o, dt) {
@@ -1034,7 +1073,6 @@ function guidance(st, o, dt) {
     if (!j) words = words.charAt(0).toUpperCase() + words.slice(1);
     return '<span class="' + (s.done ? "done" : j === nextI ? "next" : "") + '">' + words + (s.done ? " ✓" : "") + "</span>";
   }).join(" ") + (typing ? "" : (S.steps.length ? " to " : "Taxi to gate ") + S.gate.ref);
-  if (S.hint && !typing) h += '<span class="greens"><i></i>FOLLOW THE GREENS<i></i></span>';
   if (S.offFor > 4) h += '<span class="warn2">You are on ' + cur + ", which is not in your clearance.</span>";
   if (clr.dataset.h !== h) { clr.innerHTML = h; clr.dataset.h = h; }
   clr.className = S.offFor > 4 ? "off" : ""; clr.style.display = "block";
@@ -1080,6 +1118,7 @@ function guidance(st, o, dt) {
   if (S.scored && res.dataset.h !== S.scored) { res.innerHTML = S.scored; res.dataset.h = S.scored; }
 }
 function faster(by) {
+  if (S.autoSpd) return;
   if (S.mode === "manual") S.tgt = Math.max(0, Math.min(30, S.tgt + by));
   else setSpeed(Math.max(0, Math.min(30, S.speed + by)));
 }
@@ -1215,6 +1254,18 @@ function start() {
     var g = PLANES[n].group; if (!groups[g]) { groups[g] = document.createElement("optgroup"); groups[g].label = g; el("plane").appendChild(groups[g]); }
     var o = document.createElement("option"); o.value = n; o.textContent = n; groups[g].appendChild(o);
   });
+  // a phone or tablet (a touch screen as the main pointer; ?touch=1 to try it on a desktop): automatic speed, tiller only
+  // Everywhere the speed is automatic unless they tick 'control the speed myself' (not offered on a touch screen).
+  S.touch = BOOT.show !== "787" && (/[?&]touch=1/.test(location.search) || !!(window.matchMedia && matchMedia("(pointer:coarse)").matches));
+  if (S.touch) document.documentElement.classList.add("autospd");
+  [].forEach.call(document.querySelectorAll('kbd[data-k="w"],kbd[data-k="s"],kbd[data-k=" "]'), function (k) { k.parentNode.classList.add("spdkey"); if (k.dataset.k === "w") k.parentNode.classList.add("top"); });
+  function setAuto(on) {
+    S.autoSpd = on; document.documentElement.classList.toggle("autov", on);
+    el("own").checked = el("st-own").checked = !on;
+    if (!on) S.tgt = Math.round(Math.abs(S.v) / KT);
+  }
+  el("own").onchange = el("st-own").onchange = function () { setAuto(!this.checked); this.blur(); };
+  setAuto(BOOT.show !== "787");
   if (BOOT.show === "787") {                            // the 787 oversteer demo: one turn, three variants, three ways to steer
     document.documentElement.classList.add("d787"); document.title = "787 Taxi Demo: why you oversteer | Powered by Chockwise";
     document.querySelector("#panel h1").firstChild.textContent = "787 Taxi "; el("d787").hidden = false;
@@ -1487,8 +1538,10 @@ function frame(t) {
   if (S.path) { var gp = S.path.pts, gb = 1e9, ga = S.at || 0; for (var gi = 0; gi < gp.length; gi += 2) { var gd = (gp[gi][0] - st[0]) * (gp[gi][0] - st[0]) + (gp[gi][1] - st[1]) * (gp[gi][1] - st[1]); if (gd < gb) { gb = gd; ga = gi; } } S.at = gb < 3600 ? Math.max(S.at || 0, ga) : (S.at || 0); }
   el("bs-v").textContent = Math.round(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0) / KT);
   el("bigspd").className = tooFast(st) ? "slow" : "";
-  el("bs-set").textContent = S.mode === "manual" ? "set " + S.tgt + " kt · W / S" : "";
-  if (S.follow) { var mid = P().wb / 2 - (S.hup && !document.body.classList.contains("starting") ? H * AHEAD_SHARE / S.scale : 0); S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;      // nose up: the plane sits below the middle, more of the way ahead in view
+  el("bs-set").textContent = S.mode !== "manual" ? "" : S.autoSpd ? "auto speed · you steer" : "set " + S.tgt + " kt · W / S";
+  if (S.follow) { var mid = P().wb / 2 - (S.hup && !document.body.classList.contains("starting") ? H * AHEAD_SHARE / S.scale : 0); S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;
+    if (S.touch && S.hup && S.mode === "manual" && !document.body.classList.contains("starting")) { var shp = AUTO_SHIFT_PX / S.scale; S.cx += Math.sin(st[2]) * shp * AUTO_SIDE; S.cy -= Math.cos(st[2]) * shp * AUTO_SIDE; }      // the plane a little left, clear of the tiller
+      // nose up: the plane sits below the middle, more of the way ahead in view
     if (document.body.classList.contains("starting") || !overview(st, dt)) autoZoom(st, dt); }
   if (document.body.classList.contains("starting")) S.rot = 0;
   else if (S.hup) { var up = st[2] - Math.PI / 2; S.rot = Math.atan2(Math.sin(up), Math.cos(up)) * (1 - (S.over ? S.overE || 0 : 0)); }      // north up for the look at the whole route
