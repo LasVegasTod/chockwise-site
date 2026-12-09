@@ -153,23 +153,26 @@ button.arm{background:#7c2d12;border-color:#c2410c}
   #zoom{top:auto;bottom:54px;right:auto;left:10px}
   #tiller{right:10px;width:190px}
 }
+html.d787 .nod, html.d787 #modes > button{display:none !important}
+html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 </style>
 </head>
 <body>
 <canvas id="map"></canvas>
 <button id="toggle">☰ Controls</button>
 <div id="panel">
-  <header><h1>Taxi <span>Demo</span> <a href="#" id="tostart">‹ start page</a></h1><div class="sub" id="sub">Loading…</div></header>
+  <header><h1>Taxi <span>Demo</span> <a href="#" id="tostart" class="nod">‹ start page</a></h1><div class="sub" id="sub">Loading…</div></header>
   <div id="scroll">
-    <h2>Airport</h2>
-    <select id="airport"></select>
+    <p class="note" id="d787" hidden>One turn at Los Angeles, taxiway C onto C7 then B, in the 787-8, -9 and -10. Put the <b>cockpit</b> or the <b>nose gear</b> on the centre line and the main gear cuts inside the turn, further the longer the airplane. <b>Main gear centred</b> shows how far past the line the nose has to go: the oversteer. Press Taxi to watch each one; the table compares all three.</p>
+    <h2 class="nod">Airport</h2>
+    <select id="airport" class="nod"></select>
     <h2>Aircraft</h2>
     <select id="plane"></select>
 
     <h2>Who is steering</h2>
     <div class="col" id="modes">
-      <button data-m="manual">You drive<small>W faster, S slower (1 kt a press) · A D or ← → turn the tiller · Space stop</small></button>
-      <button id="autobtn">Auto mode<small>Watch it taxi itself, three ways</small></button>
+      <button data-m="manual" class="nod">You drive<small>W faster, S slower (1 kt a press) · A D or ← → turn the tiller · Space stop</small></button>
+      <button id="autobtn" class="nod">Auto mode<small>Watch it taxi itself, three ways</small></button>
       <div id="autos" hidden>
         <button data-m="main">Main gear centred on the line<small>Shows where the nose has to go (oversteer)</small></button>
         <button data-m="nose">Nose gear on the line<small>The main gear cuts inside the turn</small></button>
@@ -177,11 +180,11 @@ button.arm{background:#7c2d12;border-color:#c2410c}
       </div>
     </div>
 
-    <h2>Where</h2>
-    <select id="route"></select>
-    <p class="note" id="routenote"></p>
-    <select id="gate" style="margin-top:8px"></select>
-    <div class="seg" style="margin-top:8px"><button id="place">Move the plane</button><button id="flip">Turn it around</button></div>
+    <h2 class="nod">Where</h2>
+    <select id="route" class="nod"></select>
+    <p class="note nod" id="routenote"></p>
+    <select id="gate" class="nod" style="margin-top:8px"></select>
+    <div class="seg nod" style="margin-top:8px"><button id="place">Move the plane</button><button id="flip">Turn it around</button></div>
 
     <h2>Run</h2>
     <div class="seg"><button class="go" id="go">▶ Taxi</button><button id="reset">Reset</button></div>
@@ -195,9 +198,9 @@ button.arm{background:#7c2d12;border-color:#c2410c}
     <label class="chk"><input type="checkbox" id="lights" checked> Edge lights</label>
     <label class="chk"><input type="checkbox" id="wing"> Wingtip tracks</label>
     <label class="chk"><input type="checkbox" id="body" checked> Airplane outline</label>
-    <label class="chk"><input type="checkbox" id="voice" checked> Voice reads the taxi clearance</label>
-    <label class="chk"><input type="checkbox" id="accent" checked> In the local accent, where this device has the voice</label>
-    <label class="chk"><input type="checkbox" id="hint" checked> Follow the greens (green lights along your cleared route)</label>
+    <label class="chk nod"><input type="checkbox" id="voice" checked> Voice reads the taxi clearance</label>
+    <label class="chk nod"><input type="checkbox" id="accent" checked> In the local accent, where this device has the voice</label>
+    <label class="chk nod"><input type="checkbox" id="hint" checked> Follow the greens (green lights along your cleared route)</label>
 
     <details><summary>Airplane dimensions</summary>
       <div class="geo" id="geo"></div>
@@ -237,12 +240,12 @@ button.arm{background:#7c2d12;border-color:#c2410c}
     </div>
     <div class="st-go"><button class="go" id="st-drive">Drive it yourself</button><button id="st-watch">Watch it taxi</button></div>
     <label class="chk" id="st-fsrow" style="margin-top:10px"><input type="checkbox" id="st-fs"> Open full screen</label>
-    <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span>W and S change the speed 1 knot a press, or hold them (0 is stopped). Tap or hold A or D to turn the tiller; it stays where you leave it, C centres it. <kbd>F</kbd> full screen. On a phone, use the buttons and drag the tiller.</span></div>
+    <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span>W and S change the speed 1 knot a press, or hold them (0 is stopped). Hold A or D to turn the tiller; let go and it centres itself. <kbd>F</kbd> full screen. On a phone, use the buttons and drag the tiller.</span></div>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
 </div>
-<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute)">W / S: 1 knot a press, or hold · A / D: tap or hold to turn the tiller, it stays where you leave it · C centres · P pauses</span></div>
+<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute)">W / S: 1 knot a press, or hold · A / D: hold to turn the tiller, let go and it centres · P pauses</span></div>
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="paused"><b>PAUSED</b><span>Press P to carry on</span></div>
@@ -266,7 +269,7 @@ button.arm{background:#7c2d12;border-color:#c2410c}
   </svg>
   <div class="thr"><button id="slow" title="S">− slower</button><b id="tgtv">0 kt</b><button id="fast" title="W">faster +</button></div>
   <button id="brk">STOP</button>
-  <div class="keys"><kbd>W</kbd> faster · <kbd>S</kbd> slower, 1 kt a press<br><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> turn the tiller, it stays · <kbd>C</kbd> centre · <kbd>Space</kbd> stop</div>
+  <div class="keys"><kbd>W</kbd> faster · <kbd>S</kbd> slower, 1 kt a press<br><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> hold to turn the tiller, let go to centre · <kbd>Space</kbd> stop</div>
 </div>
 <a id="brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
 
@@ -712,7 +715,7 @@ function record(st) {
   if (S.mode === "manual" && S.v > 0.3 && S.path && S.at > 0) { var mg = o.at(p.mainX, 0); S.offSum += offLine(mg[0], mg[1]); S.offN++; }      // how near the centre line the main gear stayed (never the nose gear: Todd)
   return o;
 }
-var STEER_TAP_DEG = 2, STEER_HOLD_DPS = 28, STEER_HOLD_AFTER_S = 0.22;
+var STEER_BACK_DPS = 45, STEER_TAP_DEG = 2, STEER_HOLD_DPS = 28, STEER_HOLD_AFTER_S = 0.22;
 function steerBy(d, sh) {
   var st = S.man, max = P().maxSteer * DEG, was = st[3], now = Math.max(-max, Math.min(max, was + d));
   if (was * now < 0 || (was !== 0 && Math.abs(now) < 0.05 * DEG)) { now = 0; if (sh) sh.stopped = true; }      // centred: stop there
@@ -723,13 +726,14 @@ function tick(dt) {
   if (S.mode === "manual") {
     var st = S.man, max = p.maxSteer * DEG;
     if (!S.drag) {
-      // A and D work like W and S: a tap is a step, held it keeps turning, and the tiller stays where it is left.
+      // A and D work like W and S: a tap is a step, held it keeps turning, and let go the tiller comes back to centre (Todd).
       // Coming back through the middle it stops at centred until the key is pressed again.
       var sh = S.steer;
       if (sh && !sh.stopped) {
         sh.wait -= dt;
         if (sh.wait <= 0) steerBy(sh.dir * STEER_HOLD_DPS * DEG * dt, sh);
       } else if (S.pad != null) st[3] = S.pad * max;
+      else if (!sh && st[3]) { var back = STEER_BACK_DPS * DEG * dt; st[3] = Math.abs(st[3]) <= back ? 0 : st[3] - back * (st[3] > 0 ? 1 : -1); }      // let go: it centres itself
     }
     // the speed asked for (W and S, a knot a press); the plane picks it up and sheds it like a heavy one
     var want = S.tgt * KT;
@@ -928,7 +932,7 @@ function distText(d) {
   if (d > 1.0) return (Math.ceil(d / 0.2 - 1e-6) * 0.2).toFixed(1);
   return (Math.max(1, Math.ceil(d / 0.1 - 1e-6)) * 0.1).toFixed(1);
 }
-var CALLSIGN = "Blue Globe 482", TYPE_CPS = 20, GREENS_ON_S = 1.2;      // a made-up airline (Todd: a spin on United)
+var CALLSIGN = "Blue Globe 482", TYPE_CPS = 16, GREENS_ON_S = 1.2;      // a made-up airline (Todd: a spin on United)
 // The clearance read out by the browser's own voice (nothing recorded, no sound files).
 var NATO = {A: "Alpha", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima", M: "Mike",
   N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo", S: "Sierra", T: "Tango", U: "Uniform", V: "Victor", W: "Whiskey", X: "X-ray", Y: "Yankee", Z: "Zulu"};
@@ -957,17 +961,20 @@ function sayRunway(r) {                                 // 25R = two five right
 function spoken(steps, gate) {
   var parts = steps.map(function (s) { return s.cross ? "cross runway " + sayRunway(s.ref) : (s.turn ? s.turn + " on " : "") + sayRef(s.ref); });
   parts.push((steps.length ? "to gate " : "taxi to gate ") + sayRef(gate));
-  return CALLSIGN.replace(/\d+$/, function (n) { return numWords(n); }) + ", Ground. " + parts.join(", ") + ".";
+  return CALLSIGN.replace(/\d+$/, function (n) { return numWords(n); }) + ", " + parts.join(", ") + ".";
 }
 // The voice for this airport: English as spoken there, or the country's own voice reading the English words (its
 // accent).  A device without that voice uses its usual English one.
+var MEN = /\b(male|daniel|alex|fred|aaron|arthur|albert|bruce|ralph|junior|eddy|reed|rocko|grandpa|oliver|tom|david|mark|george|james|guy|ryan|william|richard|sean|liam|connor|rishi|ravi|prabhat|thomas|jacques|nicolas|paul|henri|claude|markus|yannick|stefan|conrad|killian|jorge|diego|juan|carlos|pablo|raul|alvaro|enrique|luca|cosimo|diego|xander|maarten|felipe|joaquim|duarte|daniel|otoya|hattori|ichiro|keita|injoon|minsu|yunyang|kangkang|magnus|oskar|henrik|jon|krzysztof|jacek|adam|jakub|tolga|ioan|andika|ardi|namminh)\b/i;
 function accent() {
   var code = D && el("airport").value, row = (BOOT.airports || []).filter(function (x) { return x[0] === code; })[0];
   return (el("accent").checked && row && row[2]) || "en-US";
 }
 function voiceFor(all, want) {
   function tag(v) { return String(v.lang).replace("_", "-").toLowerCase(); }
-  function first(list) { return list.filter(function (v) { return v.localService; })[0] || list[0]; }
+  // a man's voice where the device has one (voices carry no such label, so by the names the makers use)
+  function man(v) { return MEN.test(v.name) && !/female/i.test(v.name); }
+  function first(list) { return list.filter(function (v) { return v.localService && man(v); })[0] || list.filter(man)[0] || list.filter(function (v) { return v.localService; })[0] || list[0]; }
   want = want.toLowerCase();
   var lang = want.split("-")[0], en = all.filter(function (v) { return /^en/.test(tag(v)); });
   return first(all.filter(function (v) { return tag(v) === want; })) || (lang !== "en" && first(all.filter(function (v) { return tag(v).split("-")[0] === lang; })))
@@ -981,7 +988,8 @@ function speak(text) {
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { S.sayLater = text; return; }    // browsers stay silent until a key or click
   var u = new SpeechSynthesisUtterance(text), pick = voiceFor(ss.getVoices(), accent());
   if (pick) u.voice = pick;
-  u.lang = pick ? pick.lang : "en-US"; u.rate = pick && !/^en/i.test(pick.lang) ? 0.95 : 1.08;
+  u.lang = pick ? pick.lang : "en-US"; u.rate = pick && !/^en/i.test(pick.lang) ? 0.88 : 0.95;
+  if (pick && !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.7;      // no man's voice on this device: the one it has, pitched down
   ss.speak(u);
 }
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
@@ -1009,7 +1017,7 @@ function guidance(st, o, dt) {
     S.typed += dt * TYPE_CPS;
   }
   if (!typing && S.lit != null) { S.lit += dt / GREENS_ON_S; if (S.lit >= 1) S.lit = S.typed = null; }
-  var h = "<b>" + CALLSIGN + ", Ground:</b> " + (typing ? esc(said.slice(0, Math.floor(S.typed))) + '<i class="caret"></i>' : "") + (typing ? [] : S.steps).map(function (s, j) {
+  var h = "<b>" + CALLSIGN + ":</b> " + (typing ? esc(said.slice(0, Math.floor(S.typed))) + '<i class="caret"></i>' : "") + (typing ? [] : S.steps).map(function (s, j) {
     var words = s.cross ? "Cross " + s.ref : (s.turn ? s.turn + " on " : "") + s.ref;
     if (!j) words = words.charAt(0).toUpperCase() + words.slice(1);
     return '<span class="' + (s.done ? "done" : j === nextI ? "next" : "") + '">' + words + (s.done ? " ✓" : "") + "</span>";
@@ -1148,6 +1156,7 @@ function showAirport(data) {
   var drive = S.wantMission || S.mode === "manual"; S.wantMission = false;
   if (D.missions.length && (drive || !D.routes.length)) { startMission(0, drive); return; }
   reset(); where();
+  if (BOOT.show) compare();
 }
 // An exercise: the plane at its start (a runway exit), a gate to taxi to.  drive = you steer, with no route line.
 function startMission(i, drive) {
@@ -1189,10 +1198,16 @@ function start() {
   var a = el("airport");
   BOOT.airports.forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; a.appendChild(o); });
   var groups = {};
+  if (BOOT.show === "787") Object.keys(PLANES).forEach(function (n) { if (n.indexOf("787") !== 0) delete PLANES[n]; });
   Object.keys(PLANES).forEach(function (n) {
     var g = PLANES[n].group; if (!groups[g]) { groups[g] = document.createElement("optgroup"); groups[g].label = g; el("plane").appendChild(groups[g]); }
     var o = document.createElement("option"); o.value = n; o.textContent = n; groups[g].appendChild(o);
   });
+  if (BOOT.show === "787") {                            // the 787 oversteer demo: one turn, three variants, three ways to steer
+    document.documentElement.classList.add("d787"); document.title = "787 Taxi Demo: why you oversteer | Powered by Chockwise";
+    document.querySelector("#panel h1").firstChild.textContent = "787 Taxi "; el("d787").hidden = false;
+    S.mode = "cockpit"; S.hup = false; el("hup").checked = false; S.variant = "787-9";
+  }
   if (q.plane && PLANES[q.plane]) S.variant = q.plane;
   el("plane").value = S.variant; geoPanel();
   var want = (q.airport || h || "").toUpperCase(), codes = BOOT.airports.map(function (x) { return x[0]; });
@@ -1226,7 +1241,8 @@ function start() {
   sa.ondblclick = function () { go("manual"); };
   if (BOOT.airports.length < 2) el("st-change").style.display = "none";
   if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) el("st-fsrow").style.display = "none";
-  if (codes.indexOf(want) >= 0) loadAirport(want);
+  if (BOOT.show) loadAirport(first);
+  else if (codes.indexOf(want) >= 0) loadAirport(want);
   else { el("start").className = "on"; document.body.className = "starting"; S.wantMission = true; loadAirport(first); }
 }
 function build() {
@@ -1377,7 +1393,7 @@ var lastT = 0;
 // route), closest on the lead-in line.  A zoom by hand switches it off until the centre button or a new start.
 var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15;      // W or S held: after a pause, a knot every so often
 var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 8.5, ZOOM_STOP = 12.5, GATE_VIEW_M = 170, AHEAD_M = 110;
-var ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.16;
+var ZOOM_IN_RATE = 0.4, ZOOM_OUT_RATE = 0.6, ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.16;
 // Where the cleared route turns: for each point its distance along the route and whether the route is turning there.
 function turnsOf(path) {
   if (path.zs) return path.zs;
@@ -1406,9 +1422,9 @@ function autoZoom(st, dt) {
   }
   if (S.mode === "manual" && Math.abs(S.man[3]) > STEER_ZOOM_DEG * DEG) want = Math.max(want, ZOOM_TURN * f);
   if (S.stop) { var g = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]); if (g < GATE_VIEW_M) want = g < 60 ? ZOOM_STOP : ZOOM_GATE; }
-  S.scale += (want - S.scale) * Math.min(1, dt * (want > S.scale ? 1.1 : 0.7));
+  S.scale += (want - S.scale) * Math.min(1, dt * (want > S.scale ? ZOOM_IN_RATE : ZOOM_OUT_RATE));
 }
-var OVERVIEW_S = 3.5, OVERVIEW_IN_S = 1.1, OVERVIEW_OUT_S = 1.4;
+var OVERVIEW_S = 6, OVERVIEW_IN_S = 1.1, OVERVIEW_OUT_S = 3;
 // The first look at an exercise: the view pulls back to show the whole cleared route, holds, then comes down to the plane.
 // Setting a speed, or a zoom by hand, ends it early.
 function overview(st, dt) {
