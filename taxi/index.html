@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;background:#0d1420;color:var(--ink);font:14px/1.4
 canvas#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #panel{position:fixed;left:10px;top:10px;bottom:10px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
 #panel header{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
-#panel .ph{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px}
+#panel .ph{margin:0;font-size:15.5px;font-weight:700;letter-spacing:.1px;white-space:nowrap}
 #panel .ph span{color:var(--chock)}
 #panel .sub{color:var(--mute);font-size:12px;margin-top:2px}
 #scroll{overflow:auto;padding:10px 14px 14px;flex:1}
@@ -206,7 +206,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 <canvas id="map"></canvas>
 <button id="toggle">☰ Controls</button>
 <div id="panel">
-  <header><div class="ph">Taxi <span>Demo</span> <a href="#" id="tostart" class="nod">‹ start page</a></div><div class="sub" id="sub">Loading…</div></header>
+  <header><div class="ph">Airplane Taxi <span>Simulator</span> <a href="#" id="tostart" class="nod">‹ start page</a></div><div class="sub" id="sub">Loading…</div></header>
   <div id="scroll">
     <p class="note" id="d787" hidden>One turn at Los Angeles, taxiway C onto C7 then B, in the 787-8, -9 and -10. Put the <b>cockpit</b> or the <b>nose gear</b> on the centre line and the main gear cuts inside the turn, further the longer the airplane. <b>Main gear centred</b> shows how far past the line the nose has to go: the oversteer. Press Taxi to watch each one; the table compares all three.</p>
     <h2 class="nod">Airport</h2>
@@ -1126,6 +1126,8 @@ function speak(text) {
   });
 }
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+// A stop on a taxi line by the terminal (an airport with no parking lines mapped) is 'the ramp', not a gate.
+function gateWords(g) { return g.ramp ? "the ramp" : (S.steps.length ? "" : "gate ") + g.ref; }
 function guidance(st, o, dt) {
   var clr = el("clr"), dock = el("dock");
   if (!S.gate || !S.stop) { clr.style.display = dock.style.display = "none"; S.scored = null; document.body.classList.remove("scored", "docking"); return; }
@@ -1143,7 +1145,7 @@ function guidance(st, o, dt) {
   var said = S.steps.map(function (s, j) {
     var w = s.cross ? "Cross " + s.ref : (s.turn ? s.turn + " on " : "") + s.ref;
     return j ? w : w.charAt(0).toUpperCase() + w.slice(1);
-  }).join(" ") + (S.steps.length ? " to " : "Taxi to gate ") + S.gate.ref;
+  }).join(" ") + (S.steps.length ? " to " : "Taxi to ") + gateWords(S.gate);
   var typing = S.typed != null && S.typed < said.length;
   if (typing && !document.body.classList.contains("starting")) {
     if (!S.typed) speak(spoken(S.steps, S.gate.ref));     // read out as it starts to type
@@ -1154,7 +1156,7 @@ function guidance(st, o, dt) {
     var words = s.cross ? "Cross " + s.ref : (s.turn ? s.turn + " on " : "") + s.ref;
     if (!j) words = words.charAt(0).toUpperCase() + words.slice(1);
     return '<span class="' + (s.done ? "done" : j === nextI ? "next" : "") + '">' + words + (s.done ? " ✓" : "") + "</span>";
-  }).join(" ") + (typing ? "" : (S.steps.length ? " to " : "Taxi to gate ") + S.gate.ref);
+  }).join(" ") + (typing ? "" : (S.steps.length ? " to " : "Taxi to ") + gateWords(S.gate));
   if (S.offFor > 4) h += '<span class="warn2">You are on ' + cur + ", which is not in your clearance.</span>";
   if (clr.dataset.h !== h) { clr.innerHTML = h; clr.dataset.h = h; }
   clr.className = S.offFor > 4 ? "off" : ""; clr.style.display = "block";
@@ -1164,7 +1166,7 @@ function guidance(st, o, dt) {
   dock.style.display = seen ? "block" : "none"; if (!document.body.classList.contains("starting")) document.body.classList.toggle("docking", seen);
   if (!seen) { S.scored = null; document.body.classList.remove("scored"); return; }      // a new taxi, airport or plane: the Try again card goes
   var gs = S.mode === "manual" ? S.v : S.running ? (S.autoV || 0) * KT : 0, stopped = gs < 0.03;
-  el("dk-type").textContent = S.variant + " · GATE " + S.gate.ref;
+  el("dk-type").textContent = S.variant + (S.gate.ramp ? " · RAMP" : " · GATE " + S.gate.ref);
   var a = Math.abs(k.lat), n = a < 0.2 ? 0 : a < 1 ? 1 : a < 3 ? 2 : 3, arrows = "";
   for (i = 0; i < n; i++) arrows += k.lat > 0 ? "▶" : "◀";
   // the arrow sits on the side the plane is off to and points at the line, never away from it
@@ -1222,7 +1224,7 @@ function ui() {
   el("spdrow").style.display = S.mode === "manual" || S.autoSpd ? "none" : "";
   el("tiller").style.display = S.mode === "manual" ? "block" : "none";
   el("routenote").textContent = S.placing ? "Click the taxiway where the plane should start." :
-    S.mode === "manual" ? (S.gate ? "Taxi it to gate " + S.gate.ref + " by the clearance at the top, and stop on the docking display." : "You are steering. Pick a gate below to taxi to, or just drive.") :
+    S.mode === "manual" ? (S.gate ? "Taxi it to " + (S.gate.ramp ? "the ramp" : "gate " + S.gate.ref) + " by the clearance at the top, and stop on the docking display." : "You are steering. Pick a gate below to taxi to, or just drive.") :
     S.path ? "Click any taxiway on the map to send the plane there." :
     !(S.target || (D && D.routes[S.route])) ? "Now click a taxiway on the map to choose where the plane goes." :
     "No way found to that spot from here. Click another taxiway.";
@@ -1277,9 +1279,12 @@ function showAirport(data) {
   D.tw = 23; D.lines.forEach(function (l) { if (l.k === "t" && !l.ours) D.tw = l.w; });
   setup();
   S.target = null; S.route = 0; S.compare = null; S.placing = false;
+  S.typed = null; S.lit = null; S.over = null;      // the last airport's clearance and first look go with it (they held the plane still and the view far out)
   S.start = D.start ? {x: D.start.x, y: D.start.y, h: D.start.h} : autoStart();
   el("twm").textContent = (D.tw / 2).toFixed(1) + " m (" + Math.round(D.tw / 2 * 3.28084) + " ft)";
-  el("ours").textContent = D.lines.some(function (l) { return l.ours; }) ? "One or more lead-in curves at this airport were drawn by us where OpenStreetMap has a square corner." : "";
+  el("ours").textContent = D.lines.some(function (l) { return l.ours; }) ? "One or more lead-in curves at this airport were drawn by us where OpenStreetMap has a square corner." :
+    D.gates.some(function (g) { return g.ramp; }) ? "OpenStreetMap has no parking lines here, so the taxi ends at a stop on a taxi line by the terminal. The names R1, R2 … are ours." :
+    D.gates.some(function (g) { return g.ours; }) ? "OpenStreetMap's parking lines here carry no stand numbers. The numbers P1, P2 … are ours, not the airport's." : "";
   var r = el("route"); r.innerHTML = "";
   D.routes.forEach(function (x, i) { var o = document.createElement("option"); o.value = i; o.textContent = x.name; r.appendChild(o); });
   D.missions.forEach(function (x, i) { var o = document.createElement("option"); o.value = "m" + i; o.textContent = "Exercise: " + x.name; r.appendChild(o); });
@@ -1287,7 +1292,7 @@ function showAirport(data) {
   if (!D.routes.length) r.value = "x";
   var gs = el("gate"); gs.innerHTML = "";
   o = document.createElement("option"); o.value = ""; o.textContent = D.gates.length ? "Taxi to a gate… (" + D.gates.length + ")" : "No gate lead-in lines mapped here"; gs.appendChild(o);
-  D.gates.forEach(function (g) { var o2 = document.createElement("option"); o2.value = g.ref; o2.textContent = "Gate " + g.ref; gs.appendChild(o2); });
+  D.gates.forEach(function (g) { var o2 = document.createElement("option"); o2.value = g.ref; o2.textContent = g.ramp ? "Ramp stop " + g.ref : "Gate " + g.ref; gs.appendChild(o2); });
   gs.disabled = !D.gates.length; S.gate = null;
   S.follow = true; el("follow").checked = true; S.scale = driveZoom();
   el("msg").style.display = "none";
@@ -1443,7 +1448,11 @@ function build() {
   el("brk").onclick = function () { S.tgt = 0; };
   el("tostart").onclick = function (e) { e.preventDefault(); S.running = false; S.tgt = 0; el("start").className = "on"; document.body.className = "starting"; };
   el("gate").onchange = function () { pickGate(this.value); };
-  el("reset").onclick = function () { reset(); };
+  el("reset").onclick = function () {      // back to the start, the clock running again, the clearance given again
+    if (S.paused) S.pause(false);
+    reset();
+    if (S.mode === "manual" && S.gate) { S.typed = 0; S.lit = 0; }
+  };
   el("cmp").onclick = compare;
   el("spd").oninput = function () { setSpeed(+this.value); };
   ["follow", "hup", "lights", "wing", "body", "hint"].forEach(function (k) { el(k).onchange = function () { S[k] = this.checked; if (k === "hup" && !S.hup) S.rot = 0; }; });
@@ -1591,6 +1600,11 @@ function turnsOf(path) {
   }
   return (path.zs = {s: s, turn: turn});
 }
+var PARKED_PAD_PX = 26, PARKED_EASE_S = 1.2;
+function parkedRoom() {      // the screen height left above the Try again card (0 = the card isn't up)
+  var a = el("again"); if (!a || !document.body.classList.contains("scored")) return 0;
+  var r = a.getBoundingClientRect(); return r.height ? Math.max(160, r.top) : 0;
+}
 function autoZoom(st, dt) {
   if (document.body.classList.contains("starting")) { S.scale += (START_PAGE_ZOOM - S.scale) * Math.min(1, dt * 2); return; }     // the airport, behind the start page
   if (S.userZoom) return;
@@ -1602,6 +1616,7 @@ function autoZoom(st, dt) {
     if (g >= GATE_VIEW_M) S.linedUp = false;
     else if (Math.abs(k.hdg) < GATE_LINED_UP_DEG && Math.abs(k.lat) < GATE_LINED_UP_M) S.linedUp = true;
     if (S.linedUp) want = (g < 45 ? ZOOM_STOP : ZOOM_GATE) * (S.touch && W < 760 ? PHONE_GATE_ZOOM : 1);
+    if (S.scored && parkedRoom()) want = Math.min(want, (parkedRoom() - 2 * PARKED_PAD_PX) / P().len);      // parked and scored: the whole plane above the Try again card
   } else S.linedUp = false;
   S.scale += (want - S.scale) * Math.min(1, dt * (want > S.scale ? ZOOM_IN_RATE : ZOOM_OUT_RATE));
 }
@@ -1668,7 +1683,11 @@ function frame(t) {
   el("bigspd").className = tooFast(st) ? "slow" : "";
   el("bs-set").textContent = S.mode !== "manual" ? "" : S.autoSpd ? "auto speed · you steer" : "set " + S.tgt + " kt · W / S";
   if (S.follow) { S.gateE = Math.max(0, Math.min(1, (S.gateE || 0) + (S.linedUp && S.stop && !S.userZoom ? dt : -dt) / 1.5));      // lined up for the gate: the nose gear low on the screen, so the stop line ahead is in view
-    var ge = S.gateE * S.gateE * (3 - 2 * S.gateE), mid = P().wb / 2 * (1 - ge) - (S.hup && !document.body.classList.contains("starting") ? H * (AHEAD_SHARE + (GATE_AHEAD_SHARE - AHEAD_SHARE) * ge) / S.scale : 0); S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;
+    var ge = S.gateE * S.gateE * (3 - 2 * S.gateE), mid = P().wb / 2 * (1 - ge) - (S.hup && !document.body.classList.contains("starting") ? H * (AHEAD_SHARE + (GATE_AHEAD_SHARE - AHEAD_SHARE) * ge) / S.scale : 0); 
+    S.scoreE = Math.max(0, Math.min(1, (S.scoreE || 0) + (S.scored && parkedRoom() && !S.userZoom ? dt : -dt) / PARKED_EASE_S));
+    if (S.scoreE > 0) { var se = S.scoreE * S.scoreE * (3 - 2 * S.scoreE), room = parkedRoom() || H;      // scored: the plane's own middle moves up into the room above the card
+      mid += ((P().len / 2 - P().nose) + (H / 2 - room / 2) / S.scale - mid) * se; }
+    S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;
     if (S.touch && S.hup && S.mode === "manual" && !document.body.classList.contains("starting")) { var shp = (W < 760 && document.body.classList.contains("docking") ? AUTO_SHIFT_DOCK_PX : AUTO_SHIFT_PX) / S.scale; S.cx += Math.sin(st[2]) * shp * AUTO_SIDE; S.cy -= Math.cos(st[2]) * shp * AUTO_SIDE; }      // the plane a little left, clear of the tiller
       // nose up: the plane sits below the middle, more of the way ahead in view
     if (S.back) {      // coming back to the plane after the map was moved by hand: a pan, not a jump
