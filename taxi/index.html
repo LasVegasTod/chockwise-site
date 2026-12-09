@@ -57,6 +57,8 @@ body.docking #clr{display:none !important}
 #bigspd{position:fixed;left:334px;bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 18px 8px;text-align:center;z-index:3;min-width:150px}
 #bigspd b{font-size:60px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}#bigspd u{text-decoration:none;font-size:20px;color:var(--mute);margin-left:5px}#bigspd span{display:block;font-size:13px;color:var(--chock);min-height:17px}
 body.starting #bigspd{display:none}
+#bigspd i{display:none;font-style:normal;font-size:22px;font-weight:800;letter-spacing:1px;color:#ff3b30;margin-top:2px}
+#bigspd.slow{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}#bigspd.slow b{color:#ff3b30}#bigspd.slow i{display:block;animation:dkflash .5s steps(1) infinite}
 #clr .caret{display:inline-block;width:9px;height:19px;background:var(--chock);margin-left:2px;vertical-align:-3px;animation:caret .5s steps(1) infinite}@keyframes caret{50%{opacity:0}}
 #paused{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(11,18,36,.94);border:2px solid var(--chock);border-radius:14px;padding:18px 34px;text-align:center;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #paused b{display:block;font-size:34px;letter-spacing:4px;color:var(--chock)}#paused span{font-size:14px;color:var(--mute)}
@@ -238,7 +240,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
       <input type="search" id="st-find" placeholder="Type a city or code to narrow the list" autocomplete="off">
       <select id="st-airport" size="6"></select>
     </div>
-    <div class="st-go"><button class="go" id="st-drive">Drive it yourself</button><button id="st-watch">Watch it taxi</button></div>
+    <div class="st-go"><button class="go" id="st-drive">Taxi now</button><button id="st-watch">Watch it taxi</button></div>
     <label class="chk" id="st-fsrow" style="margin-top:10px"><input type="checkbox" id="st-fs"> Open full screen</label>
     <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span>W and S change the speed 1 knot a press, or hold them (0 is stopped). Hold A or D to turn the tiller; let go and it centres itself. <kbd>F</kbd> full screen. On a phone, use the buttons and drag the tiller.</span></div>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
@@ -253,7 +255,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
   <button id="ag-same" class="main">Same again<small>this airport, this plane</small></button>
   <button id="ag-ap">Another airport<small id="ag-apn"></small></button>
   <button id="ag-pl">Another plane<small id="ag-pln"></small></button></div></div>
-<div id="bigspd"><b id="bs-v">0</b><u>kt</u><span id="bs-set"></span></div>
+<div id="bigspd"><b id="bs-v">0</b><u>kt</u><span id="bs-set"></span><i id="bs-slow">SLOW DOWN</i></div>
 <div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-spd" id="dk-spd"></div><div class="dk-fast" id="dk-fast">TOO FAST</div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
 <div id="zoom"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zc" title="Centre on the plane">◎</button><button id="fs" title="Full screen (F)">⛶</button></div>
 
@@ -810,7 +812,7 @@ function draw() {
     for (i = 0; i < LIGHTS.length; i++) { var q = LIGHTS[i]; if (q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1) continue; cx.moveTo(q[0] + r, q[1]); cx.arc(q[0], q[1], r, 0, 6.3); }
     cx.fill();
   }
-  if (S.compare) S.compare.forEach(function (c) {
+  if (S.compare && !S.compare.hide) S.compare.forEach(function (c) {
     cx.strokeStyle = c.color; cx.lineWidth = Math.max(0.5, px(2));
     poly(c.ml); cx.stroke(); poly(c.mr); cx.stroke();
     cx.setLineDash([px(6), px(5)]); cx.lineWidth = Math.max(0.3, px(1.4)); poly(c.nose); cx.stroke(); cx.setLineDash([]);
@@ -932,6 +934,7 @@ function distText(d) {
   if (d > 1.0) return (Math.ceil(d / 0.2 - 1e-6) * 0.2).toFixed(1);
   return (Math.max(1, Math.ceil(d / 0.1 - 1e-6)) * 0.1).toFixed(1);
 }
+var TALK_MAX_S = 14, TALK_CPS = 13, OVERVIEW_AFTER_S = 0.8;
 var CALLSIGN = "Blue Globe 482", TYPE_CPS = 16, GREENS_ON_S = 1.2;      // a made-up airline (Todd: a spin on United)
 // The clearance read out by the browser's own voice (nothing recorded, no sound files).
 var NATO = {A: "Alpha", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima", M: "Mike",
@@ -983,13 +986,22 @@ function voiceFor(all, want) {
 function speak(text) {
   var ss = window.speechSynthesis;
   if (!ss || !window.SpeechSynthesisUtterance) return;
-  ss.cancel(); S.sayLater = null;
+  ss.cancel(); S.sayLater = null; S.talking = 0;
   if (!text || !el("voice").checked) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { S.sayLater = text; return; }    // browsers stay silent until a key or click
-  var u = new SpeechSynthesisUtterance(text), pick = voiceFor(ss.getVoices(), accent());
+  var all = ss.getVoices();
+  if (!all.length && !S.voiceWait) {      // the voice list comes late in some browsers: wait for it, or the default (often a woman's) voice speaks
+    S.voiceWait = 1; var done = false, go = function () { if (done) return; done = true; speak(text); };
+    if (ss.addEventListener) ss.addEventListener("voiceschanged", go, {once: true});
+    setTimeout(go, 700); S.talking = S.clock + 1; return;
+  }
+  S.voiceWait = 0;
+  var u = new SpeechSynthesisUtterance(text), pick = voiceFor(all, accent());
   if (pick) u.voice = pick;
   u.lang = pick ? pick.lang : "en-US"; u.rate = pick && !/^en/i.test(pick.lang) ? 0.88 : 0.95;
-  if (pick && !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.7;      // no man's voice on this device: the one it has, pitched down
+  if (!pick || !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // no man's voice on this device: the one it has, pitched down
+  S.talking = S.clock + Math.min(TALK_MAX_S, 1.5 + text.length / (TALK_CPS * u.rate));      // until the voice says it has finished, or about as long as the words take should the browser never say
+  u.onend = u.onerror = function () { if (ss.speaking || ss.pending) return; S.talking = 0; };
   ss.speak(u);
 }
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
@@ -1156,7 +1168,7 @@ function showAirport(data) {
   var drive = S.wantMission || S.mode === "manual"; S.wantMission = false;
   if (D.missions.length && (drive || !D.routes.length)) { startMission(0, drive); return; }
   reset(); where();
-  if (BOOT.show) compare();
+  if (BOOT.show) { compare(); if (S.compare) S.compare.hide = true; }      // the table filled in, no lines on the map until it runs or Compare is pressed
 }
 // An exercise: the plane at its start (a runway exit), a gate to taxi to.  drive = you steer, with no route line.
 function startMission(i, drive) {
@@ -1249,7 +1261,7 @@ function build() {
   var t = ""; for (var a = -60; a <= 60; a += 20) t += '<line x1="' + Math.sin(a * DEG) * 80 + '" y1="' + -Math.cos(a * DEG) * 80 + '" x2="' + Math.sin(a * DEG) * 86 + '" y2="' + -Math.cos(a * DEG) * 86 + '" stroke="#6b7da6" stroke-width="2"/>';
   el("tticks").innerHTML = t;
   el("airport").onchange = function () { loadAirport(this.value); };
-  el("plane").onchange = function () { S.variant = this.value; geoPanel(); var c = S.compare; reset(); if (c) compare(); where(); };
+  el("plane").onchange = function () { S.variant = this.value; geoPanel(); var c = S.compare; reset(); if (c) { compare(); if (S.compare) S.compare.hide = c.hide; } where(); };
   el("place").onclick = function () { S.placing = !S.placing; ui(); };
   el("flip").onclick = function () { S.start.h += 180; reset(); };
 
@@ -1274,7 +1286,7 @@ function build() {
   el("geo").oninput = function (e) {
     var k = e.target.dataset.g, v = parseFloat(e.target.value); if (!k || !(v >= 0)) return;
     PLANES[S.variant][k] = v;
-    var c = S.compare; reset(); if (c) compare();
+    var c = S.compare; reset(); if (c) { compare(); if (S.compare) S.compare.hide = c.hide; }
   };
   el("toggle").onclick = function () { el("panel").classList.toggle("open"); };
   el("zi").onclick = function () { S.scale = Math.min(40, S.scale * 1.4); S.userZoom = true; };
@@ -1437,12 +1449,29 @@ function overview(st, dt) {
     o.box = {x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 70 / sc, s: sc};
   }
   if (S.tgt > 0 || S.userZoom || S.mode !== "manual") o.hold = 0;
+  if (o.hold > 0 && (S.typed != null || S.talking > S.clock)) o.hold = Math.max(o.hold, OVERVIEW_AFTER_S);      // the whole route stays up until the clearance has been typed and read out
   if (o.hold > 0) { if (o.w < 1) o.w = Math.min(1, o.w + dt / OVERVIEW_IN_S); else o.hold -= dt; }
   else { o.w -= dt / OVERVIEW_OUT_S; if (o.w <= 0) { S.over = null; return false; } }
   var e = o.w * o.w * (3 - 2 * o.w); S.overE = e;
   S.cx += (o.box.x - S.cx) * e; S.cy += (o.box.y - S.cy) * e;
   if (!S.userZoom) S.scale = Math.exp(Math.log(driveZoom()) * (1 - e) + Math.log(o.box.s) * e);
   return true;
+}
+// 'SLOW DOWN' when you drive: over 20 kt anywhere, over 10 kt in or coming up to a turn, over 10 kt near the gate
+var MAX_KT = 20, TURN_MAX_KT = 10, NEAR_GATE_KT = 10, SLOW_AHEAD_M = 60, SLOW_GATE_M = 170;
+function tooFast(st) {
+  if (S.mode !== "manual" || S.scored) return false;
+  var kt = Math.abs(S.v) / KT;
+  if (kt > MAX_KT + 0.4) return true;
+  if (kt <= TURN_MAX_KT + 0.4) return false;
+  if (Math.abs(S.man[3]) > STEER_ZOOM_DEG * DEG) return true;
+  if (S.stop && Math.hypot(S.stop.x - st[0], S.stop.y - st[1]) < SLOW_GATE_M) return true;
+  if (S.path && S.path.pts.length > 2) {
+    var z = turnsOf(S.path), at = Math.min(S.at || 0, z.s.length - 1), i = at, n = z.s.length;
+    while (i < n && !z.turn[i]) i++;
+    if (i < n && z.s[i] - z.s[at] < SLOW_AHEAD_M) return true;
+  }
+  return false;
 }
 function driveZoom() { return W < 760 ? DRIVE_ZOOM * 0.6 : DRIVE_ZOOM; }
 function frame(t) {
@@ -1457,6 +1486,7 @@ function frame(t) {
   if (S.held) { S.held.wait -= dt; while (S.held.wait <= 0) { faster(S.held.by); S.held.wait += HOLD_EVERY_S; } }
   if (S.path) { var gp = S.path.pts, gb = 1e9, ga = S.at || 0; for (var gi = 0; gi < gp.length; gi += 2) { var gd = (gp[gi][0] - st[0]) * (gp[gi][0] - st[0]) + (gp[gi][1] - st[1]) * (gp[gi][1] - st[1]); if (gd < gb) { gb = gd; ga = gi; } } S.at = gb < 3600 ? Math.max(S.at || 0, ga) : (S.at || 0); }
   el("bs-v").textContent = Math.round(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0) / KT);
+  el("bigspd").className = tooFast(st) ? "slow" : "";
   el("bs-set").textContent = S.mode === "manual" ? "set " + S.tgt + " kt · W / S" : "";
   if (S.follow) { var mid = P().wb / 2 - (S.hup && !document.body.classList.contains("starting") ? H * AHEAD_SHARE / S.scale : 0); S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;      // nose up: the plane sits below the middle, more of the way ahead in view
     if (document.body.classList.contains("starting") || !overview(st, dt)) autoZoom(st, dt); }
