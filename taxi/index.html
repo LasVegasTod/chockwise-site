@@ -30,6 +30,8 @@ button.go{background:#166534;border-color:#22803f;font-weight:600}
 .col button small{display:block;color:var(--mute);font-size:11.5px;font-weight:400}
 .col button.on small{color:#3b3413}
 #autos{margin-left:14px;border-left:2px solid var(--line);padding-left:8px}
+.sw2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}.sw2 button{border:0;border-radius:0;margin:0;text-align:center;padding:9px 6px;font-weight:600}.sw2 button small{display:block;font-weight:500}
+.sw2 button.on{background:var(--chock);color:#14213D}.sw2 button.on small{color:#14213D;opacity:.8}.swh{font-size:12.5px;color:var(--mute);margin:6px 0 0;line-height:1.5}html.autospd .thr2{display:none !important}html:not(.d787) .only787{display:none !important}
 select,input[type=number]{font:inherit;color:var(--ink);background:#1c2947;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
 label.chk{display:flex;align-items:center;gap:7px;margin:4px 0;color:#cfd7e6}
 .row{display:flex;align-items:center;gap:8px}
@@ -181,10 +183,13 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <h2>Aircraft</h2>
     <select id="plane"></select>
 
-    <h2>Who is steering</h2>
+    <h2>Steering</h2>
+    <div class="sw2 nod" id="sw-steer"><button data-v="manual">Manual<small>you steer</small></button><button data-v="auto">Auto<small>it follows the line</small></button></div>
+    <p class="swh nod" id="sw-steer-h"></p>
+    <h2 class="nod thr2">Thrust</h2>
+    <div class="sw2 nod thr2" id="sw-thr"><button data-v="manual">Manual<small>you set the speed</small></button><button data-v="auto">Auto<small>15 kt, slows for turns</small></button></div>
+    <p class="swh nod thr2" id="sw-thr-h"></p>
     <div class="col" id="modes">
-      <button data-m="manual" class="nod">You drive<small id="drvtxt"></small></button>
-      <button id="autobtn" class="nod">Auto mode<small>Watch it taxi itself, three ways</small></button>
       <div id="autos" hidden>
         <button data-m="main">Main gear centred on the line<small>Shows where the nose has to go (oversteer)</small></button>
         <button data-m="nose">Nose gear on the line<small>The main gear cuts inside the turn</small></button>
@@ -201,7 +206,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <h2>Run</h2>
     <div class="seg"><button class="go" id="go">▶ Taxi</button><button id="reset">Reset</button></div>
     <div class="row" id="spdrow" style="margin-top:8px"><span>Speed</span><input type="range" id="spd" min="0" max="30" step="1" value="10"><b id="spdv">10 kt</b></div>
-    <div class="seg" style="margin-top:8px"><button id="cmp">Compare all three auto modes</button></div>
+    <div class="seg only787" style="margin-top:8px"><button id="cmp">Compare all three auto modes</button></div>
     <div id="cmpout"></div>
 
     <h2>Show</h2>
@@ -212,7 +217,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <label class="chk"><input type="checkbox" id="body" checked> Airplane outline</label>
     <label class="chk nod" style="display:none"><input type="checkbox" id="voice"> Voice reads the taxi clearance</label>
     <label class="chk nod" style="display:none"><input type="checkbox" id="accent" checked> In the local accent, where this device has the voice</label>
-    <label class="chk nod" id="ownrow"><input type="checkbox" id="own"> Control the speed myself (W / S)</label>
+    <label class="chk nod" id="ownrow" hidden><input type="checkbox" id="own"> Control the speed myself (W / S)</label>
     <label class="chk nod"><input type="checkbox" id="hint" checked> Green centre line lights along your cleared route</label>
 
     <details><summary>Airplane dimensions</summary>
@@ -1148,21 +1153,23 @@ function ui() {
   cv.style.cursor = S.placing ? "crosshair" : "grab";
   [].forEach.call(el("modes").querySelectorAll("button[data-m]"), function (b) { b.className = b.dataset.m === S.mode ? "on" : ""; });
   var auto = S.mode !== "manual";
-  el("drvtxt").innerHTML = S.touch ? "Steer with the tiller · the speed is automatic" : auto ? "Steer with A D or the tiller · automatic or manual speed"
-    : S.autoSpd ? "<b>Speed: automatic</b> · you steer with A D or the tiller<br>Click here again (or press T) to work the thrust yourself"
-    : "<b>Speed: manual</b> · W faster, S slower, Space stop<br>Click here again (or press T) for automatic speed";
+  [].forEach.call(el("sw-steer").children, function (b) { b.className = (b.dataset.v === "manual") === !auto ? "on" : ""; });
+  [].forEach.call(el("sw-thr").children, function (b) { b.className = (b.dataset.v === "auto") === !!S.autoSpd ? "on" : ""; });
+  el("sw-steer-h").innerHTML = auto ? "It taxis itself with the main gear on the line. Press Taxi below." : S.touch ? "Drag the tiller" : "<kbd>A</kbd> <kbd>D</kbd> or drag the tiller";
+  el("sw-thr-h").innerHTML = S.autoSpd ? "Switch any time, or press <kbd>T</kbd>" : "<kbd>W</kbd> faster · <kbd>S</kbd> slower · <kbd>Space</kbd> stop · <kbd>T</kbd> switches back";
   var bm = el("bs-mode"); bm.style.display = auto || S.touch || BOOT.show === "787" ? "none" : "block";
   bm.innerHTML = S.autoSpd ? "Control the speed myself <kbd>T</kbd>" : "Back to automatic speed <kbd>T</kbd>";
-  el("autobtn").className = auto ? "on" : ""; el("autos").hidden = !auto;
+  el("autos").hidden = BOOT.show !== "787";
   el("keys").style.display = auto ? "none" : "";
   el("go").textContent = S.running ? "❚❚ Pause" : "▶ Taxi";
-  el("go").style.display = el("spdrow").style.display = S.mode === "manual" ? "none" : "";
+  el("go").style.display = S.mode === "manual" ? "none" : "";
+  el("spdrow").style.display = S.mode === "manual" || S.autoSpd ? "none" : "";
   el("tiller").style.display = S.mode === "manual" ? "block" : "none";
   el("routenote").textContent = S.placing ? "Click the taxiway where the plane should start." :
     S.mode === "manual" ? (S.gate ? "Taxi it to gate " + S.gate.ref + " by the clearance at the top, and stop on the docking display." : "You are steering. Pick a gate below to taxi to, or just drive.") :
     S.path ? "Click any taxiway on the map to send the plane there." :
     !(S.target || (D && D.routes[S.route])) ? "Now click a taxiway on the map to choose where the plane goes." :
-    "No way found to that spot from here. Click another taxiway, or turn the plane around.";
+    "No way found to that spot from here. Click another taxiway.";
 }
 function geoPanel() {
   var p = P(), h = "";
@@ -1327,7 +1334,7 @@ function start() {
     el("start").className = ""; document.body.className = ""; loadAirport(sa.value);
   }
   el("st-drive").onclick = function () { go("manual"); };
-  el("st-watch").onclick = function () { go("main"); };
+  el("st-watch").onclick = function () { go("main"); if (S.autoSpd) setSpeed(AUTO_KT); };
   sa.ondblclick = function () { go("manual"); };
   if (BOOT.airports.length < 2) el("st-change").style.display = "none";
   if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) el("st-fsrow").style.display = "none";
@@ -1358,9 +1365,18 @@ function build() {
 
   el("modes").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.m === "manual" && S.mode === "manual") { if (!S.touch) { S.setAuto(!S.autoSpd); ui(); } return; }   // pressed again: thrust by hand on / off
-    if (b.id === "autobtn") { if (S.mode === "manual") { S.mode = "main"; reset(true); } return; }   // opens on main gear centred
-    S.mode = b.dataset.m; reset(true);
+    S.mode = b.dataset.m; reset(true);                  // the three views: the 787 demo only
+  };
+  el("sw-steer").onclick = function (e) {               // steering by hand, or it keeps its main gear on the line
+    var b = e.target.closest("button"); if (!b) return; b.blur();
+    var m = b.dataset.v === "manual" ? "manual" : "main"; if (m === S.mode) return;
+    S.mode = m; if (m !== "manual" && S.autoSpd) setSpeed(AUTO_KT);
+    reset(true);
+  };
+  el("sw-thr").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return; b.blur();
+    S.setAuto(b.dataset.v === "auto"); if (S.mode !== "manual" && S.autoSpd) setSpeed(AUTO_KT);
+    ui();
   };
   el("route").onchange = function () {
     if (this.value === "x") return;
@@ -1466,7 +1482,7 @@ function build() {
     if (k === "ArrowUp") k = "w"; if (k === "ArrowDown") k = "s";
     var cap = el("keys").querySelector('kbd[data-k="' + (k === "ArrowLeft" ? "a" : k === "ArrowRight" ? "d" : k) + '"]');
     if (cap) { cap.className = "on"; setTimeout(function () { if (!S.key[k]) cap.className = ""; }, 180); }
-    if (k === "t" && !e.ctrlKey && !e.metaKey && !e.repeat && S.mode === "manual" && !S.touch && BOOT.show !== "787") { S.setAuto(!S.autoSpd); ui(); return; }
+    if (k === "t" && !e.ctrlKey && !e.metaKey && !e.repeat && !S.touch && BOOT.show !== "787") { S.setAuto(!S.autoSpd); if (S.mode !== "manual" && S.autoSpd) setSpeed(AUTO_KT); ui(); return; }
     if (k === "p") { e.preventDefault(); if (!e.repeat) pause(!S.paused); return; }
     if (S.paused) return;
     if (S.mode === "manual" && !S.tilShown && /^(w|a|s|d| |ArrowLeft|ArrowRight)$/.test(k)) tillerHint(true);
