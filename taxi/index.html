@@ -648,8 +648,9 @@ function makePath() {
     for (i = 0; i < pts.length; i++) if (off(pts[i], gpl) < 0.4) { j1 = i; break; }
     for (j0 = j1; j0 > 0 && j1 - j0 < 400 / STEP; j0--) if (off(pts[j0], tw) < 0.4) break;
     if (j1 - j0 > 2) join = pts.slice(j0, j1 + 1);
+    var gateFrom = j1;
   }
-  S.path = {pts: pts, show: show, lead: Math.round(60 / STEP), join: join};
+  S.path = {pts: pts, show: show, lead: Math.round(60 / STEP), join: join, gateFrom: gate ? gateFrom : null};
 }
 // Where the nose gear is against the gate's stop point: metres still to go (negative = past it) and metres left of the line.
 // The grade for a taxi you drove yourself, out of 100: parking 40 (stop point 15, on the line 15, heading 10), the taxi 50
@@ -872,8 +873,10 @@ function draw() {
   }
   if (S.path && S.hint) {                               // green centre line lights along the cleared route, lit ahead of the plane
     var gp = S.path.pts, every = Math.round(GREEN_EVERY_M / STEP), gr = Math.max(0.45, px(2.4));
-    var near = S.stop ? Math.max(1, Math.round(GREEN_GATE_EVERY_M / STEP)) : every, from = S.stop && S.scale > 2.2 ? gp.length - Math.round(GREEN_GATE_M / STEP) : gp.length;      // closer together on the way in to the gate, so they are seen going by
-    for (var gi = Math.ceil(((S.at || 0) + 6 / STEP) / every) * every; gi < gp.length * (S.lit == null ? 1 : S.lit); gi += gi >= from ? near : every) {
+    var near = Math.max(1, Math.round(every / 2)), from = S.path.gateFrom == null ? gp.length : S.path.gateFrom;      // one spacing all the way, twice as many on the gate's own lead-in line
+    var gFirst = (S.at || 0) + 6 / STEP, gEnd = gp.length * (S.lit == null ? 1 : S.lit);      // each light has its own fixed place and goes out by itself as the nose gear reaches it
+    for (var gi = every; gi < gEnd; gi += gi >= from ? near : every) {
+      if (gi < gFirst) continue;
       if (gi >= from) gr = Math.max(0.3, px(2.4) * 0.8);
       if (S.stop && gi >= gp.length - Math.round(30 / STEP) && (S.stop.x - gp[gi][0]) * S.stop.ux + (S.stop.y - gp[gi][1]) * S.stop.uy < 0.5) break;      // none past the stop line
       cx.fillStyle = "rgba(61,255,140,.3)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr * 1.9, 0, 7); cx.fill();
