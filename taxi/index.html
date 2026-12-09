@@ -642,7 +642,14 @@ function makePath() {
   for (var i = 0; i < pts.length; i += 4) show.push(pts[i]);
   show.push(pts[pts.length - 1]);
   for (i = 0; i + 1 < show.length; i++) EXTRA.push({a: show[i], b: show[i + 1], hw: D.tw / 2});
-  S.path = {pts: pts, show: show, lead: Math.round(60 / STEP)};
+  var join = null;
+  if (gate) {                                            // where the route leaves the taxi line for the lead-in line: painted in, so the two lines meet
+    var tw = S.way, gpl = gate.p, j1 = pts.length - 1, j0, off = function (q, pl) { var m = 1e9; for (var a = 0; a + 1 < pl.length; a++) m = Math.min(m, distSeg(q[0], q[1], pl[a], pl[a + 1])); return m; };
+    for (i = 0; i < pts.length; i++) if (off(pts[i], gpl) < 0.4) { j1 = i; break; }
+    for (j0 = j1; j0 > 0 && j1 - j0 < 400 / STEP; j0--) if (off(pts[j0], tw) < 0.4) break;
+    if (j1 - j0 > 2) join = pts.slice(j0, j1 + 1);
+  }
+  S.path = {pts: pts, show: show, lead: Math.round(60 / STEP), join: join};
 }
 // Where the nose gear is against the gate's stop point: metres still to go (negative = past it) and metres left of the line.
 // The grade for a taxi you drove yourself, out of 100: parking 40 (stop point 15, on the line 15, heading 10), the taxi 50
@@ -858,6 +865,7 @@ function draw() {
   if (D.gates.length && S.scale > 1.1) {
     cx.strokeStyle = "#b8960c"; cx.lineWidth = Math.max(0.25, px(1));
     D.gates.forEach(function (g) { poly(g.p); cx.stroke(); });
+    if (S.path && S.path.join) { cx.lineWidth = Math.max(0.3, px(1.1)); poly(S.path.join); cx.stroke(); }
   }
   if (S.path && S.mode !== "manual") {
     cx.strokeStyle = "#ffe14d"; cx.lineWidth = Math.max(0.45, px(2.2)); poly(S.path.show.slice(30)); cx.stroke();
@@ -1129,7 +1137,7 @@ function guidance(st, o, dt) {
   for (i = 0; i < n; i++) arrows += k.lat > 0 ? "▶" : "◀";
   // the arrow sits on the side the plane is off to and points at the line, never away from it
   el("dk-lat").textContent = n ? (k.lat > 0 ? arrows + " │" : "│ " + arrows) : "│";
-  var fast = gs > (GATE_MAX_KT + 0.4) * KT && k.d > 0.05;
+  var fast = !S.autoSpd && gs > (GATE_MAX_KT + 0.4) * KT && k.d > 0.05;      // only when they set the speed themselves
   el("dk-spd").textContent = Math.round(gs / KT) + " kt";
   el("dk-fast").className = "dk-fast" + (fast ? " on" : "");
   if (fast && S.mode === "manual") S.fastGate += dt;
@@ -1178,8 +1186,7 @@ function ui() {
   bm.innerHTML = S.autoSpd ? "Set the speed myself <kbd>T</kbd>" : "Automatic speed <kbd>T</kbd>";
   el("autos").hidden = BOOT.show !== "787";
   el("keys").style.display = auto ? "none" : "";
-  el("go").textContent = S.running ? "❚❚ Pause" : "▶ Taxi";
-  el("go").style.display = S.mode === "manual" ? "none" : "";
+  el("go").textContent = S.mode === "manual" ? (S.paused ? "▶ Carry on" : "❚❚ Pause") : S.running ? "❚❚ Pause" : "▶ Taxi";
   el("spdrow").style.display = S.mode === "manual" || S.autoSpd ? "none" : "";
   el("tiller").style.display = S.mode === "manual" ? "block" : "none";
   el("routenote").textContent = S.placing ? "Click the taxiway where the plane should start." :
@@ -1399,7 +1406,7 @@ function build() {
     if (this.value === "x") return;
     if (this.value.charAt(0) === "m") { startMission(+this.value.slice(1), true); return; }
     S.gate = null; el("gate").value = ""; S.route = +this.value; S.target = null; if (D.start) S.start = {x: D.start.x, y: D.start.y, h: D.start.h}; reset(); where(); };
-  el("go").onclick = function () { if (S.mode === "manual") return; if (S.runs && S.idx >= S.runs.length - 1) { reset(true); } S.running = !S.running; ui(); };
+  el("go").onclick = function () { if (S.mode === "manual") { S.pause(!S.paused); return; } if (S.runs && S.idx >= S.runs.length - 1) { reset(true); } S.running = !S.running; ui(); };
   el("fast").onclick = function () { faster(1); }; el("slow").onclick = function () { faster(-1); };
   el("brk").onclick = function () { S.tgt = 0; };
   el("tostart").onclick = function (e) { e.preventDefault(); S.running = false; S.tgt = 0; el("start").className = "on"; document.body.className = "starting"; };
@@ -1480,7 +1487,8 @@ function build() {
   if (window.speechSynthesis) window.speechSynthesis.getVoices();      // some browsers only list their voices after being asked once
   el("voice").onchange = function () { if (!this.checked) speak(""); };
   ["keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { if (S.sayLater) setTimeout(function () { if (S.sayLater) speak(S.sayLater); }, 0); }); });
-  function pause(on) { S.paused = on; S.held = null; document.body.classList.toggle("paused", on); }
+  function pause(on) { S.paused = on; S.held = null; document.body.classList.toggle("paused", on); ui(); }
+  S.pause = pause;
   function again(what) {
     pause(false);
     if (what === "same") { var v = el("route").value; if (v.charAt(0) === "m") startMission(+v.slice(1), true); else reset(); return; }
@@ -1533,8 +1541,8 @@ var lastT = 0;
 // route), closest on the lead-in line.  A zoom by hand switches it off until the centre button or a new start.
 var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15, GREEN_GATE_EVERY_M = 3, GREEN_GATE_M = 120, STOP_LINE_M = 7;      // W or S held: after a pause, a knot every so often
 var PHONE_GATE_ZOOM = 0.5;      // phones: wider at the gate, so the lead-in line ahead shows beside the docking display
-var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 10, ZOOM_STOP = 14, GATE_VIEW_M = 170, GATE_LINED_UP_DEG = 10, GATE_LINED_UP_M = 12, AHEAD_M = 110;
-var ZOOM_IN_RATE = 0.4, ZOOM_OUT_RATE = 0.6, ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.05, GATE_AHEAD_SHARE = 0.22;
+var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 8.5, ZOOM_STOP = 11, GATE_VIEW_M = 170, GATE_LINED_UP_DEG = 10, GATE_LINED_UP_M = 12, AHEAD_M = 110;
+var ZOOM_IN_RATE = 0.4, ZOOM_OUT_RATE = 0.6, ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.05, GATE_AHEAD_SHARE = 0.12;
 // Where the cleared route turns: for each point its distance along the route and whether the route is turning there.
 function turnsOf(path) {
   if (path.zs) return path.zs;
