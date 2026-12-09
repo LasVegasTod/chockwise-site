@@ -247,8 +247,9 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <label class="chk"><input type="checkbox" id="lights" checked> Edge lights</label>
     <label class="chk"><input type="checkbox" id="wing"> Wingtip tracks</label>
     <label class="chk"><input type="checkbox" id="body" checked> Airplane outline</label>
-    <label class="chk nod" style="display:none"><input type="checkbox" id="voice"> Voice reads the taxi clearance</label>
-    <label class="chk nod" style="display:none"><input type="checkbox" id="accent" checked> In the local accent, where this device has the voice</label>
+    <label class="chk nod"><input type="checkbox" id="engine" checked> Engine sound</label>
+    <label class="chk nod"><input type="checkbox" id="voice" checked> Voice reads the taxi clearance</label>
+    <label class="chk nod"><input type="checkbox" id="accent" checked> In the local accent, where this device has the voice</label>
     <label class="chk nod" id="ownrow" hidden><input type="checkbox" id="own"> Control the speed myself (W / S)</label>
     <label class="chk nod"><input type="checkbox" id="hint" checked> Green centre line lights along your cleared route</label>
 
@@ -1169,18 +1170,28 @@ function voiceFor(all, want) {
   return first(all.filter(function (v) { return tag(v) === want; })) || (lang !== "en" && first(all.filter(function (v) { return tag(v).split("-")[0] === lang; })))
     || first(en.filter(function (v) { return tag(v) === "en-us"; })) || first(en) || null;
 }
-var VOICE_ON = false;      // the voice is switched off for now (Todd, Dec 9, 2026: it was messing everything up); true brings it and its two tick boxes back
+var VOICE_ON = true;       // back on (Todd, Dec 9, 2026), reading from the moment the clearance starts to appear; false switches it off
+var VOICE_WAIT_MS = 250;   // the longest the first words wait for a browser that has not listed its voices yet
+// Phones only let a page speak once it has spoken inside a tap or key press: a silent word on the first one,
+// so the clearance can be read the moment it appears and not at the next tap.
+function voiceUnlock() {
+  var ss = window.speechSynthesis;
+  if (S.voiceOpen || !VOICE_ON || !ss || !window.SpeechSynthesisUtterance) return;
+  S.voiceOpen = true;
+  try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; ss.speak(u); ss.getVoices(); } catch (e) {}
+}
 function speak(text) {
   var ss = window.speechSynthesis;
   if (!VOICE_ON || !ss || !window.SpeechSynthesisUtterance) return;
-  ss.cancel(); S.sayLater = null; S.talking = 0;
+  if (ss.speaking || ss.pending || !text) ss.cancel();      // only when something is being said: a cancel just before speaking makes some browsers start late or not at all
+  S.sayLater = null; S.talking = 0;
   if (!text || !el("voice").checked) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { S.sayLater = text; return; }    // browsers stay silent until a key or click
   var all = ss.getVoices();
   if (!all.length && !S.voiceWait) {      // the voice list comes late in some browsers: wait for it, or the default (often a woman's) voice speaks
     S.voiceWait = 1; var done = false, go = function () { if (done) return; done = true; speak(text); };
     if (ss.addEventListener) ss.addEventListener("voiceschanged", go, {once: true});
-    setTimeout(go, 700); S.talking = S.clock + 1; return;
+    setTimeout(go, VOICE_WAIT_MS); S.talking = S.clock + 1; return;
   }
   S.voiceWait = 0;
   // Each phrase is its own utterance, so there is a slight pause between them (Todd: it was running together).
@@ -1195,6 +1206,41 @@ function speak(text) {
     u.onend = u.onerror = function () { if (--left <= 0) S.talking = 0; };
     ss.speak(u); return u;
   });
+}
+// Engine sound, made in the browser (no sound files): a low roar and a hiss cut from noise, and a faint fan whine,
+// all rising with the thrust. Thrust is idle at rest, more with speed, most while the plane is picking speed up.
+var ENGINE_VOL = 0.5, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.7, ENGINE_DUCK = 0.45, ENG = null;
+function engineStart() {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (ENG || !AC || BOOT.show === "787") return;
+  try {
+    var ac = new AC(), n = ac.sampleRate * 2, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0), i;
+    for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    var src = ac.createBufferSource(), roar = ac.createBiquadFilter(), hiss = ac.createBiquadFilter(),
+      gR = ac.createGain(), gH = ac.createGain(), gW = ac.createGain(), out = ac.createGain(), w1 = ac.createOscillator(), w2 = ac.createOscillator();
+    src.buffer = buf; src.loop = true;
+    roar.type = "lowpass"; roar.Q.value = 0.6; hiss.type = "bandpass"; hiss.Q.value = 0.8;
+    w1.type = w2.type = "triangle";
+    src.connect(roar); roar.connect(gR); src.connect(hiss); hiss.connect(gH); w1.connect(gW); w2.connect(gW);
+    gR.connect(out); gH.connect(out); gW.connect(out); out.connect(ac.destination);
+    out.gain.value = 0; gW.gain.value = 0;
+    src.start(); w1.start(); w2.start();
+    ENG = {ac: ac, roar: roar, hiss: hiss, gR: gR, gH: gH, gW: gW, out: out, w1: w1, w2: w2, p: ENGINE_IDLE, v: 0};
+  } catch (e) { ENG = null; }
+}
+function engine(v, dt) {
+  if (!ENG) return;
+  var ac = ENG.ac, t = ac.currentTime, on = el("engine").checked && !S.paused && !document.hidden && !document.body.classList.contains("starting");
+  if (on && ac.state === "suspended") ac.resume();
+  var acc = dt > 0 ? (v - ENG.v) / dt : 0; ENG.v = v;
+  ENG.acc = (ENG.acc || 0) + ((acc > 0 ? acc : 0) - (ENG.acc || 0)) * Math.min(1, dt * 3);
+  var want = Math.max(ENGINE_IDLE, Math.min(1, ENGINE_IDLE + 0.22 * v / (30 * KT) + 0.9 * ENG.acc));
+  ENG.p += Math.max(-ENGINE_DOWN * dt, Math.min(ENGINE_UP * dt, want - ENG.p));      // engines spool up slowly, down a little faster
+  var p = ENG.p, set = function (a, x) { a.setTargetAtTime(x, t, 0.08); };
+  set(ENG.roar.frequency, 180 + 1100 * p); set(ENG.gR.gain, 0.35 + 0.9 * p);
+  set(ENG.hiss.frequency, 1500 + 3200 * p); set(ENG.gH.gain, 0.08 + 0.5 * p);
+  set(ENG.w1.frequency, 520 + 1900 * p); set(ENG.w2.frequency, (520 + 1900 * p) * 1.506); set(ENG.gW.gain, 0.006 + 0.03 * p);
+  set(ENG.out.gain, on ? ENGINE_VOL * (S.talking > S.clock ? ENGINE_DUCK : 1) : 0);      // quieter under the voice
 }
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 // A stop on a taxi line by the terminal (an airport with no parking lines mapped) is 'the ramp', not a gate.
@@ -1598,7 +1644,7 @@ function build() {
   ts.addEventListener("pointerup", function () { S.drag = false; if (Math.abs(S.man[3]) < 2.5 * DEG) S.man[3] = 0; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
   if (window.speechSynthesis) window.speechSynthesis.getVoices();      // some browsers only list their voices after being asked once
   el("voice").onchange = function () { if (!this.checked) speak(""); };
-  ["keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { if (S.sayLater) setTimeout(function () { if (S.sayLater) speak(S.sayLater); }, 0); }); });
+  ["keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (S.sayLater) setTimeout(function () { if (S.sayLater) speak(S.sayLater); }, 0); }); });
   function pause(on) { S.paused = on; S.held = null; document.body.classList.toggle("paused", on); ui(); }
   S.pause = pause;
   function again(what) {
@@ -1752,6 +1798,7 @@ function frame(t) {
   if (S.path) { var gp = S.path.pts, gb = 1e9, ga = S.at || 0; for (var gi = 0; gi < gp.length; gi += 2) { var gd = (gp[gi][0] - st[0]) * (gp[gi][0] - st[0]) + (gp[gi][1] - st[1]) * (gp[gi][1] - st[1]); if (gd < gb) { gb = gd; ga = gi; } } S.at = gb < 3600 ? Math.max(S.at || 0, ga) : (S.at || 0); }
   el("bs-v").textContent = Math.round(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0) / KT);
   el("bigspd").className = tooFast(st) ? "slow" : "";
+  engine(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0), dt);
   el("bs-set").textContent = S.mode !== "manual" ? "" : S.autoSpd ? "auto speed · you steer" : "set " + S.tgt + " kt · W / S";
   if (S.follow) { S.gateE = Math.max(0, Math.min(1, (S.gateE || 0) + (S.linedUp && S.stop && !S.userZoom ? dt : -dt) / 1.5));      // lined up for the gate: the nose gear low on the screen, so the stop line ahead is in view
     var ge = S.gateE * S.gateE * (3 - 2 * S.gateE), mid = P().wb / 2 * (1 - ge) - (S.hup && !document.body.classList.contains("starting") ? H * (AHEAD_SHARE + (GATE_AHEAD_SHARE - AHEAD_SHARE) * ge) / S.scale : 0); 
