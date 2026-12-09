@@ -1157,7 +1157,7 @@ var VOICE_WAIT_MS = 250;   // the longest the first words wait for a browser tha
 // so the clearance can be read the moment it appears and not at the next tap.
 function voiceUnlock() {
   var ss = window.speechSynthesis;
-  if (S.voiceOpen || !VOICE_ON || !ss || !window.SpeechSynthesisUtterance) return;
+  if (S.voiceOpen || !S.touch || !VOICE_ON || !ss || !window.SpeechSynthesisUtterance) return;      // touch screens only: a computer needs no unlocking, and the silent word could hold up the first real one
   S.voiceOpen = true;
   try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; ss.speak(u); ss.getVoices(); } catch (e) {}
 }
@@ -1190,7 +1190,7 @@ function speak(text) {
 }
 // Engine sound, made in the browser (no sound files): a low roar and a hiss cut from noise, and a faint fan whine,
 // all rising with the thrust. Thrust is idle at rest, more with speed, most while the plane is picking speed up.
-var ENGINE_VOL = 0.5, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.7, ENGINE_DUCK = 0.45, ENG = null;
+var ENGINE_VOL = 1.6, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.7, ENGINE_DUCK = 0.45, ENG = null;
 function engineStart() {
   var AC = window.AudioContext || window.webkitAudioContext;
   if (ENG || !AC || BOOT.show === "787") return;
@@ -1203,10 +1203,11 @@ function engineStart() {
     roar.type = "lowpass"; roar.Q.value = 0.6; hiss.type = "bandpass"; hiss.Q.value = 0.8;
     w1.type = w2.type = "triangle";
     src.connect(roar); roar.connect(gR); src.connect(hiss); hiss.connect(gH); w1.connect(gW); w2.connect(gW);
-    gR.connect(out); gH.connect(out); gW.connect(out); out.connect(ac.destination);
+    var lim = ac.createDynamicsCompressor(); lim.threshold.value = -20; lim.ratio.value = 16; lim.attack.value = 0.005;      // loud, but never clipped
+    gR.connect(out); gH.connect(out); gW.connect(out); out.connect(lim); lim.connect(ac.destination);
     out.gain.value = 0; gW.gain.value = 0;
     src.start(); w1.start(); w2.start();
-    ENG = {ac: ac, roar: roar, hiss: hiss, gR: gR, gH: gH, gW: gW, out: out, w1: w1, w2: w2, p: ENGINE_IDLE, v: 0};
+    ENG = {ac: ac, last: lim, roar: roar, hiss: hiss, gR: gR, gH: gH, gW: gW, out: out, w1: w1, w2: w2, p: ENGINE_IDLE, v: 0};
   } catch (e) { ENG = null; }
 }
 function engine(v, dt) {
@@ -1625,7 +1626,8 @@ function build() {
   ts.addEventListener("pointerup", function () { S.drag = false; if (Math.abs(S.man[3]) < 2.5 * DEG) S.man[3] = 0; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
   if (window.speechSynthesis) window.speechSynthesis.getVoices();      // some browsers only list their voices after being asked once
   el("voice").onchange = function () { if (!this.checked) speak(""); };
-  ["keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (S.sayLater) setTimeout(function () { if (S.sayLater) speak(S.sayLater); }, 0); }); });
+  ["pointerup", "touchend", "click"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); }, true); });      // some browsers only allow sound from these, not from the press itself
+  ["keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); if (S.sayLater) setTimeout(function () { if (S.sayLater) speak(S.sayLater); }, 0); }); });
   function pause(on) { S.paused = on; S.held = null; document.body.classList.toggle("paused", on); ui(); }
   S.pause = pause;
   function again(what) {
