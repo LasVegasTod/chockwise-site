@@ -2,8 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Taxi Demo: airliner main gear tracking | Powered by Chockwise</title>
-<meta name="robots" content="noindex, nofollow">
+<title>Airplane Taxi Simulator: Taxi a Real Airliner | Chockwise</title>
+<meta name="description" content="Airplane taxi simulator and game: taxi a real airliner on an airport's taxiways, steer with the tiller and see where the main gear tracks in a turn.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://chockwise.com/taxi/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chockwise">
+<meta property="og:url" content="https://chockwise.com/taxi/">
+<meta property="og:title" content="Airplane Taxi Simulator: Taxi a Real Airliner">
+<meta property="og:description" content="Pick a real airport and an airliner, then taxi it yourself and watch where the main gear goes in the turns.">
+<meta property="og:image" content="https://chockwise.com/images/og-taxi.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 787-9 turning onto taxiway H5 at Los Angeles (LAX) in the airplane taxi simulator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@chockwise">
+<meta name="twitter:title" content="Airplane Taxi Simulator: Taxi a Real Airliner">
+<meta name="twitter:description" content="Pick a real airport and an airliner, then taxi it yourself and watch where the main gear goes in the turns.">
+<meta name="twitter:image" content="https://chockwise.com/images/og-taxi.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/app-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Airplane Taxi Simulator","url":"https://chockwise.com/taxi/","description":"Taxi a real airliner on a real airport's taxiways. Choose an airport and an aircraft, steer with the tiller or watch it taxi itself, and see where the main gear tracks in a turn.","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en","publisher":{"@type":"Organization","name":"Chockwise","url":"https://chockwise.com/"}}</script>
 <meta name="claude:search" content="An interactive top-down taxi demonstration of airliners (Boeing 787, 777, 737, Airbus A320, A350 and others) on real airport taxiway centre lines, with an airport menu and an aircraft list. It draws the cockpit, nose gear and main gear tire tracks through a turn and reads out how close the main gear tires come to the pavement edge and edge lights. Auto taxi keeps the nose gear, the cockpit or the main gear on the line, and a virtual tiller lets you steer it yourself. Dark airfield map with a control panel; a main gear tracking and oversteer trainer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -14,8 +33,8 @@ html,body{margin:0;height:100%;background:#0d1420;color:var(--ink);font:14px/1.4
 canvas#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #panel{position:fixed;left:10px;top:10px;bottom:10px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
 #panel header{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
-#panel h1{margin:0;font-size:17px;letter-spacing:.2px}
-#panel h1 span{color:var(--chock)}
+#panel .ph{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px}
+#panel .ph span{color:var(--chock)}
 #panel .sub{color:var(--mute);font-size:12px;margin-top:2px}
 #scroll{overflow:auto;padding:10px 14px 14px;flex:1}
 h2{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute);margin:14px 0 6px}
@@ -114,6 +133,7 @@ body.starting #again,body.starting #paused{display:none !important}
 .kb .sp{grid-column:1 / 4}.kb .sp kbd{width:170px;font-size:14px}
 .kb kbd.on{background:var(--chock);color:#14213D;border-color:var(--chock)}
 body.starting #keys,body.starting #clr,body.starting #dock,body.starting #msg{display:none !important}
+.st-about{margin-top:14px}.st-about summary{cursor:pointer;font-size:13px;color:#cfd7e6}.st-about p{font-size:12.5px;line-height:1.55;color:var(--mute);margin:8px 0 0}
 .st-fine{color:var(--mute);font-size:11.5px;margin:12px 0 4px}
 .st-brand{font-size:12.5px;color:#cfd7e6;text-decoration:none}.st-brand b{color:var(--chock)}
 kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monospace,Menlo,monospace;background:#0b1220;border:1px solid #4a5d8a;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#fff}
@@ -186,7 +206,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 <canvas id="map"></canvas>
 <button id="toggle">☰ Controls</button>
 <div id="panel">
-  <header><h1>Taxi <span>Demo</span> <a href="#" id="tostart" class="nod">‹ start page</a></h1><div class="sub" id="sub">Loading…</div></header>
+  <header><div class="ph">Taxi <span>Demo</span> <a href="#" id="tostart" class="nod">‹ start page</a></div><div class="sub" id="sub">Loading…</div></header>
   <div id="scroll">
     <p class="note" id="d787" hidden>One turn at Los Angeles, taxiway C onto C7 then B, in the 787-8, -9 and -10. Put the <b>cockpit</b> or the <b>nose gear</b> on the centre line and the main gear cuts inside the turn, further the longer the airplane. <b>Main gear centred</b> shows how far past the line the nose has to go: the oversteer. Press Taxi to watch each one; the table compares all three.</p>
     <h2 class="nod">Airport</h2>
@@ -258,8 +278,8 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 </div>
 <div id="start">
   <div class="st-card">
-    <h1>Taxi <span>Demo</span></h1>
-    <p class="st-lead">Taxi an airliner on a real airport's taxiways and see where the main gear really goes in a turn.</p>
+    <h1>Airplane Taxi <span>Simulator</span></h1>
+    <p class="st-lead">Taxi a real airliner at a real airport. Pick the airport and the plane, then steer along the taxiways, by hand with the tiller or by watching it taxi itself, and see where the main gear really goes in a turn.</p>
     <label>Aircraft</label>
     <select id="st-plane"></select>
     <label>Airport</label>
@@ -273,6 +293,9 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <div id="st-auto"><b>You only steer.</b> The taxi speed is automatic: 15 kt on taxiways, 8 kt in turns, 5 kt into the gate, and it stops itself on the stop point. <span class="tch">Drag the tiller at the lower right to turn.</span><span class="dsk">Steer with A and D, or drag the tiller.</span></div>
     <label class="chk" id="st-ownrow" style="margin-top:8px"><input type="checkbox" id="st-own"> I'll control the speed myself (W faster, S slower)</label>
     <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span><span class="spdtxt">W and S change the speed 1 knot a press, or hold them (0 is stopped). </span>Hold A or D to turn the tiller; let go and it centres itself. <kbd>F</kbd> full screen.</span></div>
+    <details class="st-about"><summary>About this airplane taxi simulator</summary>
+      <p>This is a free-to-play-in-your-browser airplane taxi simulator and game built on real airport taxiway centre lines from OpenStreetMap. Choose an airport from the menu and an airliner from the list (Boeing 737, 747, 757, 767, 777 and 787; Airbus A220, A320, A321, A330, A350 and A380; Embraer E175; CRJ-900), then drive it yourself with the tiller or watch it taxi in auto mode. The tracks behind the plane show where the cockpit, nose gear and main gear tires go, so you can see oversteer: the nose has to go past the line for the main gear to stay on it. For illustration only. Not for training or operational use. Map data © OpenStreetMap contributors.</p>
+    </details>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
@@ -1335,7 +1358,7 @@ function start() {
   setAuto(BOOT.show !== "787");
   if (BOOT.show === "787") {                            // the 787 oversteer demo: one turn, three variants, three ways to steer
     document.documentElement.classList.add("d787"); document.title = "787 Taxi Demo: why you oversteer | Powered by Chockwise";
-    document.querySelector("#panel h1").firstChild.textContent = "787 Taxi "; el("d787").hidden = false;
+    document.querySelector("#panel .ph").firstChild.textContent = "787 Taxi "; el("d787").hidden = false;
     S.mode = "cockpit"; S.hup = false; el("hup").checked = false; S.variant = "787-9";
   }
   if (q.plane && PLANES[q.plane]) S.variant = q.plane;
@@ -1548,7 +1571,7 @@ function build() {
 var lastT = 0;
 // The view follows the plane and sizes itself: wide on a straight, closer in a turn (or just before one on the
 // route), closest on the lead-in line.  A zoom by hand switches it off until the centre button or a new start.
-var VIEW_BACK_S = 3;
+var VIEW_BACK_S = 3, VIEW_BACK_PAN_S = 1.4;
 var LABEL_OFF_M = 7;
 var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15, GREEN_GATE_EVERY_M = 3, GREEN_GATE_M = 120, STOP_LINE_M = 7;      // W or S held: after a pause, a knot every so often
 var PHONE_GATE_ZOOM = 0.5;      // phones: wider at the gate, so the lead-in line ahead shows beside the docking display
@@ -1627,11 +1650,12 @@ function tooFast(st) {
   }
   return false;
 }
-function driveZoom() { return W < 760 ? DRIVE_ZOOM * 0.6 : DRIVE_ZOOM; }
+function driveZoom() { return W < 760 ? DRIVE_ZOOM * PHONE_DRIVE_ZOOM : DRIVE_ZOOM; }
+var PHONE_DRIVE_ZOOM = 0.8;      // phones: a little wider than a computer (was 0.6: too far out)
 function frame(t) {
   var dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   if (!D) { requestAnimationFrame(frame); return; }
-  if (S.viewAt && performance.now() - S.viewAt > VIEW_BACK_S * 1000) { S.viewAt = 0; S.follow = true; el("follow").checked = true; S.userZoom = false; }      // the map moved or zoomed by hand: back on the plane a moment after the last touch
+  if (S.viewAt && performance.now() - S.viewAt > VIEW_BACK_S * 1000) { S.viewAt = 0; S.follow = true; el("follow").checked = true; S.userZoom = false; S.back = {x: S.cx, y: S.cy, t: 0}; }      // the map moved or zoomed by hand: back on the plane a moment after the last touch
   if (S.paused) dt = 0;
   S.pad = null;
   if (S.mode === "manual" && navigator.getGamepads) { var g = navigator.getGamepads()[0]; if (g && Math.abs(g.axes[0]) > 0.06) S.pad = g.axes[0]; }
@@ -1647,7 +1671,12 @@ function frame(t) {
     var ge = S.gateE * S.gateE * (3 - 2 * S.gateE), mid = P().wb / 2 * (1 - ge) - (S.hup && !document.body.classList.contains("starting") ? H * (AHEAD_SHARE + (GATE_AHEAD_SHARE - AHEAD_SHARE) * ge) / S.scale : 0); S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;
     if (S.touch && S.hup && S.mode === "manual" && !document.body.classList.contains("starting")) { var shp = (W < 760 && document.body.classList.contains("docking") ? AUTO_SHIFT_DOCK_PX : AUTO_SHIFT_PX) / S.scale; S.cx += Math.sin(st[2]) * shp * AUTO_SIDE; S.cy -= Math.cos(st[2]) * shp * AUTO_SIDE; }      // the plane a little left, clear of the tiller
       // nose up: the plane sits below the middle, more of the way ahead in view
+    if (S.back) {      // coming back to the plane after the map was moved by hand: a pan, not a jump
+      if (S.back.dx == null) { S.back.dx = S.back.x - S.cx; S.back.dy = S.back.y - S.cy; }
+      S.back.t += dt; var bk = Math.min(1, S.back.t / VIEW_BACK_PAN_S), bl = 1 - bk * bk * (3 - 2 * bk);
+      S.cx += S.back.dx * bl; S.cy += S.back.dy * bl; if (bk >= 1) S.back = null; }
     if (document.body.classList.contains("starting") || !overview(st, dt)) autoZoom(st, dt); }
+  else S.back = null;
   if (document.body.classList.contains("starting")) S.rot = 0;
   else if (S.hup) { var up = st[2] - Math.PI / 2; S.rot = Math.atan2(Math.sin(up), Math.cos(up)) * (1 - (S.over ? S.overE || 0 : 0)); }      // north up for the look at the whole route
   else {
