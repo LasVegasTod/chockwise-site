@@ -991,6 +991,12 @@ function labels() {
   LABELS.forEach(function (L) {
     if (L[3] === "t" && S.scale < 0.9) return;
     var s = toScreen(L[0], L[1]); if (s[0] < -20 || s[0] > W + 20 || s[1] < -20 || s[1] > H + 20) return;
+    if (S.path && S.hint && L[3] !== "r") {              // a taxiway name sitting on the cleared route would cover a green light: moved to the side of the line
+      var rp = S.path.pts, bi = -1, bd = LABEL_OFF_M * LABEL_OFF_M, ri, rdx, rdy;
+      for (ri = 0; ri < rp.length; ri += 4) { rdx = rp[ri][0] - L[0]; rdy = rp[ri][1] - L[1]; if (rdx * rdx + rdy * rdy < bd) { bd = rdx * rdx + rdy * rdy; bi = ri; } }
+      if (bi >= 0) { var r2 = rp[Math.min(rp.length - 1, bi + 4)], r1 = rp[Math.max(0, bi - 4)], rl = Math.hypot(r2[0] - r1[0], r2[1] - r1[1]) || 1;
+        s = toScreen(rp[bi][0] - (r2[1] - r1[1]) / rl * LABEL_OFF_M, rp[bi][1] + (r2[0] - r1[0]) / rl * LABEL_OFF_M); }
+    }
     var w = cx.measureText(L[2]).width + 8;
     cx.fillStyle = L[3] === "r" ? "#b91c1c" : "#111"; cx.fillRect(s[0] - w / 2, s[1] - 8, w, 16);
     cx.fillStyle = L[3] === "r" ? "#fff" : "#facc15"; cx.fillText(L[2], s[0], s[1] + 0.5);
@@ -1421,8 +1427,8 @@ function build() {
     var c = S.compare; reset(); if (c) { compare(); if (S.compare) S.compare.hide = c.hide; }
   };
   el("toggle").onclick = function () { el("panel").classList.toggle("open"); };
-  el("zi").onclick = function () { S.scale = Math.min(40, S.scale * 1.4); S.userZoom = true; };
-  el("zo").onclick = function () { S.scale = Math.max(0.08, S.scale / 1.4); S.userZoom = true; };
+  el("zi").onclick = function () { S.scale = Math.min(40, S.scale * 1.4); S.userZoom = true; S.viewAt = performance.now(); };
+  el("zo").onclick = function () { S.scale = Math.max(0.08, S.scale / 1.4); S.userZoom = true; S.viewAt = performance.now(); };
   var root = document.documentElement, canFs = root.requestFullscreen || root.webkitRequestFullscreen;
   function fullScreen() {
     try {
@@ -1443,10 +1449,10 @@ function build() {
     var ids = Object.keys(ptrs);
     if (ids.length === 2) {
       var o = ptrs[ids[0] == e.pointerId ? ids[1] : ids[0]], d = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
-      if (pinch) { S.scale = Math.max(0.08, Math.min(40, S.scale * d / pinch)); S.userZoom = true; } pinch = d; moved = 99;
+      if (pinch) { S.scale = Math.max(0.08, Math.min(40, S.scale * d / pinch)); S.userZoom = true; S.viewAt = performance.now(); } pinch = d; moved = 99;
     } else {
       var dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy);
-      if (moved > 6) { var a = toWorld(0, 0), b = toWorld(dx, dy); S.cx -= b[0] - a[0]; S.cy -= b[1] - a[1]; if (S.follow) { S.follow = false; el("follow").checked = false; } }
+      if (moved > 6) { var a = toWorld(0, 0), b = toWorld(dx, dy); S.cx -= b[0] - a[0]; S.cy -= b[1] - a[1]; if (S.follow) { S.follow = false; el("follow").checked = false; } S.viewAt = performance.now(); }
     }
     ptrs[e.pointerId] = [e.clientX, e.clientY];
   });
@@ -1465,7 +1471,7 @@ function build() {
     delete ptrs[e.pointerId]; pinch = 0;
   }
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", function (e) { delete ptrs[e.pointerId]; });
-  cv.addEventListener("wheel", function (e) { e.preventDefault(); S.userZoom = true; S.scale = Math.max(0.08, Math.min(40, S.scale * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); S.userZoom = true; S.viewAt = performance.now(); S.scale = Math.max(0.08, Math.min(40, S.scale * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
 
   // tiller
   var ts = el("tsvg");
@@ -1539,6 +1545,8 @@ function build() {
 var lastT = 0;
 // The view follows the plane and sizes itself: wide on a straight, closer in a turn (or just before one on the
 // route), closest on the lead-in line.  A zoom by hand switches it off until the centre button or a new start.
+var VIEW_BACK_S = 3;
+var LABEL_OFF_M = 7;
 var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15, GREEN_GATE_EVERY_M = 3, GREEN_GATE_M = 120, STOP_LINE_M = 7;      // W or S held: after a pause, a knot every so often
 var PHONE_GATE_ZOOM = 0.5;      // phones: wider at the gate, so the lead-in line ahead shows beside the docking display
 var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 8.5, ZOOM_STOP = 11, GATE_VIEW_M = 170, GATE_LINED_UP_DEG = 10, GATE_LINED_UP_M = 12, AHEAD_M = 110;
@@ -1620,6 +1628,7 @@ function driveZoom() { return W < 760 ? DRIVE_ZOOM * 0.6 : DRIVE_ZOOM; }
 function frame(t) {
   var dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   if (!D) { requestAnimationFrame(frame); return; }
+  if (S.viewAt && performance.now() - S.viewAt > VIEW_BACK_S * 1000) { S.viewAt = 0; S.follow = true; el("follow").checked = true; S.userZoom = false; }      // the map moved or zoomed by hand: back on the plane a moment after the last touch
   if (S.paused) dt = 0;
   S.pad = null;
   if (S.mode === "manual" && navigator.getGamepads) { var g = navigator.getGamepads()[0]; if (g && Math.abs(g.axes[0]) > 0.06) S.pad = g.axes[0]; }
