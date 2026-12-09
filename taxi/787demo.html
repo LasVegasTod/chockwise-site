@@ -275,7 +275,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <label class="chk" id="st-ownrow" style="margin-top:8px"><input type="checkbox" id="st-own"> I'll control the speed myself (W faster, S slower)</label>
     <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span><span class="spdtxt">W and S change the speed 1 knot a press, or hold them (0 is stopped). </span>Hold A or D to turn the tiller; let go and it centres itself. <kbd>F</kbd> full screen.</span></div>
     <details class="st-about"><summary>About this airplane taxi simulator</summary>
-      <p>This is a free-to-play-in-your-browser airplane taxi simulator and game built on real airport taxiway centre lines from OpenStreetMap. Choose an airport from the menu and an airliner from the list (Boeing 737, 747, 757, 767, 777 and 787; Airbus A220, A320, A321, A330, A350 and A380; Embraer E175; CRJ-900), then drive it yourself with the tiller or watch it taxi in auto mode. The tracks behind the plane show where the cockpit, nose gear and main gear tires go, so you can see oversteer: the nose has to go past the line for the main gear to stay on it. For illustration only. Not for training or operational use. Map data © OpenStreetMap contributors.</p>
+      <p>This is a free-to-play-in-your-browser airplane taxi simulator and game built on real airport taxiway centre lines from OpenStreetMap. Choose an airport from the menu and an airliner from the list (Boeing 737, 747, 757, 767, 777 and 787; Airbus A220, A320, A321, A330, A350 and A380; Embraer E175; CRJ-900), then drive it yourself with the tiller or watch it taxi in auto mode. The tracks behind the plane show where the cockpit, nose gear and main gear tires go, so you can see oversteer: the nose has to go past the line for the main gear to stay on it. Jet bridges at the gates are drawn by us for effect and are not the airport's own. For illustration only. Not for training or operational use. Map data © OpenStreetMap contributors.</p>
     </details>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
@@ -923,8 +923,79 @@ function draw() {
     if (S.wing) { tr("wl", "#a3e635", 0.3, TRAIL_S); tr("wr", "#a3e635", 0.3, TRAIL_S); }
     tr("ml", "#f472b6", p0.tire, TRAIL_S); tr("mr", "#f472b6", p0.tire, TRAIL_S); tr("nose", "#facc15", 0.35, TRAIL_LONG_S); tr("cock", "#38bdf8", 0.3, TRAIL_LONG_S);
   }
+  drawBridge(current());
   drawPlane(current());
   labels();
+}
+// A jet bridge at the gate being taxied to: drawn by us for effect (not the airport's).  A walkway runs from the nearest
+// terminal wall to a hinge out on the plane's left, level with its front left door; from the hinge the tunnel points
+// straight at the fuselage.  It waits pulled back, its cab JB_SIDE_M off the fuselage side as the plane comes in, and
+// reaches in to the door once the plane has stopped on the stop point.  No terminal wall near = no bridge; a ramp
+// stop never has one.
+var JB_MAX_M = 80, JB_W = 3.2, JB_IN_S = 4.5, JB_OUT_S = 1.5, JB_SIDE_M = 3.5, JB_CAB_R = 2.1, JB_HINGES_M = [16, 13, 10];
+function doorX(p) { return p.wb + p.nose - Math.max(4.6, Math.min(8, p.len * 0.115)); }      // the front left door, from the main gear
+function inRing(q, r) {
+  var c = false;
+  for (var i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > q[1]) !== (r[j][1] > q[1]) && q[0] < (r[j][0] - r[i][0]) * (q[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
+  return c;
+}
+function bridgeFor() {
+  if (!S.stop || !S.gate || S.gate.ramp || !D.terminals.length) return null;
+  var p = P(), key = D.code + "|" + S.gate.ref + "|" + S.variant;
+  if (S.jbGeo && S.jbGeo.key === key) return S.jbGeo.geo;
+  var h = Math.atan2(S.stop.uy, S.stop.ux), o = parts([S.stop.x, S.stop.y, h, 0], p), dx0 = doorX(p), f = p.fus / 2, nt = p.wb + p.nose;
+  var c = Math.cos(h), s = Math.sin(h), best = null;
+  function local(q) { var x = q[0] - o.main[0], y = q[1] - o.main[1]; return [x * c + y * s, -x * s + y * c]; }
+  function clear(a, b) {      // the walkway keeps off the plane (wings left out: it is drawn at roof height)
+    for (var k = 0; k <= 30; k++) {
+      var q = local([a[0] + (b[0] - a[0]) * k / 30, a[1] + (b[1] - a[1]) * k / 30]);
+      if (q[0] < nt + 2 && q[0] > nt - p.len && Math.abs(q[1]) < f + JB_SIDE_M + 1) return false;
+    }
+    return true;
+  }
+  JB_HINGES_M.forEach(function (out) {
+    if (best) return;
+    var hinge = o.at(dx0, f + out);
+    if (D.terminals.some(function (r) { return inRing(hinge, r); })) return;      // the building itself is there: try nearer the plane
+    D.terminals.forEach(function (r) {
+      for (var i = 0; i + 1 < r.length; i++) {
+        var a = r[i], b = r[i + 1], ex = b[0] - a[0], ey = b[1] - a[1], l2 = ex * ex + ey * ey; if (!l2) continue;
+        var u = Math.max(0, Math.min(1, ((hinge[0] - a[0]) * ex + (hinge[1] - a[1]) * ey) / l2)), q = [a[0] + ex * u, a[1] + ey * u];
+        var d = Math.hypot(q[0] - hinge[0], q[1] - hinge[1]); if (d > JB_MAX_M || !clear(q, hinge)) continue;
+        if (!best || d < best.d) best = {d: d, wall: q, hinge: hinge, out: out};
+      }
+    });
+  });
+  S.jbGeo = {key: key, geo: best};
+  return best;
+}
+function drawBridge(st) {
+  var g = bridgeFor(); if (!g || S.scale < 1.1) { S.jb = 0; return; }
+  var p = P(), f = p.fus / 2, h = Math.atan2(S.stop.uy, S.stop.ux), o = parts([S.stop.x, S.stop.y, h, 0], p);
+  var k = docking(st), still = S.mode === "manual" ? Math.abs(S.v) < 0.05 : !S.running || (S.runs && S.idx >= S.runs.length - 1);
+  var here = parts(st, p).at(doorX(p), f + JB_CAB_R * 0.55), want = o.at(doorX(p), f + JB_CAB_R * 0.55);
+  var parked = k && still && Math.abs(k.d) < 1.2 && Math.abs(k.lat) < 2.5 && Math.abs(k.hdg) < 12 && Math.hypot(here[0] - want[0], here[1] - want[1]) < 4;
+  var dt = Math.max(0, Math.min(0.1, S.clock - (S.jbT == null ? S.clock : S.jbT))); S.jbT = S.clock;
+  S.jb = Math.max(0, Math.min(1, (S.jb || 0) + (parked ? dt / JB_IN_S : -dt / JB_OUT_S)));
+  if (parked) S.jbTo = here;
+  var e = S.jb * S.jb * (3 - 2 * S.jb), back = o.at(doorX(p), f + JB_SIDE_M + JB_CAB_R), to = S.jb > 0 && S.jbTo ? S.jbTo : want;
+  var cab = [back[0] + (to[0] - back[0]) * e, back[1] + (to[1] - back[1]) * e];      // straight in from the side, never from ahead
+  function tunnel(a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * JB_W / 2, ny = dx / l * JB_W / 2;
+    poly([[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]], true); cx.fill(); cx.stroke();
+    cx.save(); cx.strokeStyle = "rgba(60,72,92,.55)"; cx.lineWidth = Math.max(0.12, px(0.7));
+    [0.34, 0.67].forEach(function (u) { cx.beginPath(); cx.moveTo(a[0] + dx * u + nx, a[1] + dy * u + ny); cx.lineTo(a[0] + dx * u - nx, a[1] + dy * u - ny); cx.stroke(); });      // the telescoping joints
+    cx.restore();
+  }
+  function round(q, r, fill) { cx.beginPath(); cx.arc(q[0], q[1], r, 0, 7); cx.fillStyle = fill; cx.fill(); cx.stroke(); }
+  cx.save(); cx.lineJoin = "miter"; cx.strokeStyle = "#5b6880"; cx.lineWidth = Math.max(0.15, px(1)); cx.fillStyle = "#cdd5e0";
+  if (g.d > 1) tunnel(g.wall, g.hinge);
+  cx.fillStyle = "#cdd5e0"; tunnel(g.hinge, cab);
+  round([g.hinge[0] + (cab[0] - g.hinge[0]) * 0.7, g.hinge[1] + (cab[1] - g.hinge[1]) * 0.7], 1.1, "#39424f");      // the drive wheels under the tunnel
+  if (g.d > 1) round(g.wall, 2.5, "#b9c2cf");
+  round(g.hinge, 2.3, "#b9c2cf");
+  round(cab, JB_CAB_R, e > 0.98 ? "#e9edf3" : "#cdd5e0");
+  cx.restore();
 }
 function drawPlane(st) {
   var p = P(), o = parts(st, p), at = o.at, nt = p.wb + p.nose, tail = nt - p.len, f = p.fus / 2, hs = p.span / 2, k = p.span / 60.12;
