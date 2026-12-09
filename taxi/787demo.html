@@ -297,7 +297,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 <div id="tiller">
   <div id="tilhint"><span class="key">&#9660; This is the tiller: it steers &#9660;<small>Hold A or D, or drag the yellow knob left or right.</small></span><span class="tch">&#9660; Steer here &#9660;<small>Drag the yellow knob left or right. The speed is automatic.</small></span></div>
   <div class="row"><span>Tiller</span><b id="t-ang">0°</b></div>
-  <svg viewBox="-110 -105 220 120" id="tsvg">
+  <svg viewBox="-110 -112 220 127" id="tsvg">
     <path d="M -94 0 A 94 94 0 0 1 94 0" fill="none" stroke="#2b3a5c" stroke-width="10" stroke-linecap="round"/>
     <g id="tticks"></g>
     <line id="tarm" x1="0" y1="0" x2="0" y2="-94" stroke="#F2B705" stroke-width="5" stroke-linecap="round"/>
@@ -1609,7 +1609,7 @@ function build() {
   // tiller
   var ts = el("tsvg");
   function steer(e) {
-    var r = ts.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 220 - 110, y = (e.clientY - r.top) / r.height * 120 - 105;
+    var r = ts.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 220 - 110, y = (e.clientY - r.top) / r.height * 127 - 112;
     var max = P().maxSteer * DEG; S.man[3] = Math.max(-max, Math.min(max, Math.atan2(x, Math.max(-y, 1))));
   }
   var TILLER_HINT_TOUCH_S = 25;                         // on a touch screen it shows as the plane first rolls, until the tiller is touched
