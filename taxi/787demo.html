@@ -837,7 +837,7 @@ function draw() {
     var near = S.stop ? Math.max(1, Math.round(GREEN_GATE_EVERY_M / STEP)) : every, from = S.stop && S.scale > 2.2 ? gp.length - Math.round(GREEN_GATE_M / STEP) : gp.length;      // closer together on the way in to the gate, so they are seen going by
     for (var gi = Math.ceil(((S.at || 0) + 6 / STEP) / every) * every; gi < gp.length * (S.lit == null ? 1 : S.lit); gi += gi >= from ? near : every) {
       if (gi >= from) gr = Math.max(0.3, px(2.4) * 0.8);
-      if (S.stop && (S.stop.x - gp[gi][0]) * S.stop.ux + (S.stop.y - gp[gi][1]) * S.stop.uy < 0.5) break;      // none past the stop line
+      if (S.stop && gi >= gp.length - Math.round(30 / STEP) && (S.stop.x - gp[gi][0]) * S.stop.ux + (S.stop.y - gp[gi][1]) * S.stop.uy < 0.5) break;      // none past the stop line
       cx.fillStyle = "rgba(61,255,140,.3)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr * 1.9, 0, 7); cx.fill();
       cx.fillStyle = "#52ff9a"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr, 0, 7); cx.fill();
     }
