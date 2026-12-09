@@ -191,11 +191,12 @@ button.arm{background:#7c2d12;border-color:#c2410c}
 
     <h2>Show</h2>
     <label class="chk"><input type="checkbox" id="follow" checked> Follow the plane</label>
-    <label class="chk"><input type="checkbox" id="hup"> Heading up</label>
+    <label class="chk"><input type="checkbox" id="hup" checked> Nose up (the map turns round the plane)</label>
     <label class="chk"><input type="checkbox" id="lights" checked> Edge lights</label>
     <label class="chk"><input type="checkbox" id="wing"> Wingtip tracks</label>
     <label class="chk"><input type="checkbox" id="body" checked> Airplane outline</label>
     <label class="chk"><input type="checkbox" id="voice" checked> Voice reads the taxi clearance</label>
+    <label class="chk"><input type="checkbox" id="accent" checked> In the local accent, where this device has the voice</label>
     <label class="chk"><input type="checkbox" id="hint" checked> Follow the greens (green lights along your cleared route)</label>
 
     <details><summary>Airplane dimensions</summary>
@@ -271,7 +272,7 @@ button.arm{background:#7c2d12;border-color:#c2410c}
 
 <script>
 "use strict";
-var BOOT = {"airports":[["ABI","Abilene (ABI)"],["AUH","Abu Dhabi (AUH)"],["CAK","Akron/Canton (CAK)"],["ALB","Albany (ALB)"],["ABQ","Albuquerque (ABQ)"],["AEX","Alexandria (AEX)"],["ABE","Allentown (ABE)"],["AMA","Amarillo (AMA)"],["AMS","Amsterdam (AMS)"],["ANC","Anchorage (ANC)"],["ATW","Appleton (ATW)"],["ACV","Arcata/Eureka (ACV)"],["AVL","Asheville (AVL)"],["ASE","Aspen (ASE)"],["ATH","Athens (ATH)"],["ATL","Atlanta (ATL)"],["AKL","Auckland (AKL)"],["AGS","Augusta (AGS)"],["AUS","Austin (AUS)"],["BFL","Bakersfield (BFL)"],["DPS","Bali (Denpasar) (DPS)"],["BWI","Baltimore/Washington (BWI)"],["DMK","Bangkok Don Mueang (DMK)"],["BKK","Bangkok Suvarnabhumi (BKK)"],["BGR","Bangor (BGR)"],["BCN","Barcelona (BCN)"],["BTR","Baton Rouge (BTR)"],["PEK","Beijing Capital (PEK)"],["BER","Berlin (BER)"],["BHX","BHX"],["BIL","Billings (BIL)"],["BHM","Birmingham (BHM)"],["BIS","Bismarck (BIS)"],["BMI","Bloomington (BMI)"],["BOI","Boise (BOI)"],["BOS","Boston (BOS)"],["BZN","Bozeman (BZN)"],["BNE","Brisbane (BNE)"],["BRO","Brownsville (BRO)"],["BRU","Brussels (BRU)"],["OTP","Bucharest (OTP)"],["BUD","Budapest (BUD)"],["BUF","Buffalo (BUF)"],["BUR","Burbank (BUR)"],["BTV","Burlington (BTV)"],["YYC","Calgary (YYC)"],["CPT","Cape Town (CPT)"],["CPR","Casper (CPR)"],["CID","Cedar Rapids (CID)"],["CHS","Charleston, SC (CHS)"],["CRW","Charleston, WV (CRW)"],["CLT","Charlotte (CLT)"],["CHO","Charlottesville (CHO)"],["CHA","Chattanooga (CHA)"],["MDW","Chicago Midway (MDW)"],["ORD","Chicago O’Hare (ORD)"],["CVG","Cincinnati (CVG)"],["CLE","Cleveland (CLE)"],["COS","Colorado Springs (COS)"],["COU","Columbia, MO (COU)"],["CAE","Columbia, SC (CAE)"],["CMH","Columbus (CMH)"],["CPH","Copenhagen (CPH)"],["CRP","Corpus Christi (CRP)"],["DAL","Dallas Love Field (DAL)"],["DFW","Dallas/Fort Worth (DFW)"],["DAY","Dayton (DAY)"],["DAB","Daytona Beach (DAB)"],["DEL","Delhi (DEL)"],["DEN","Denver (DEN)"],["DSM","Des Moines (DSM)"],["VPS","Destin/Fort Walton Beach (VPS)"],["DTW","Detroit (DTW)"],["DOH","Doha (DOH)"],["DXB","Dubai (DXB)"],["DUB","Dublin (DUB)"],["DBV","Dubrovnik (DBV)"],["DLH","Duluth (DLH)"],["DRO","Durango (DRO)"],["DUS","Düsseldorf (DUS)"],["ELP","El Paso (ELP)"],["EUG","Eugene (EUG)"],["EVV","Evansville (EVV)"],["PAE","Everett (PAE)"],["FAI","Fairbanks (FAI)"],["FAR","Fargo (FAR)"],["FAY","Fayetteville (FAY)"],["FLL","Fort Lauderdale (FLL)"],["RSW","Fort Myers (RSW)"],["FWA","Fort Wayne (FWA)"],["FRA","Frankfurt (FRA)"],["FAT","Fresno (FAT)"],["FUK","Fukuoka (FUK)"],["GNV","Gainesville (GNV)"],["GVA","Geneva (GVA)"],["GJT","Grand Junction (GJT)"],["GRR","Grand Rapids (GRR)"],["GTF","Great Falls (GTF)"],["GRB","Green Bay (GRB)"],["GSO","Greensboro (GSO)"],["GSP","Greenville/Spartanburg (GSP)"],["CAN","Guangzhou (CAN)"],["GPT","Gulfport/Biloxi (GPT)"],["HAM","Hamburg (HAM)"],["HRL","Harlingen (HRL)"],["MDT","Harrisburg (MDT)"],["BDL","Hartford (BDL)"],["HEL","Helsinki (HEL)"],["ITO","Hilo (ITO)"],["HKG","Hong Kong (HKG)"],["HNL","Honolulu (HNL)"],["IAH","Houston Bush (IAH)"],["HOU","Houston Hobby (HOU)"],["HSV","Huntsville (HSV)"],["HYA","Hyannis (HYA)"],["IDA","Idaho Falls (IDA)"],["IND","Indianapolis (IND)"],["IST","Istanbul (IST)"],["JAC","Jackson Hole (JAC)"],["JAN","Jackson, MS (JAN)"],["MKL","Jackson, TN (MKL)"],["JAX","Jacksonville (JAX)"],["OAJ","Jacksonville, NC (OAJ)"],["CGK","Jakarta (CGK)"],["CJU","Jeju (CJU)"],["JNB","Johannesburg (JNB)"],["OGG","Kahului (Maui) (OGG)"],["FCA","Kalispell (FCA)"],["MCI","Kansas City (MCI)"],["EYW","Key West (EYW)"],["GRK","Killeen (GRK)"],["TYS","Knoxville (TYS)"],["KOA","Kona (KOA)"],["KRK","Kraków (KRK)"],["KUL","Kuala Lumpur (KUL)"],["LFT","Lafayette (LFT)"],["LRD","Laredo (LRD)"],["LAS","Las Vegas (LAS)"],["LEX","Lexington (LEX)"],["LIH","Lihue (Kauai) (LIH)"],["LIM","Lima (LIM)"],["LNK","Lincoln (LNK)"],["LIT","Little Rock (LIT)"],["LHR","London Heathrow (LHR)"],["STN","London Stansted (STN)"],["LGB","Long Beach (LGB)"],["ISP","Long Island/Islip (ISP)"],["LAX","Los Angeles (LAX)"],["SDF","Louisville (SDF)"],["LBB","Lubbock (LBB)"],["LYH","Lynchburg (LYH)"],["MSN","Madison (MSN)"],["MAD","Madrid (MAD)"],["MAN","Manchester (MAN)"],["MHT","Manchester, NH (MHT)"],["MVY","Martha's Vineyard (MVY)"],["MCW","Mason City (MCW)"],["MFE","McAllen (MFE)"],["MFR","Medford (MFR)"],["MEL","Melbourne (MEL)"],["MLB","Melbourne, FL (MLB)"],["MEM","Memphis (MEM)"],["MEX","Mexico City (MEX)"],["MIA","Miami (MIA)"],["MAF","Midland (MAF)"],["MXP","Milan Malpensa (MXP)"],["MKE","Milwaukee (MKE)"],["MSP","Minneapolis/St. Paul (MSP)"],["MOT","Minot (MOT)"],["MSO","Missoula (MSO)"],["MOB","Mobile (MOB)"],["MLI","Moline/Quad Cities (MLI)"],["MLU","Monroe (MLU)"],["MRY","Monterey (MRY)"],["MGM","Montgomery (MGM)"],["YUL","Montreal (YUL)"],["MTJ","Montrose (MTJ)"],["BOM","Mumbai (BOM)"],["MYR","Myrtle Beach (MYR)"],["AGP","Málaga (AGP)"],["NGO","Nagoya (NGO)"],["ACK","Nantucket (ACK)"],["BNA","Nashville (BNA)"],["EWN","New Bern (EWN)"],["HVN","New Haven (HVN)"],["MSY","New Orleans (MSY)"],["JFK","New York JFK (JFK)"],["LGA","New York LaGuardia (LGA)"],["EWR","Newark (EWR)"],["ORF","Norfolk (ORF)"],["XNA","Northwest Arkansas (XNA)"],["OAK","Oakland (OAK)"],["OKA","Okinawa (OKA)"],["OKC","Oklahoma City (OKC)"],["OMA","Omaha (OMA)"],["ONT","Ontario (ONT)"],["SNA","Orange County (SNA)"],["MCO","Orlando (MCO)"],["SFB","Orlando Sanford (SFB)"],["KIX","Osaka Kansai (KIX)"],["OSL","Oslo (OSL)"],["PSP","Palm Springs (PSP)"],["PMI","Palma de Mallorca (PMI)"],["PTY","Panama City (PTY)"],["ECP","Panama City Beach (ECP)"],["PBH","Paro (PBH)"],["PSC","Pasco (PSC)"],["PNS","Pensacola (PNS)"],["PIA","Peoria (PIA)"],["PHL","Philadelphia (PHL)"],["PHX","Phoenix (PHX)"],["HKT","Phuket (HKT)"],["PIT","Pittsburgh (PIT)"],["PDX","Portland (PDX)"],["PWM","Portland, ME (PWM)"],["PRG","Prague (PRG)"],["PVD","Providence (PVD)"],["RDU","Raleigh/Durham (RDU)"],["RAP","Rapid City (RAP)"],["RDD","Redding (RDD)"],["RDM","Redmond/Bend (RDM)"],["RNO","Reno (RNO)"],["KEF","Reykjavík (KEF)"],["RIC","Richmond (RIC)"],["ROA","Roanoke (ROA)"],["RST","Rochester, MN (RST)"],["ROC","Rochester, NY (ROC)"],["ROW","Roswell (ROW)"],["SMF","Sacramento (SMF)"],["MBS","Saginaw (MBS)"],["SLC","Salt Lake City (SLC)"],["SAT","San Antonio (SAT)"],["SBD","San Bernardino (SBD)"],["SAN","San Diego (SAN)"],["SFO","San Francisco (SFO)"],["SJC","San Jose (SJC)"],["SJU","San Juan (SJU)"],["SBP","San Luis Obispo (SBP)"],["SBA","Santa Barbara (SBA)"],["SAF","Santa Fe (SAF)"],["STS","Santa Rosa (STS)"],["CTS","Sapporo (CTS)"],["SRQ","Sarasota (SRQ)"],["SAV","Savannah (SAV)"],["SEA","Seattle (SEA)"],["ICN","Seoul Incheon (ICN)"],["SZX","Shenzhen (SZX)"],["SHV","Shreveport (SHV)"],["SIN","Singapore (SIN)"],["FSD","Sioux Falls (FSD)"],["SBN","South Bend (SBN)"],["GEG","Spokane (GEG)"],["SGF","Springfield (SGF)"],["SPU","SPU"],["SGU","St. George (SGU)"],["STL","St. Louis (STL)"],["PIE","St. Petersburg/Clearwater (PIE)"],["STT","St. Thomas (STT)"],["SCE","State College (SCE)"],["ARN","Stockholm (ARN)"],["SUN","Sun Valley (SUN)"],["SYD","Sydney (SYD)"],["SYR","Syracuse (SYR)"],["TPE","Taipei Taoyuan (TPE)"],["TLH","Tallahassee (TLH)"],["TPA","Tampa (TPA)"],["HND","Tokyo Haneda (HND)"],["NRT","Tokyo Narita (NRT)"],["YYZ","Toronto Pearson (YYZ)"],["TVC","Traverse City (TVC)"],["TRI","Tri-Cities (Bristol/Johnson City) (TRI)"],["TUS","Tucson (TUS)"],["TUL","Tulsa (TUL)"],["VCE","Venice (VCE)"],["VIE","Vienna (VIE)"],["IAD","Washington Dulles (IAD)"],["DCA","Washington National (DCA)"],["DJT","West Palm Beach (DJT)"],["HPN","White Plains (HPN)"],["ICT","Wichita (ICT)"],["AVP","Wilkes-Barre/Scranton (AVP)"],["ILM","Wilmington (ILM)"],["WSI","WSI"],["ZRH","Zurich (ZRH)"]],"first":"LAX"};      // {airports: [[code, name] ...], data: {CODE: {...}}} when the data is inside the page
+var BOOT = {"airports":[["ABI","Abilene (ABI)","en-US"],["AUH","Abu Dhabi (AUH)",""],["CAK","Akron/Canton (CAK)","en-US"],["ALB","Albany (ALB)","en-US"],["ABQ","Albuquerque (ABQ)","en-US"],["AEX","Alexandria (AEX)","en-US"],["ABE","Allentown (ABE)","en-US"],["AMA","Amarillo (AMA)","en-US"],["AMS","Amsterdam (AMS)","nl-NL"],["ANC","Anchorage (ANC)","en-US"],["ATW","Appleton (ATW)","en-US"],["ACV","Arcata/Eureka (ACV)","en-US"],["AVL","Asheville (AVL)","en-US"],["ASE","Aspen (ASE)","en-US"],["ATH","Athens (ATH)",""],["ATL","Atlanta (ATL)","en-US"],["AKL","Auckland (AKL)","en-NZ"],["AGS","Augusta (AGS)","en-US"],["AUS","Austin (AUS)","en-US"],["BFL","Bakersfield (BFL)","en-US"],["DPS","Bali (Denpasar) (DPS)","id-ID"],["BWI","Baltimore/Washington (BWI)","en-US"],["DMK","Bangkok Don Mueang (DMK)",""],["BKK","Bangkok Suvarnabhumi (BKK)",""],["BGR","Bangor (BGR)","en-US"],["BCN","Barcelona (BCN)","es-ES"],["BTR","Baton Rouge (BTR)","en-US"],["PEK","Beijing Capital (PEK)","zh-CN"],["BER","Berlin (BER)","de-DE"],["BHX","BHX","en-GB"],["BIL","Billings (BIL)","en-US"],["BHM","Birmingham (BHM)","en-US"],["BIS","Bismarck (BIS)","en-US"],["BMI","Bloomington (BMI)","en-US"],["BOI","Boise (BOI)","en-US"],["BOS","Boston (BOS)","en-US"],["BZN","Bozeman (BZN)","en-US"],["BNE","Brisbane (BNE)","en-AU"],["BRO","Brownsville (BRO)","en-US"],["BRU","Brussels (BRU)","nl-BE"],["OTP","Bucharest (OTP)","ro-RO"],["BUD","Budapest (BUD)","hu-HU"],["BUF","Buffalo (BUF)","en-US"],["BUR","Burbank (BUR)","en-US"],["BTV","Burlington (BTV)","en-US"],["YYC","Calgary (YYC)","en-CA"],["CPT","Cape Town (CPT)","en-ZA"],["CPR","Casper (CPR)","en-US"],["CID","Cedar Rapids (CID)","en-US"],["CHS","Charleston, SC (CHS)","en-US"],["CRW","Charleston, WV (CRW)","en-US"],["CLT","Charlotte (CLT)","en-US"],["CHO","Charlottesville (CHO)","en-US"],["CHA","Chattanooga (CHA)","en-US"],["MDW","Chicago Midway (MDW)","en-US"],["ORD","Chicago O’Hare (ORD)","en-US"],["CVG","Cincinnati (CVG)","en-US"],["CLE","Cleveland (CLE)","en-US"],["COS","Colorado Springs (COS)","en-US"],["COU","Columbia, MO (COU)","en-US"],["CAE","Columbia, SC (CAE)","en-US"],["CMH","Columbus (CMH)","en-US"],["CPH","Copenhagen (CPH)","da-DK"],["CRP","Corpus Christi (CRP)","en-US"],["DAL","Dallas Love Field (DAL)","en-US"],["DFW","Dallas/Fort Worth (DFW)","en-US"],["DAY","Dayton (DAY)","en-US"],["DAB","Daytona Beach (DAB)","en-US"],["DEL","Delhi (DEL)","en-IN"],["DEN","Denver (DEN)","en-US"],["DSM","Des Moines (DSM)","en-US"],["VPS","Destin/Fort Walton Beach (VPS)","en-US"],["DTW","Detroit (DTW)","en-US"],["DOH","Doha (DOH)",""],["DXB","Dubai (DXB)",""],["DUB","Dublin (DUB)","en-IE"],["DBV","Dubrovnik (DBV)","hr-HR"],["DLH","Duluth (DLH)","en-US"],["DRO","Durango (DRO)","en-US"],["DUS","Düsseldorf (DUS)","de-DE"],["ELP","El Paso (ELP)","en-US"],["EUG","Eugene (EUG)","en-US"],["EVV","Evansville (EVV)","en-US"],["PAE","Everett (PAE)","en-US"],["FAI","Fairbanks (FAI)","en-US"],["FAR","Fargo (FAR)","en-US"],["FAY","Fayetteville (FAY)","en-US"],["FLL","Fort Lauderdale (FLL)","en-US"],["RSW","Fort Myers (RSW)","en-US"],["FWA","Fort Wayne (FWA)","en-US"],["FRA","Frankfurt (FRA)","de-DE"],["FAT","Fresno (FAT)","en-US"],["FUK","Fukuoka (FUK)","ja-JP"],["GNV","Gainesville (GNV)","en-US"],["GVA","Geneva (GVA)","de-CH"],["GJT","Grand Junction (GJT)","en-US"],["GRR","Grand Rapids (GRR)","en-US"],["GTF","Great Falls (GTF)","en-US"],["GRB","Green Bay (GRB)","en-US"],["GSO","Greensboro (GSO)","en-US"],["GSP","Greenville/Spartanburg (GSP)","en-US"],["CAN","Guangzhou (CAN)","zh-CN"],["GPT","Gulfport/Biloxi (GPT)","en-US"],["HAM","Hamburg (HAM)","de-DE"],["HRL","Harlingen (HRL)","en-US"],["MDT","Harrisburg (MDT)","en-US"],["BDL","Hartford (BDL)","en-US"],["HEL","Helsinki (HEL)","fi-FI"],["ITO","Hilo (ITO)","en-US"],["HKG","Hong Kong (HKG)","en-GB"],["HNL","Honolulu (HNL)","en-US"],["IAH","Houston Bush (IAH)","en-US"],["HOU","Houston Hobby (HOU)","en-US"],["HSV","Huntsville (HSV)","en-US"],["HYA","Hyannis (HYA)","en-US"],["IDA","Idaho Falls (IDA)","en-US"],["IND","Indianapolis (IND)","en-US"],["IST","Istanbul (IST)","tr-TR"],["JAC","Jackson Hole (JAC)","en-US"],["JAN","Jackson, MS (JAN)","en-US"],["MKL","Jackson, TN (MKL)","en-US"],["JAX","Jacksonville (JAX)","en-US"],["OAJ","Jacksonville, NC (OAJ)","en-US"],["CGK","Jakarta (CGK)","id-ID"],["CJU","Jeju (CJU)","ko-KR"],["JNB","Johannesburg (JNB)","en-ZA"],["OGG","Kahului (Maui) (OGG)","en-US"],["FCA","Kalispell (FCA)","en-US"],["MCI","Kansas City (MCI)","en-US"],["EYW","Key West (EYW)","en-US"],["GRK","Killeen (GRK)","en-US"],["TYS","Knoxville (TYS)","en-US"],["KOA","Kona (KOA)","en-US"],["KRK","Kraków (KRK)","pl-PL"],["KUL","Kuala Lumpur (KUL)","ms-MY"],["LFT","Lafayette (LFT)","en-US"],["LRD","Laredo (LRD)","en-US"],["LAS","Las Vegas (LAS)","en-US"],["LEX","Lexington (LEX)","en-US"],["LIH","Lihue (Kauai) (LIH)","en-US"],["LIM","Lima (LIM)","es-MX"],["LNK","Lincoln (LNK)","en-US"],["LIT","Little Rock (LIT)","en-US"],["LHR","London Heathrow (LHR)","en-GB"],["STN","London Stansted (STN)","en-GB"],["LGB","Long Beach (LGB)","en-US"],["ISP","Long Island/Islip (ISP)","en-US"],["LAX","Los Angeles (LAX)","en-US"],["SDF","Louisville (SDF)","en-US"],["LBB","Lubbock (LBB)","en-US"],["LYH","Lynchburg (LYH)","en-US"],["MSN","Madison (MSN)","en-US"],["MAD","Madrid (MAD)","es-ES"],["MAN","Manchester (MAN)","en-GB"],["MHT","Manchester, NH (MHT)","en-US"],["MVY","Martha's Vineyard (MVY)","en-US"],["MCW","Mason City (MCW)","en-US"],["MFE","McAllen (MFE)","en-US"],["MFR","Medford (MFR)","en-US"],["MEL","Melbourne (MEL)","en-AU"],["MLB","Melbourne, FL (MLB)","en-US"],["MEM","Memphis (MEM)","en-US"],["MEX","Mexico City (MEX)","es-MX"],["MIA","Miami (MIA)","en-US"],["MAF","Midland (MAF)","en-US"],["MXP","Milan Malpensa (MXP)","it-IT"],["MKE","Milwaukee (MKE)","en-US"],["MSP","Minneapolis/St. Paul (MSP)","en-US"],["MOT","Minot (MOT)","en-US"],["MSO","Missoula (MSO)","en-US"],["MOB","Mobile (MOB)","en-US"],["MLI","Moline/Quad Cities (MLI)","en-US"],["MLU","Monroe (MLU)","en-US"],["MRY","Monterey (MRY)","en-US"],["MGM","Montgomery (MGM)","en-US"],["YUL","Montreal (YUL)","fr-CA"],["MTJ","Montrose (MTJ)","en-US"],["BOM","Mumbai (BOM)","en-IN"],["MYR","Myrtle Beach (MYR)","en-US"],["AGP","Málaga (AGP)","es-ES"],["NGO","Nagoya (NGO)","ja-JP"],["ACK","Nantucket (ACK)","en-US"],["BNA","Nashville (BNA)","en-US"],["EWN","New Bern (EWN)","en-US"],["HVN","New Haven (HVN)","en-US"],["MSY","New Orleans (MSY)","en-US"],["JFK","New York JFK (JFK)","en-US"],["LGA","New York LaGuardia (LGA)","en-US"],["EWR","Newark (EWR)","en-US"],["ORF","Norfolk (ORF)","en-US"],["XNA","Northwest Arkansas (XNA)","en-US"],["OAK","Oakland (OAK)","en-US"],["OKA","Okinawa (OKA)","ja-JP"],["OKC","Oklahoma City (OKC)","en-US"],["OMA","Omaha (OMA)","en-US"],["ONT","Ontario (ONT)","en-US"],["SNA","Orange County (SNA)","en-US"],["MCO","Orlando (MCO)","en-US"],["SFB","Orlando Sanford (SFB)","en-US"],["KIX","Osaka Kansai (KIX)","ja-JP"],["OSL","Oslo (OSL)","nb-NO"],["PSP","Palm Springs (PSP)","en-US"],["PMI","Palma de Mallorca (PMI)","es-ES"],["PTY","Panama City (PTY)","es-MX"],["ECP","Panama City Beach (ECP)","en-US"],["PBH","Paro (PBH)",""],["PSC","Pasco (PSC)","en-US"],["PNS","Pensacola (PNS)","en-US"],["PIA","Peoria (PIA)","en-US"],["PHL","Philadelphia (PHL)","en-US"],["PHX","Phoenix (PHX)","en-US"],["HKT","Phuket (HKT)",""],["PIT","Pittsburgh (PIT)","en-US"],["PDX","Portland (PDX)","en-US"],["PWM","Portland, ME (PWM)","en-US"],["PRG","Prague (PRG)","cs-CZ"],["PVD","Providence (PVD)","en-US"],["RDU","Raleigh/Durham (RDU)","en-US"],["RAP","Rapid City (RAP)","en-US"],["RDD","Redding (RDD)","en-US"],["RDM","Redmond/Bend (RDM)","en-US"],["RNO","Reno (RNO)","en-US"],["KEF","Reykjavík (KEF)","is-IS"],["RIC","Richmond (RIC)","en-US"],["ROA","Roanoke (ROA)","en-US"],["RST","Rochester, MN (RST)","en-US"],["ROC","Rochester, NY (ROC)","en-US"],["ROW","Roswell (ROW)","en-US"],["SMF","Sacramento (SMF)","en-US"],["MBS","Saginaw (MBS)","en-US"],["SLC","Salt Lake City (SLC)","en-US"],["SAT","San Antonio (SAT)","en-US"],["SBD","San Bernardino (SBD)","en-US"],["SAN","San Diego (SAN)","en-US"],["SFO","San Francisco (SFO)","en-US"],["SJC","San Jose (SJC)","en-US"],["SJU","San Juan (SJU)","es-US"],["SBP","San Luis Obispo (SBP)","en-US"],["SBA","Santa Barbara (SBA)","en-US"],["SAF","Santa Fe (SAF)","en-US"],["STS","Santa Rosa (STS)","en-US"],["CTS","Sapporo (CTS)","ja-JP"],["SRQ","Sarasota (SRQ)","en-US"],["SAV","Savannah (SAV)","en-US"],["SEA","Seattle (SEA)","en-US"],["ICN","Seoul Incheon (ICN)","ko-KR"],["SZX","Shenzhen (SZX)","zh-CN"],["SHV","Shreveport (SHV)","en-US"],["SIN","Singapore (SIN)","en-SG"],["FSD","Sioux Falls (FSD)","en-US"],["SBN","South Bend (SBN)","en-US"],["GEG","Spokane (GEG)","en-US"],["SGF","Springfield (SGF)","en-US"],["SPU","SPU","hr-HR"],["SGU","St. George (SGU)","en-US"],["STL","St. Louis (STL)","en-US"],["PIE","St. Petersburg/Clearwater (PIE)","en-US"],["STT","St. Thomas (STT)",""],["SCE","State College (SCE)","en-US"],["ARN","Stockholm (ARN)","sv-SE"],["SUN","Sun Valley (SUN)","en-US"],["SYD","Sydney (SYD)","en-AU"],["SYR","Syracuse (SYR)","en-US"],["TPE","Taipei Taoyuan (TPE)","zh-TW"],["TLH","Tallahassee (TLH)","en-US"],["TPA","Tampa (TPA)","en-US"],["HND","Tokyo Haneda (HND)","ja-JP"],["NRT","Tokyo Narita (NRT)","ja-JP"],["YYZ","Toronto Pearson (YYZ)","en-CA"],["TVC","Traverse City (TVC)","en-US"],["TRI","Tri-Cities (Bristol/Johnson City) (TRI)","en-US"],["TUS","Tucson (TUS)","en-US"],["TUL","Tulsa (TUL)","en-US"],["VCE","Venice (VCE)","it-IT"],["VIE","Vienna (VIE)","de-AT"],["IAD","Washington Dulles (IAD)","en-US"],["DCA","Washington National (DCA)","en-US"],["DJT","West Palm Beach (DJT)","en-US"],["HPN","White Plains (HPN)","en-US"],["ICT","Wichita (ICT)","en-US"],["AVP","Wilkes-Barre/Scranton (AVP)","en-US"],["ILM","Wilmington (ILM)","en-US"],["WSI","WSI","en-AU"],["ZRH","Zurich (ZRH)","de-CH"]],"first":"LAX"};      // {airports: [[code, name] ...], data: {CODE: {...}}} when the data is inside the page
 var D = null;
 
 // ---------- the airplanes (metres) ----------
@@ -324,7 +325,7 @@ var KT = 0.514444, STEP = 0.5, DEG = Math.PI / 180;
 var MODES = {main: "Main gear on the line", nose: "Nose gear on the line", cockpit: "Cockpit on the line"};
 var MODE_COLOR = {nose: "#facc15", cockpit: "#38bdf8", main: "#4ade80"};
 
-var S = {clock: 0, turny: 0, variant: "787-9", mode: "manual", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, tgt: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: false, lights: true, wing: false, body: true,
+var S = {clock: 0, turny: 0, variant: "787-9", mode: "manual", start: null, placing: false, gate: null, stop: null, steps: [], v: 0, tgt: 0, hint: true, userZoom: false, running: false, speed: 10, follow: true, hup: true, lights: true, wing: false, body: true,
          cx: 0, cy: 0, scale: 4, rot: 0, route: 0, target: null, path: null, runs: null, idx: 0, compare: null,
          man: null, trace: [], minM: null, key: {}};
 function P() { return PLANES[S.variant]; }
@@ -932,11 +933,19 @@ var CALLSIGN = "Blue Globe 482", TYPE_CPS = 20, GREENS_ON_S = 1.2;      // a mad
 var NATO = {A: "Alpha", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima", M: "Mike",
   N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo", S: "Sierra", T: "Tango", U: "Uniform", V: "Victor", W: "Whiskey", X: "X-ray", Y: "Yankee", Z: "Zulu"};
 var DIGITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "niner"];
-function sayRef(r) {                                    // C7 = Charlie 7, 68B = 68 Bravo
+function numWords(n) {                                  // numbers as English words: another country's voice would say them in its own language
+  n = +n;
+  var small = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+  var tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+  if (n < 20) return small[n];
+  if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? " " + small[n % 10] : "");
+  return small[Math.floor(n / 100)] + " " + (n % 100 < 10 ? "oh " + small[n % 100] : numWords(n % 100));
+}
+function sayRef(r) {                                    // C7 = Charlie seven, 68B = sixty eight Bravo
   var m = /^([A-Z]{0,2})(\d{0,3})([A-Z]{0,2})$/.exec(String(r).toUpperCase());
   if (!m) return String(r);
   function nato(t) { return t.split("").map(function (c) { return NATO[c]; }).join(" "); }
-  return [nato(m[1]), m[2], nato(m[3])].filter(Boolean).join(" ");
+  return [nato(m[1]), m[2] && numWords(m[2]), nato(m[3])].filter(Boolean).join(" ");
 }
 function sayRunway(r) {                                 // 25R = two five right
   return String(r).split("/").map(function (one) {
@@ -948,7 +957,21 @@ function sayRunway(r) {                                 // 25R = two five right
 function spoken(steps, gate) {
   var parts = steps.map(function (s) { return s.cross ? "cross runway " + sayRunway(s.ref) : (s.turn ? s.turn + " on " : "") + sayRef(s.ref); });
   parts.push((steps.length ? "to gate " : "taxi to gate ") + sayRef(gate));
-  return CALLSIGN.replace(/(\d)(\d\d)$/, "$1 $2") + ", Ground. " + parts.join(", ") + ".";
+  return CALLSIGN.replace(/\d+$/, function (n) { return numWords(n); }) + ", Ground. " + parts.join(", ") + ".";
+}
+// The voice for this airport: English as spoken there, or the country's own voice reading the English words (its
+// accent).  A device without that voice uses its usual English one.
+function accent() {
+  var code = D && el("airport").value, row = (BOOT.airports || []).filter(function (x) { return x[0] === code; })[0];
+  return (el("accent").checked && row && row[2]) || "en-US";
+}
+function voiceFor(all, want) {
+  function tag(v) { return String(v.lang).replace("_", "-").toLowerCase(); }
+  function first(list) { return list.filter(function (v) { return v.localService; })[0] || list[0]; }
+  want = want.toLowerCase();
+  var lang = want.split("-")[0], en = all.filter(function (v) { return /^en/.test(tag(v)); });
+  return first(all.filter(function (v) { return tag(v) === want; })) || (lang !== "en" && first(all.filter(function (v) { return tag(v).split("-")[0] === lang; })))
+    || first(en.filter(function (v) { return tag(v) === "en-us"; })) || first(en) || null;
 }
 function speak(text) {
   var ss = window.speechSynthesis;
@@ -956,16 +979,15 @@ function speak(text) {
   ss.cancel(); S.sayLater = null;
   if (!text || !el("voice").checked) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { S.sayLater = text; return; }    // browsers stay silent until a key or click
-  var u = new SpeechSynthesisUtterance(text), vs = ss.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
-  var pick = vs.filter(function (v) { return v.localService && /^en[-_]US/i.test(v.lang); })[0] || vs.filter(function (v) { return v.localService; })[0] || vs[0];
+  var u = new SpeechSynthesisUtterance(text), pick = voiceFor(ss.getVoices(), accent());
   if (pick) u.voice = pick;
-  u.lang = "en-US"; u.rate = 1.08;
+  u.lang = pick ? pick.lang : "en-US"; u.rate = pick && !/^en/i.test(pick.lang) ? 0.95 : 1.08;
   ss.speak(u);
 }
 function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 function guidance(st, o, dt) {
   var clr = el("clr"), dock = el("dock");
-  if (!S.gate || !S.stop) { clr.style.display = dock.style.display = "none"; return; }
+  if (!S.gate || !S.stop) { clr.style.display = dock.style.display = "none"; S.scored = null; document.body.classList.remove("scored", "docking"); return; }
   // the clearance and how far along it the plane is
   var cur = refAt(st[0], st[1]), nextI = -1, i, allowed = {};
   for (i = 0; i < S.steps.length; i++) { if (!S.steps[i].cross) allowed[S.steps[i].ref] = 1; if (!S.steps[i].done && nextI < 0) nextI = i; }
@@ -998,9 +1020,9 @@ function guidance(st, o, dt) {
   clr.className = S.offFor > 4 ? "off" : ""; clr.style.display = "block";
   var dist = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]);
   // the docking display
-  var seen = dist < 110 && Math.abs(k.lat) < 25 && k.d > -8;
+  var seen = dist < 110 && Math.abs(k.lat) < 25 && k.d > -8 && Math.abs(k.hdg) < 70;      // heading for the gate, not passing abeam it
   dock.style.display = seen ? "block" : "none"; if (!document.body.classList.contains("starting")) document.body.classList.toggle("docking", seen);
-  if (!seen) return;
+  if (!seen) { S.scored = null; document.body.classList.remove("scored"); return; }      // a new taxi, airport or plane: the Try again card goes
   var gs = S.mode === "manual" ? S.v : S.running ? (S.autoV || 0) * KT : 0, stopped = gs < 0.03;
   el("dk-type").textContent = S.variant + " · GATE " + S.gate.ref;
   var a = Math.abs(k.lat), n = a < 0.2 ? 0 : a < 1 ? 1 : a < 3 ? 2 : 3, arrows = "";
@@ -1017,10 +1039,10 @@ function guidance(st, o, dt) {
   else if (k.d > 30) txt = "";
   else txt = distText(k.d);
   dd.textContent = txt; dd.className = "dk-d " + cls;
-  el("dk-sub").textContent = k.d > 30 ? "follow the lead-in line" : fast ? GATE_MAX_KT + " kt or less at the gate" : n ? "steer " + (k.lat > 0 ? "right" : "left") + " · " + a.toFixed(1) + " m" : k.d > 0.05 ? "metres to stop" : "";
+  el("dk-sub").textContent = k.d > 30 ? "follow the lead-in line" : fast ? GATE_MAX_KT + " kt or less at the gate" : n ? "steer " + (k.lat > 0 ? "right" : "left") + " · " + a.toFixed(1) + " m" : k.d > 0.05 ? (stopped && k.d < 5 && S.mode === "manual" ? "not there yet · keep going" : "metres to stop") : "";
   // the result, once you have stopped at the gate yourself
   var res = el("dk-res");
-  if (S.mode === "manual" && stopped && S.moved > 20 && k.d < 3 && !S.scored) {
+  if (S.mode === "manual" && stopped && S.moved > 20 && k.d <= 0.05 && !S.scored) {      // only once the display says OK (or TOO FAR): stopped short is not done
     var route = S.steps.every(function (s) { return s.done; }) && !S.offEver;
     var g = grade(k, route);
     S.scored = '<div class="dk-grade"><b>' + g.total + '</b><i style="color:' + g.color + '">' + g.letter + "</i></div>" +
@@ -1031,7 +1053,7 @@ function guidance(st, o, dt) {
       (S.offN ? " · main gear " + (S.offSum / S.offN).toFixed(1) + " m off the centre line on average" : "") +
       (S.fastGate > 0.3 ? "<br>Over " + GATE_MAX_KT + " kt at the gate for " + S.fastGate.toFixed(0) + " s" : "") + "</small>";
   }
-  if (S.scored && (!stopped || S.mode !== "manual")) S.scored = S.mode === "manual" && k.d < 3 ? S.scored : null;
+  if (S.scored && (!stopped || S.mode !== "manual")) S.scored = S.mode === "manual" && k.d <= 0.05 ? S.scored : null;
   if (S.scored && !stopped) S.scored = null;
   res.style.display = S.scored ? "block" : "none";
   document.body.classList.toggle("scored", !!S.scored);
@@ -1300,6 +1322,7 @@ function build() {
   ts.addEventListener("pointerdown", function (e) { ts.setPointerCapture(e.pointerId); S.drag = true; S.tilShown = true; tillerHint(false); steer(e); });
   ts.addEventListener("pointermove", function (e) { if (S.drag) steer(e); });
   ts.addEventListener("pointerup", function () { S.drag = false; if (Math.abs(S.man[3]) < 2.5 * DEG) S.man[3] = 0; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
+  if (window.speechSynthesis) window.speechSynthesis.getVoices();      // some browsers only list their voices after being asked once
   el("voice").onchange = function () { if (!this.checked) speak(""); };
   ["keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { if (S.sayLater) setTimeout(function () { if (S.sayLater) speak(S.sayLater); }, 0); }); });
   function pause(on) { S.paused = on; S.held = null; document.body.classList.toggle("paused", on); }
@@ -1354,19 +1377,42 @@ var lastT = 0;
 // route), closest on the lead-in line.  A zoom by hand switches it off until the centre button or a new start.
 var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15;      // W or S held: after a pause, a knot every so often
 var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 8.5, ZOOM_STOP = 12.5, GATE_VIEW_M = 170, AHEAD_M = 110;
+var ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.16;
+// Where the cleared route turns: for each point its distance along the route and whether the route is turning there.
+function turnsOf(path) {
+  if (path.zs) return path.zs;
+  var p = path.pts, n = p.length, s = [0], turn = [], i, j, k;
+  for (i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  function hd(a, b) { return Math.atan2(p[b][1] - p[a][1], p[b][0] - p[a][0]); }
+  for (i = 0; i < n; i++) {
+    for (j = i; j > 0 && s[i] - s[j] < 12; j--) {}
+    for (k = i; k < n - 1 && s[k] - s[i] < 12; k++) {}
+    var d = j < i && k > i ? hd(i, k) - hd(j, i) : 0;
+    turn.push(Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) > TURN_DEG * DEG);
+  }
+  return (path.zs = {s: s, turn: turn});
+}
 function autoZoom(st, dt) {
   if (document.body.classList.contains("starting")) { S.scale += (START_PAGE_ZOOM - S.scale) * Math.min(1, dt * 2); return; }     // the airport, behind the start page
   if (S.userZoom) return;
-  // one zoom for the whole taxi, wide enough to see the next turn; closer only on the lead-in line
-  var want = driveZoom();
+  // out on a straight, far enough to see the next turn of the route; in for the turn; closest on the lead-in line
+  var f = W < 760 ? 0.6 : 1, want = driveZoom();
+  if (S.path && S.path.pts.length > 2) {
+    var z = turnsOf(S.path), at = Math.min(S.at || 0, z.s.length - 1), i = at, n = z.s.length;
+    while (i < n && !z.turn[i]) i++;
+    var next = (i < n ? z.s[i] : z.s[n - 1]) - z.s[at];
+    if (next < TURN_SOON_M && i < n) want = ZOOM_TURN * f;
+    else want = Math.max(ZOOM_OUT * f, Math.min(driveZoom(), (H * (0.5 + (S.hup ? AHEAD_SHARE : 0)) - 90) / (next + 30)));
+  }
+  if (S.mode === "manual" && Math.abs(S.man[3]) > STEER_ZOOM_DEG * DEG) want = Math.max(want, ZOOM_TURN * f);
   if (S.stop) { var g = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]); if (g < GATE_VIEW_M) want = g < 60 ? ZOOM_STOP : ZOOM_GATE; }
-  S.scale += (want - S.scale) * Math.min(1, dt * 0.9);
+  S.scale += (want - S.scale) * Math.min(1, dt * (want > S.scale ? 1.1 : 0.7));
 }
 var OVERVIEW_S = 3.5, OVERVIEW_IN_S = 1.1, OVERVIEW_OUT_S = 1.4;
 // The first look at an exercise: the view pulls back to show the whole cleared route, holds, then comes down to the plane.
 // Setting a speed, or a zoom by hand, ends it early.
 function overview(st, dt) {
-  var o = S.over; if (!o || !S.path || S.hup) { S.over = null; return false; }
+  var o = S.over; S.overE = 0; if (!o || !S.path) { S.over = null; return false; }
   if (!o.box) {
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     S.path.pts.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
@@ -1377,7 +1423,7 @@ function overview(st, dt) {
   if (S.tgt > 0 || S.userZoom || S.mode !== "manual") o.hold = 0;
   if (o.hold > 0) { if (o.w < 1) o.w = Math.min(1, o.w + dt / OVERVIEW_IN_S); else o.hold -= dt; }
   else { o.w -= dt / OVERVIEW_OUT_S; if (o.w <= 0) { S.over = null; return false; } }
-  var e = o.w * o.w * (3 - 2 * o.w);
+  var e = o.w * o.w * (3 - 2 * o.w); S.overE = e;
   S.cx += (o.box.x - S.cx) * e; S.cy += (o.box.y - S.cy) * e;
   if (!S.userZoom) S.scale = Math.exp(Math.log(driveZoom()) * (1 - e) + Math.log(o.box.s) * e);
   return true;
@@ -1396,8 +1442,10 @@ function frame(t) {
   if (S.path) { var gp = S.path.pts, gb = 1e9, ga = S.at || 0; for (var gi = 0; gi < gp.length; gi += 2) { var gd = (gp[gi][0] - st[0]) * (gp[gi][0] - st[0]) + (gp[gi][1] - st[1]) * (gp[gi][1] - st[1]); if (gd < gb) { gb = gd; ga = gi; } } S.at = gb < 3600 ? Math.max(S.at || 0, ga) : (S.at || 0); }
   el("bs-v").textContent = Math.round(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0) / KT);
   el("bs-set").textContent = S.mode === "manual" ? "set " + S.tgt + " kt · W / S" : "";
-  if (S.follow) { var mid = P().wb / 2; S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid; if (document.body.classList.contains("starting") || !overview(st, dt)) autoZoom(st, dt); }
-  if (S.hup) S.rot = st[2] - Math.PI / 2;
+  if (S.follow) { var mid = P().wb / 2 - (S.hup && !document.body.classList.contains("starting") ? H * AHEAD_SHARE / S.scale : 0); S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;      // nose up: the plane sits below the middle, more of the way ahead in view
+    if (document.body.classList.contains("starting") || !overview(st, dt)) autoZoom(st, dt); }
+  if (document.body.classList.contains("starting")) S.rot = 0;
+  else if (S.hup) { var up = st[2] - Math.PI / 2; S.rot = Math.atan2(Math.sin(up), Math.cos(up)) * (1 - (S.over ? S.overE || 0 : 0)); }      // north up for the look at the whole route
   else {
     // in the gate area the map turns so the plane's nose points up the screen; north up again elsewhere
     var near = S.stop && document.body.classList.contains("docking");      // as soon as the docking display shows
