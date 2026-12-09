@@ -591,7 +591,7 @@ function joinFor(st, hdg, gate) {
 function makePath() {
   var st = [S.start.x, S.start.y], hdg = S.start.h * DEG, gate = S.gate;
   var target = gate ? gate.p[0] : S.target || (D.routes && D.routes[S.route] && D.routes[S.route].to);
-  S.path = null; S.stop = null; S.steps = []; EXTRA = [];
+  S.path = null; S.stop = null; S.linedUp = false; S.steps = []; EXTRA = [];
   if (!target) return;
   var way = null, join = null;
   if (gate) {
@@ -834,10 +834,20 @@ function draw() {
   }
   if (S.path && S.hint) {                               // green centre line lights along the cleared route, lit ahead of the plane
     var gp = S.path.pts, every = Math.round(GREEN_EVERY_M / STEP), gr = Math.max(0.45, px(2.4));
-    for (var gi = Math.ceil(((S.at || 0) + 6 / STEP) / every) * every; gi < gp.length * (S.lit == null ? 1 : S.lit); gi += every) {
+    var near = S.stop ? Math.max(1, Math.round(GREEN_GATE_EVERY_M / STEP)) : every, from = S.stop && S.scale > 2.2 ? gp.length - Math.round(GREEN_GATE_M / STEP) : gp.length;      // closer together on the way in to the gate, so they are seen going by
+    for (var gi = Math.ceil(((S.at || 0) + 6 / STEP) / every) * every; gi < gp.length * (S.lit == null ? 1 : S.lit); gi += gi >= from ? near : every) {
+      if (gi >= from) gr = Math.max(0.3, px(2.4) * 0.8);
+      if (S.stop && (S.stop.x - gp[gi][0]) * S.stop.ux + (S.stop.y - gp[gi][1]) * S.stop.uy < 0.5) break;      // none past the stop line
       cx.fillStyle = "rgba(61,255,140,.3)"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr * 1.9, 0, 7); cx.fill();
       cx.fillStyle = "#52ff9a"; cx.beginPath(); cx.arc(gp[gi][0], gp[gi][1], gr, 0, 7); cx.fill();
     }
+  }
+  if (S.stop && S.gate) {                               // the red stop line: the nose tire parks on it
+    var sw = STOP_LINE_M / 2, sx = -S.stop.uy * sw, sy = S.stop.ux * sw;
+    cx.lineCap = "butt"; cx.strokeStyle = "rgba(255,60,60,.35)"; cx.lineWidth = Math.max(0.5, px(7));
+    cx.beginPath(); cx.moveTo(S.stop.x - sx, S.stop.y - sy); cx.lineTo(S.stop.x + sx, S.stop.y + sy); cx.stroke();
+    cx.strokeStyle = "#ff3b3b"; cx.lineWidth = Math.max(0.3, Math.min(0.45, px(3.5)));
+    cx.beginPath(); cx.moveTo(S.stop.x - sx, S.stop.y - sy); cx.lineTo(S.stop.x + sx, S.stop.y + sy); cx.stroke();
   }
   if (S.lights && S.scale > 0.6) {
     var r = Math.max(0.35, px(1.8)); cx.fillStyle = "#4f8dff";
@@ -1088,7 +1098,7 @@ function guidance(st, o, dt) {
   var a = Math.abs(k.lat), n = a < 0.2 ? 0 : a < 1 ? 1 : a < 3 ? 2 : 3, arrows = "";
   for (i = 0; i < n; i++) arrows += k.lat > 0 ? "▶" : "◀";
   // the arrow sits on the side the plane is off to and points at the line, never away from it
-  el("dk-lat").textContent = n ? (k.lat > 0 ? arrows + " │" : "│ " + arrows) : "▲ │ ▲";
+  el("dk-lat").textContent = n ? (k.lat > 0 ? arrows + " │" : "│ " + arrows) : "│";
   var fast = gs > (GATE_MAX_KT + 0.4) * KT && k.d > 0.05;
   el("dk-spd").textContent = Math.round(gs / KT) + " kt";
   el("dk-fast").className = "dk-fast" + (fast ? " on" : "");
@@ -1458,10 +1468,10 @@ function build() {
 var lastT = 0;
 // The view follows the plane and sizes itself: wide on a straight, closer in a turn (or just before one on the
 // route), closest on the lead-in line.  A zoom by hand switches it off until the centre button or a new start.
-var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15;      // W or S held: after a pause, a knot every so often
+var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15, GREEN_GATE_EVERY_M = 3, GREEN_GATE_M = 120, STOP_LINE_M = 7;      // W or S held: after a pause, a knot every so often
 var PHONE_GATE_ZOOM = 0.5;      // phones: wider at the gate, so the lead-in line ahead shows beside the docking display
-var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 8.5, ZOOM_STOP = 12.5, GATE_VIEW_M = 170, AHEAD_M = 110;
-var ZOOM_IN_RATE = 0.4, ZOOM_OUT_RATE = 0.6, ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.16;
+var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 10, ZOOM_STOP = 14, GATE_VIEW_M = 170, GATE_LINED_UP_DEG = 10, GATE_LINED_UP_M = 12, AHEAD_M = 110;
+var ZOOM_IN_RATE = 0.4, ZOOM_OUT_RATE = 0.6, ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.16, GATE_AHEAD_SHARE = 0.22;
 // Where the cleared route turns: for each point its distance along the route and whether the route is turning there.
 function turnsOf(path) {
   if (path.zs) return path.zs;
@@ -1479,17 +1489,15 @@ function turnsOf(path) {
 function autoZoom(st, dt) {
   if (document.body.classList.contains("starting")) { S.scale += (START_PAGE_ZOOM - S.scale) * Math.min(1, dt * 2); return; }     // the airport, behind the start page
   if (S.userZoom) return;
-  // out on a straight, far enough to see the next turn of the route; in for the turn; closest on the lead-in line
-  var f = W < 760 ? 0.6 : 1, want = driveZoom();
-  if (S.path && S.path.pts.length > 2) {
-    var z = turnsOf(S.path), at = Math.min(S.at || 0, z.s.length - 1), i = at, n = z.s.length;
-    while (i < n && !z.turn[i]) i++;
-    var next = (i < n ? z.s[i] : z.s[n - 1]) - z.s[at];
-    if (next < TURN_SOON_M && i < n) want = ZOOM_TURN * f;
-    else want = Math.max(ZOOM_OUT * f, Math.min(driveZoom(), (H * (0.5 + (S.hup ? AHEAD_SHARE : 0)) - 90) / (next + 30)));
-  }
-  if (S.mode === "manual" && Math.abs(S.man[3]) > STEER_ZOOM_DEG * DEG) want = Math.max(want, ZOOM_TURN * f);
-  if (S.stop) { var g = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]); if (g < GATE_VIEW_M) want = (g < 60 ? ZOOM_STOP : ZOOM_GATE) * (S.touch && W < 760 ? PHONE_GATE_ZOOM : 1); }
+  // one scale for the whole taxi (the zoom that followed the route went in and out for no clear reason); closer only on the
+  // way in to the gate, once the plane is lined up with the lead-in line, and it stays in until the plane leaves the gate area
+  var want = driveZoom();
+  if (S.stop) {
+    var g = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]), k = docking(st);
+    if (g >= GATE_VIEW_M) S.linedUp = false;
+    else if (Math.abs(k.hdg) < GATE_LINED_UP_DEG && Math.abs(k.lat) < GATE_LINED_UP_M) S.linedUp = true;
+    if (S.linedUp) want = (g < 45 ? ZOOM_STOP : ZOOM_GATE) * (S.touch && W < 760 ? PHONE_GATE_ZOOM : 1);
+  } else S.linedUp = false;
   S.scale += (want - S.scale) * Math.min(1, dt * (want > S.scale ? ZOOM_IN_RATE : ZOOM_OUT_RATE));
 }
 var OVERVIEW_S = 6, OVERVIEW_IN_S = 1.1, OVERVIEW_OUT_S = 3;
@@ -1500,10 +1508,17 @@ function overview(st, dt) {
   if (!o.box) {
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     S.path.pts.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
-    var side = W < 760 ? 30 : 350;
-    var tall = H > 640, room = tall ? H - 420 : Math.max(120, H - 150);      // clear of the banner above and the keys below; a phone on its side has no room to spare (the scale came out negative there and the map never came back)
-    var sc = Math.max(0.05, Math.min(driveZoom(), (W - 2 * side) / Math.max(x1 - x0, 50), room / Math.max(y1 - y0, 50)));
-    o.box = {x: (x0 + x1) / 2, y: (y0 + y1) / 2 - (tall ? 70 : 20) / sc, s: sc};
+    // fitted into the part of the screen with nothing over it: beside the right-hand boxes or between the top and bottom
+    // ones, whichever shows the route larger (the readout at the top right used to sit over the plane's starting place)
+    var vis = function (id) { var e = el(id), r = e && e.getBoundingClientRect(); return r && r.width > 4 && r.height > 4 ? r : null; };
+    var pn = vis("panel"), hu = vis("hud"), ti = vis("tiller"), ks = vis("keys"), bs = vis("bigspd"), zm = vis("zoom");
+    var L = pn && pn.width < W * 0.6 ? pn.right : 0, top = Math.min(H * 0.4, Math.max(150, (vis("clr") || {bottom: 0}).bottom)), bot = Math.min(ks ? ks.top : H, bs && bs.top > H / 2 ? bs.top : H);
+    var pad = 22, pl = 25, dx = Math.max(x1 - x0 + 2 * pl, 50), dy = Math.max(y1 - y0 + 2 * pl, 50);      // room for the plane itself round the route
+    var cand = [[L, top, Math.min(hu ? hu.left : W, ti ? ti.left : W, zm && zm.left > W / 2 ? zm.left : W), bot],
+                [L, Math.max(top, hu ? hu.bottom : 0), W, Math.min(bot, ti ? ti.top : H)]], best = null;
+    cand.forEach(function (c) { var s2 = Math.min((c[2] - c[0] - 2 * pad) / dx, (c[3] - c[1] - 2 * pad) / dy); if (!best || s2 > best.s) best = {s: s2, c: c}; });
+    var sc = Math.max(0.05, Math.min(driveZoom(), best.s)), vc = viewCentre(), fc = best.c;
+    o.box = {x: (x0 + x1) / 2 - ((fc[0] + fc[2]) / 2 - vc[0]) / sc, y: (y0 + y1) / 2 + ((fc[1] + fc[3]) / 2 - vc[1]) / sc, s: sc};
   }
   if (S.tgt > 0 || S.userZoom || S.mode !== "manual") o.hold = 0;
   if (o.hold > 0 && (S.typed != null || S.talking > S.clock)) o.hold = Math.max(o.hold, OVERVIEW_AFTER_S);      // the whole route stays up until the clearance has been typed and read out
@@ -1545,7 +1560,8 @@ function frame(t) {
   el("bs-v").textContent = Math.round(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0) / KT);
   el("bigspd").className = tooFast(st) ? "slow" : "";
   el("bs-set").textContent = S.mode !== "manual" ? "" : S.autoSpd ? "auto speed · you steer" : "set " + S.tgt + " kt · W / S";
-  if (S.follow) { var mid = P().wb / 2 - (S.hup && !document.body.classList.contains("starting") ? H * AHEAD_SHARE / S.scale : 0); S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;
+  if (S.follow) { S.gateE = Math.max(0, Math.min(1, (S.gateE || 0) + (S.linedUp && S.stop && !S.userZoom ? dt : -dt) / 1.5));      // lined up for the gate: the nose gear low on the screen, so the stop line ahead is in view
+    var ge = S.gateE * S.gateE * (3 - 2 * S.gateE), mid = P().wb / 2 * (1 - ge) - (S.hup && !document.body.classList.contains("starting") ? H * (AHEAD_SHARE + (GATE_AHEAD_SHARE - AHEAD_SHARE) * ge) / S.scale : 0); S.cx = st[0] - Math.cos(st[2]) * mid; S.cy = st[1] - Math.sin(st[2]) * mid;
     if (S.touch && S.hup && S.mode === "manual" && !document.body.classList.contains("starting")) { var shp = (W < 760 && document.body.classList.contains("docking") ? AUTO_SHIFT_DOCK_PX : AUTO_SHIFT_PX) / S.scale; S.cx += Math.sin(st[2]) * shp * AUTO_SIDE; S.cy -= Math.cos(st[2]) * shp * AUTO_SIDE; }      // the plane a little left, clear of the tiller
       // nose up: the plane sits below the middle, more of the way ahead in view
     if (document.body.classList.contains("starting") || !overview(st, dt)) autoZoom(st, dt); }
