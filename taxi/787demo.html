@@ -59,9 +59,9 @@ body.docking #clr{display:none !important}
 #bigspd{position:fixed;left:334px;bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 18px 8px;text-align:center;z-index:3;min-width:150px}
 #bigspd b{font-size:60px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}#bigspd u{text-decoration:none;font-size:20px;color:var(--mute);margin-left:5px}#bigspd span{display:block;font-size:13px;color:var(--chock);min-height:17px}
 body.starting #bigspd{display:none}
-#bs-mode{display:none;margin:5px auto 1px;background:#1c2947;color:#fff;border:1px solid var(--chock);border-radius:8px;padding:5px 10px;font:600 12.5px/1.2 inherit;font-family:inherit;cursor:pointer}#bs-mode:hover{background:var(--chock);color:#14213D}#bs-mode kbd{font-size:11px;padding:0 5px;margin-left:3px}
+#bs-mode{white-space:nowrap;display:none;margin:5px auto 1px;background:#1c2947;color:#fff;border:1px solid var(--chock);border-radius:8px;padding:5px 10px;font:600 12.5px/1.2 inherit;font-family:inherit;cursor:pointer}#bs-mode:hover{background:var(--chock);color:#14213D}#bs-mode kbd{font-size:11px;padding:0 5px;margin-left:3px}
 #bigspd i{display:none;font-style:normal;font-size:22px;font-weight:800;letter-spacing:1px;color:#ff3b30;margin-top:2px}
-#bigspd.slow{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}#bigspd.slow b{color:#ff3b30}#bigspd.slow i{display:block;animation:dkflash .5s steps(1) infinite}
+#bigspd.slow{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}#bigspd.slow b{color:#ff3b30}#bigspd.slow #bs-mode{display:none !important}#bigspd.slow i{display:block;animation:dkflash .5s steps(1) infinite}
 #clr .caret{display:inline-block;width:9px;height:19px;background:var(--chock);margin-left:2px;vertical-align:-3px;animation:caret .5s steps(1) infinite}@keyframes caret{50%{opacity:0}}
 #paused{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(11,18,36,.94);border:2px solid var(--chock);border-radius:14px;padding:18px 34px;text-align:center;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #paused b{display:block;font-size:34px;letter-spacing:4px;color:var(--chock)}#paused span{font-size:14px;color:var(--mute)}
@@ -134,8 +134,19 @@ kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monos
 #keys kbd{min-width:0;height:32px;line-height:28px;font-size:15px;padding:0 8px;transition:background .08s}
 #keys kbd.on{background:var(--chock);color:#14213D;border-color:var(--chock)}
 #keys .kt{font-size:13.5px;line-height:1.75;color:#cfd7e6;white-space:nowrap}#keys .kt b{color:#fff}#keys .kt span{color:var(--mute);font-size:12px;margin-left:4px}
-#keys.big{transform:translateX(-50%) scale(1.08);border-color:var(--chock);box-shadow:0 0 0 3px rgba(242,183,5,.18)}
-@media (max-width:1240px),(pointer:coarse){#keys{display:none !important}}
+#keys.big{border-color:var(--chock)}
+#keys{padding:7px 12px 6px;gap:2px}#keys .kb{grid-template-columns:repeat(3,58px);gap:3px}#keys .kb div{gap:0}#keys .kb kbd{width:30px;height:26px;line-height:22px;font-size:13px}#keys .kb em{font-size:10.5px;color:#cfd7e6}#keys .kb .sp kbd{width:96px;font-size:11px}#keys > span{font-size:10.5px !important;max-width:230px !important;line-height:1.35 !important}
+@media (max-width:760px),(pointer:coarse){#keys{display:none !important}}
+/* a computer: only the corners hold boxes. Speed top left, the clearance under it (small once read), the keys bottom left */
+@media (min-width:761px){
+html:not(.autospd) #bigspd{top:14px;bottom:auto;width:236px;box-sizing:border-box}
+html:not(.autospd) #clr{top:150px;width:236px;max-width:236px;box-sizing:border-box;font-size:18px;padding:9px 14px;transition:font-size .5s,padding .5s,opacity .5s}
+html:not(.autospd) #clr.quiet{font-size:12.5px;padding:6px 10px;border-width:1px;border-left-width:4px;box-shadow:none;opacity:.85}
+html:not(.autospd) body.docking #bigspd{display:none}
+html:not(.autospd) #keys{left:334px;transform:none}
+}
+html:not(.d787) #hud{display:none !important}html.d787 .notd{display:none}#brand small{font-size:10.5px;color:var(--mute);font-weight:400}@media (max-width:900px){.notd{display:none}
+}
 html.autospd #tiller{background:none;border:0;padding:0;width:210px;right:8px;bottom:44px}
 html.autospd #tiller .row,html.autospd #tiller .thr,html.autospd #tiller #brk,html.autospd #tiller .keys{display:none !important}html.autospd #tilhint{width:200px;text-align:center;font-size:16px}html.autospd #tilhint:after{right:76px}#tilhint .tch{display:none}html.autospd #tilhint .tch{display:block}html.autospd #tilhint .key{display:none}html.autospd #tiller.hint svg{animation:tilglow2 1s ease-in-out infinite}
 @keyframes tilglow2{50%{filter:drop-shadow(0 0 14px #F2B705)}}
@@ -197,17 +208,18 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
       </div>
     </div>
 
+    <h2>Run</h2>
+    <div class="seg"><button class="go" id="go">▶ Taxi</button><button id="reset">Reset</button></div>
+    <div class="row" id="spdrow" style="margin-top:8px"><span>Speed</span><input type="range" id="spd" min="0" max="30" step="1" value="10"><b id="spdv">10 kt</b></div>
+    <div class="seg only787" style="margin-top:8px"><button id="cmp">Compare all three auto modes</button></div>
+    <div id="cmpout"></div>
+
     <h2 class="nod">Where</h2>
     <select id="route" class="nod"></select>
     <p class="note nod" id="routenote"></p>
     <select id="gate" class="nod" style="margin-top:8px"></select>
     <div class="seg nod" style="margin-top:8px"><button id="place">Move the plane</button><button id="flip">Alternate taxi path</button></div>
 
-    <h2>Run</h2>
-    <div class="seg"><button class="go" id="go">▶ Taxi</button><button id="reset">Reset</button></div>
-    <div class="row" id="spdrow" style="margin-top:8px"><span>Speed</span><input type="range" id="spd" min="0" max="30" step="1" value="10"><b id="spdv">10 kt</b></div>
-    <div class="seg only787" style="margin-top:8px"><button id="cmp">Compare all three auto modes</button></div>
-    <div id="cmpout"></div>
 
     <h2>Show</h2>
     <label class="chk"><input type="checkbox" id="follow" checked> Follow the plane</label>
@@ -265,7 +277,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
   </div>
 </div>
-<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute);max-width:340px;text-align:center;line-height:1.45"><span class="spdtxt">W / S: 1 knot a press, or hold · </span>A / D: hold to turn the tiller (or drag it) · <span class="thrtxt">T: speed automatic / manual · </span>P pauses</span></div>
+<div id="keys" class="big"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span style="font-size:11.5px;color:var(--mute);max-width:340px;text-align:center;line-height:1.45">Hold a key · <span class="thrtxt">T: auto / manual speed · </span>P pauses</span></div>
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="paused"><b>PAUSED</b><span>Press P to carry on</span></div>
@@ -291,7 +303,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
   <button id="brk">STOP</button>
   <div class="keys"><span class="spdtxt"><kbd>W</kbd> faster · <kbd>S</kbd> slower, 1 kt a press<br></span><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> hold to turn the tiller, let go to centre · <kbd>Space</kbd> stop</div>
 </div>
-<a id="brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
+<a id="brand" href="https://chockwise.com" target="_blank" rel="noopener"><small class="notd">For illustration only · not for training or operational use · </small>Powered by <b>Chockwise</b></a>
 
 <script>
 "use strict";
@@ -649,7 +661,7 @@ function grade(k, route) {
           color: total >= 90 ? "#4ade80" : total >= 80 ? "#a3e635" : total >= 70 ? "#facc15" : total >= 60 ? "#fb923c" : "#ff3b30"};
 }
 // Phones and tablets: the speed is automatic and the tiller is the only control (Todd).
-var AUTO_SIDE = 1, AUTO_KT = 15, AUTO_TURN_KT = 8, AUTO_GATE_KT = 5, AUTO_LAST_KT = 1, AUTO_LAST_M = 2, AUTO_EASE_M = 6, AUTO_GATE_M = 70, AUTO_TURN_AHEAD_M = 30, AUTO_SHIFT_PX = 60, AUTO_SHIFT_DOCK_PX = 85;
+var AUTO_STEER_DEG = 6, AUTO_SIDE = 1, AUTO_KT = 15, AUTO_TURN_KT = 8, AUTO_GATE_KT = 5, AUTO_LAST_KT = 1, AUTO_LAST_M = 2, AUTO_EASE_M = 6, AUTO_GATE_M = 70, AUTO_TURN_AHEAD_M = 30, AUTO_SHIFT_PX = 60, AUTO_SHIFT_DOCK_PX = 85;
 function autoKt(st) {
   if (S.scored || S.over || S.typed != null || S.talking > S.clock || document.body.classList.contains("starting")) return 0;      // waits for the clearance
   var kt = AUTO_KT;
@@ -745,7 +757,7 @@ function current() {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + dth * f, a[3] + (b[3] - a[3]) * f];
 }
 function reset(keepCompare) {
-  S.running = false; S.idx = 0; S.trace = []; S.turny = 0; S.at = 0; S.held = null; S.minM = null; S.offSum = 0; S.offN = 0; S.fastGate = 0; S.v = 0; S.tgt = 0; S.scored = null; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0;
+  S.running = false; S.idx = 0; S.trace = []; S.turny = 0; S.at = 0; S.held = null; S.minM = null; S.offSum = 0; S.offN = 0; S.fastGate = 0; S.v = 0; S.tgt = 0; S.scored = null; S.autoV = 0; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0;
   S.man = [S.start.x, S.start.y, S.start.h * DEG, 0];
   if (!keepCompare) { S.compare = null; el("cmpout").innerHTML = ""; }
   makePath();
@@ -794,7 +806,12 @@ function tick(dt) {
     st[0] += Math.cos(mv) * v * dt; st[1] += Math.sin(mv) * v * dt; st[2] -= v * Math.sin(st[3]) / p.wb * dt;
   } else if (S.running && S.runs) {
     var left = (S.runs.length - 1 - S.idx) * STEP, sp = S.speed;
+    if (S.autoSpd && BOOT.show !== "787") {             // automatic thrust: slows for the turns, as when you steer
+      var i0 = Math.floor(S.idx), i1 = Math.min(S.runs.length - 1, i0 + Math.round(AUTO_TURN_AHEAD_M / STEP));
+      for (var ti = i0; ti <= i1; ti += 2) if (Math.abs(S.runs[ti][3]) > AUTO_STEER_DEG * DEG) { sp = Math.min(sp, AUTO_TURN_KT); break; }
+    }
     if (S.stop) sp = Math.min(sp, left < 6 ? 2 : left < 40 ? 5 : sp);   // slow into the gate
+    if (S.autoSpd && BOOT.show !== "787") { var cur = S.autoV || 0; sp = cur + Math.max(-4 * dt, Math.min(2.5 * dt, sp - cur)); if (sp < 1) sp = 1; }
     S.autoV = sp;
     S.idx += sp * KT * dt / STEP;
     if (S.idx >= S.runs.length - 1) { S.idx = S.runs.length - 1; S.running = false; ui(); }
@@ -1158,7 +1175,7 @@ function ui() {
   el("sw-steer-h").innerHTML = auto ? "It taxis itself with the main gear on the line. Press Taxi below." : S.touch ? "Drag the tiller" : "<kbd>A</kbd> <kbd>D</kbd> or drag the tiller";
   el("sw-thr-h").innerHTML = S.autoSpd ? "Switch any time, or press <kbd>T</kbd>" : "<kbd>W</kbd> faster · <kbd>S</kbd> slower · <kbd>Space</kbd> stop · <kbd>T</kbd> switches back";
   var bm = el("bs-mode"); bm.style.display = auto || S.touch || BOOT.show === "787" ? "none" : "block";
-  bm.innerHTML = S.autoSpd ? "Control the speed myself <kbd>T</kbd>" : "Back to automatic speed <kbd>T</kbd>";
+  bm.innerHTML = S.autoSpd ? "Set the speed myself <kbd>T</kbd>" : "Automatic speed <kbd>T</kbd>";
   el("autos").hidden = BOOT.show !== "787";
   el("keys").style.display = auto ? "none" : "";
   el("go").textContent = S.running ? "❚❚ Pause" : "▶ Taxi";
@@ -1517,7 +1534,7 @@ var lastT = 0;
 var HOLD_AFTER_S = 0.4, HOLD_EVERY_S = 0.13, GREEN_EVERY_M = 15, GREEN_GATE_EVERY_M = 3, GREEN_GATE_M = 120, STOP_LINE_M = 7;      // W or S held: after a pause, a knot every so often
 var PHONE_GATE_ZOOM = 0.5;      // phones: wider at the gate, so the lead-in line ahead shows beside the docking display
 var START_PAGE_ZOOM = 0.9, DRIVE_ZOOM = 3, ZOOM_GATE = 10, ZOOM_STOP = 14, GATE_VIEW_M = 170, GATE_LINED_UP_DEG = 10, GATE_LINED_UP_M = 12, AHEAD_M = 110;
-var ZOOM_IN_RATE = 0.4, ZOOM_OUT_RATE = 0.6, ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.16, GATE_AHEAD_SHARE = 0.22;
+var ZOOM_IN_RATE = 0.4, ZOOM_OUT_RATE = 0.6, ZOOM_OUT = 1.3, ZOOM_TURN = 4.2, TURN_SOON_M = 35, TURN_DEG = 12, STEER_ZOOM_DEG = 10, AHEAD_SHARE = 0.05, GATE_AHEAD_SHARE = 0.22;
 // Where the cleared route turns: for each point its distance along the route and whether the route is turning there.
 function turnsOf(path) {
   if (path.zs) return path.zs;
@@ -1624,6 +1641,8 @@ function frame(t) {
   if (S.mode === "manual") {
     el("tgtv").textContent = S.tgt + " kt";
     el("keys").className = S.moved > 40 ? "" : "big";
+    el("clr").classList.toggle("quiet", S.typed == null && !S.over && S.moved > 15);
+    if (!S.touch && innerWidth > 760) { var bb = el("bigspd").getBoundingClientRect(); el("clr").style.top = (bb.height ? bb.bottom + 8 : 14) + "px"; }
   }
   draw(); readout(o, st);
   requestAnimationFrame(frame);
