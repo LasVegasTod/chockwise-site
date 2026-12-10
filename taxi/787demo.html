@@ -103,7 +103,7 @@ body.starting #again,body.starting #paused{display:none !important}
 .st-card select,.st-card input{font:inherit;color:var(--ink);background:#1c2947;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
 .st-card select[size]{margin-top:6px;padding:4px}
 .st-card select[size] option{padding:4px 6px;border-radius:5px}
-#st-apline{display:flex;align-items:baseline;gap:10px;font-size:16px}#st-change{font-size:12.5px;color:var(--chock)}
+html.oneap #airport,html.oneap #airport-h{display:none}#st-apline{display:flex;align-items:baseline;gap:10px;font-size:16px}#st-change{font-size:12.5px;color:var(--chock)}
 .st-go{display:flex;gap:8px;margin-top:16px}.st-go button{flex:1;padding:11px 10px;font-size:15px}
 .st-keys{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:#cfd7e6}
 .st-card label.chk{display:flex;text-transform:none;letter-spacing:0;font-size:13px;color:#cfd7e6}.st-card label.chk input{width:auto}
@@ -190,7 +190,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
   <header><div class="ph">Airplane Taxi <span>Simulator</span> <a href="#" id="tostart" class="nod">‹ start page</a></div><div class="sub" id="sub">Loading…</div></header>
   <div id="scroll">
     <p class="note" id="d787" hidden>One turn at Los Angeles, taxiway C onto C7 then B, in the 787-8, -9 and -10. Put the <b>cockpit</b> or the <b>nose gear</b> on the centre line and the main gear cuts inside the turn, further the longer the airplane. <b>Main gear centred</b> shows how far past the line the nose has to go: the oversteer. Press Taxi to watch each one; the table compares all three.</p>
-    <h2 class="nod">Airport</h2>
+    <h2 class="nod" id="airport-h">Airport</h2>
     <select id="airport" class="nod"></select>
     <h2>Aircraft</h2>
     <select id="plane"></select>
@@ -276,7 +276,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <label class="chk" id="st-ownrow" style="margin-top:8px"><input type="checkbox" id="st-own"> I'll control the speed myself (W faster, S slower)</label>
     <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span><span class="spdtxt">W and S change the speed 1 knot a press, or hold them (0 is stopped). </span>Hold A or D to turn the tiller; let go and it centres itself. <kbd>F</kbd> full screen.</span></div>
     <details class="st-about"><summary>About this airplane taxi simulator</summary>
-      <p>This is a free-to-play-in-your-browser airplane taxi simulator and game built on real airport taxiway centre lines from OpenStreetMap. Choose an airport from the menu and an airliner from the list (Boeing 737, 747, 757, 767, 777 and 787; Airbus A220, A320, A321, A330, A350 and A380; Embraer E175; CRJ-900), then drive it yourself with the tiller or watch it taxi in auto mode. The tracks behind the plane show where the cockpit, nose gear and main gear tires go, so you can see oversteer: the nose has to go past the line for the main gear to stay on it. Jet bridges at the gates are drawn by us for effect and are not the airport's own. For illustration only. Not for training or operational use. Map data © OpenStreetMap contributors.</p>
+      <p>This is a free-to-play-in-your-browser airplane taxi simulator and game built on real airport taxiway centre lines from OpenStreetMap. It is set at Los Angeles (LAX): choose an airliner from the list (Boeing 737, 747, 757, 767, 777 and 787; Airbus A220, A320, A321, A330, A350 and A380; Embraer E175; CRJ-900), then drive it yourself with the tiller or watch it taxi in auto mode. The tracks behind the plane show where the cockpit, nose gear and main gear tires go, so you can see oversteer: the nose has to go past the line for the main gear to stay on it. Jet bridges at the gates are drawn by us for effect and are not the airport's own. For illustration only. Not for training or operational use. Map data © OpenStreetMap contributors.</p>
     </details>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
@@ -286,7 +286,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="paused"><b>PAUSED</b><span>Press P to carry on</span></div>
-<div id="again"><h3>Try again?</h3><p>Same taxi, or pick any other airport or airplane.</p><div class="ag">
+<div id="again"><h3>Try again?</h3><p>Same taxi, or pick another airplane.</p><div class="ag">
   <button id="ag-same" class="main">Same again<small>this airport, this plane</small></button>
   <button id="ag-ap">Another airport<small id="ag-apn"></small></button>
   <button id="ag-pl">Another plane<small id="ag-pln"></small></button></div></div>
@@ -1553,7 +1553,7 @@ function start() {
   el("st-drive").onclick = function () { go("manual"); };
   el("st-watch").onclick = function () { go("main"); if (S.autoSpd) setSpeed(AUTO_KT); };
   sa.ondblclick = function () { go("manual"); };
-  if (BOOT.airports.length < 2) el("st-change").style.display = "none";
+  if (BOOT.airports.length < 2) { el("st-change").style.display = "none"; document.documentElement.classList.add("oneap"); }
   if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) el("st-fsrow").style.display = "none";
   if (BOOT.show) loadAirport(first);
   else if (codes.indexOf(want) >= 0) loadAirport(want);
