@@ -1463,6 +1463,8 @@ function startMission(i, drive) {
   var m = D.missions[i]; if (!m) return;
   S.start = {x: m.start.x, y: m.start.y, h: m.start.h}; S.target = null;
   if (drive) S.mode = "manual";
+  // the plane offered first is the one seen at that gate most (a Southwest gate: a 737), unless they picked one
+  if (m.plane && PLANES[m.plane] && !S.planeSet && BOOT.show !== "787") { S.variant = m.plane; el("plane").value = S.variant; el("st-plane").value = S.variant; geoPanel(); }
   S.hint = true; el("hint").checked = true;
   S.follow = true; el("follow").checked = true;
   el("route").value = "m" + i;
@@ -1522,7 +1524,7 @@ function start() {
     document.querySelector("#panel .ph").firstChild.textContent = "787 Taxi "; el("d787").hidden = false;
     S.mode = "cockpit"; S.hup = false; el("hup").checked = false; S.variant = "787-9";
   }
-  if (q.plane && PLANES[q.plane]) S.variant = q.plane;
+  if (q.plane && PLANES[q.plane]) { S.variant = q.plane; S.planeSet = true; }
   el("plane").value = S.variant; geoPanel();
   var want = (q.airport || h || "").toUpperCase(), codes = BOOT.airports.map(function (x) { return x[0]; });
   var first = codes.indexOf(BOOT.first) >= 0 ? BOOT.first : codes[0];
@@ -1538,6 +1540,7 @@ function start() {
     sa.value = keep; if (!sa.value && n) sa.selectedIndex = 0;
   }
   fill(""); sp.innerHTML = el("plane").innerHTML; sp.value = S.variant;
+  sp.onchange = function () { S.planeSet = true; };
   // it starts on the first airport (LAX on the website); the list opens only when they ask to change it
   function named() { var o = sa.options[sa.selectedIndex]; el("st-apname").textContent = o ? o.textContent : ""; }
   named(); sa.onchange = function () { named(); S.wantMission = true; loadAirport(sa.value); };
@@ -1563,7 +1566,7 @@ function build() {
   var t = ""; for (var a = -60; a <= 60; a += 20) t += '<line x1="' + Math.sin(a * DEG) * 80 + '" y1="' + -Math.cos(a * DEG) * 80 + '" x2="' + Math.sin(a * DEG) * 86 + '" y2="' + -Math.cos(a * DEG) * 86 + '" stroke="#6b7da6" stroke-width="2"/>';
   el("tticks").innerHTML = t;
   el("airport").onchange = function () { loadAirport(this.value); };
-  el("plane").onchange = function () { S.variant = this.value; geoPanel(); var c = S.compare; reset(); if (c) { compare(); if (S.compare) S.compare.hide = c.hide; } where(); };
+  el("plane").onchange = function () { S.planeSet = true; S.variant = this.value; geoPanel(); var c = S.compare; reset(); if (c) { compare(); if (S.compare) S.compare.hide = c.hide; } where(); };
   el("place").onclick = function () { S.placing = !S.placing; ui(); };
   el("flip").onclick = function () {                    // another way to the same place; the plane is not turned
     this.blur(); if (!S.way) { say("No route to change: pick a gate or a destination first."); return; }

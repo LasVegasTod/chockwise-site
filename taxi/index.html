@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://chockwise.com/images/og-taxi.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/brand/app-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Airplane Taxi Simulator","url":"https://chockwise.com/taxi/","description":"Taxi a real airliner on a real airport's taxiways. Choose an aircraft at Los Angeles (LAX), steer with the tiller or watch it taxi itself, and see where the main gear tracks in a turn.","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en","publisher":{"@type":"Organization","name":"Chockwise","url":"https://chockwise.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Airplane Taxi Simulator","url":"https://chockwise.com/taxi/","description":"Taxi a real airliner on a real airport's taxiways. Choose an airport and an aircraft, steer with the tiller or watch it taxi itself, and see where the main gear tracks in a turn.","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en","publisher":{"@type":"Organization","name":"Chockwise","url":"https://chockwise.com/"}}</script>
 <meta name="claude:search" content="An interactive top-down taxi demonstration of airliners (Boeing 787, 777, 737, Airbus A320, A350 and others) on real airport taxiway centre lines, with an airport menu and an aircraft list. It draws the cockpit, nose gear and main gear tire tracks through a turn and reads out how close the main gear tires come to the pavement edge and edge lights. Auto taxi keeps the nose gear, the cockpit or the main gear on the line, and a virtual tiller lets you steer it yourself. Dark airfield map with a control panel; a main gear tracking and oversteer trainer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -295,7 +295,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
     <label class="chk" id="st-ownrow" style="margin-top:8px"><input type="checkbox" id="st-own"> I'll control the speed myself (W faster, S slower)</label>
     <div class="st-keys"><div class="kb"><i></i><div><kbd data-k="w">W</kbd><em>faster</em></div><i></i><div><kbd data-k="a">A</kbd><em>steer left</em></div><div><kbd data-k="s">S</kbd><em>slower</em></div><div><kbd data-k="d">D</kbd><em>steer right</em></div><div class="sp"><kbd data-k=" ">Space</kbd><em>stop</em></div></div><span><span class="spdtxt">W and S change the speed 1 knot a press, or hold them (0 is stopped). </span>Hold A or D to turn the tiller; let go and it centres itself. <kbd>F</kbd> full screen.</span></div>
     <details class="st-about"><summary>About this airplane taxi simulator</summary>
-      <p>This is a free-to-play-in-your-browser airplane taxi simulator and game built on real airport taxiway centre lines from OpenStreetMap. It is set at Los Angeles (LAX): choose an airliner from the list (Boeing 737, 747, 757, 767, 777 and 787; Airbus A220, A320, A321, A330, A350 and A380; Embraer E175; CRJ-900), then drive it yourself with the tiller or watch it taxi in auto mode. The tracks behind the plane show where the cockpit, nose gear and main gear tires go, so you can see oversteer: the nose has to go past the line for the main gear to stay on it. Jet bridges at the gates are drawn by us for effect and are not the airport's own. For illustration only. Not for training or operational use. Map data © OpenStreetMap contributors.</p>
+      <p>This is a free-to-play-in-your-browser airplane taxi simulator and game built on real airport taxiway centre lines from OpenStreetMap. Choose an airport from the menu and an airliner from the list (Boeing 737, 747, 757, 767, 777 and 787; Airbus A220, A320, A321, A330, A350 and A380; Embraer E175; CRJ-900), then drive it yourself with the tiller or watch it taxi in auto mode. The tracks behind the plane show where the cockpit, nose gear and main gear tires go, so you can see oversteer: the nose has to go past the line for the main gear to stay on it. Jet bridges at the gates are drawn by us for effect and are not the airport's own. For illustration only. Not for training or operational use. Map data © OpenStreetMap contributors.</p>
     </details>
     <p class="st-fine">For illustration only. Not for training or operational use.</p>
     <a class="st-brand" href="https://chockwise.com" target="_blank" rel="noopener">Powered by <b>Chockwise</b></a>
@@ -305,7 +305,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="paused"><b>PAUSED</b><span>Press P to carry on</span></div>
-<div id="again"><h3>Try again?</h3><p>Same taxi, or pick another airplane.</p><div class="ag">
+<div id="again"><h3>Try again?</h3><p>Same taxi, or pick any other airport or airplane.</p><div class="ag">
   <button id="ag-same" class="main">Same again<small>this airport, this plane</small></button>
   <button id="ag-ap">Another airport<small id="ag-apn"></small></button>
   <button id="ag-pl">Another plane<small id="ag-pln"></small></button></div></div>
@@ -331,7 +331,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 
 <script>
 "use strict";
-var BOOT = {"airports":[["LAX","Los Angeles (LAX)","en-US"]],"first":"LAX"};      // {airports: [[code, name] ...], data: {CODE: {...}}} when the data is inside the page
+var BOOT = {"airports":[["AMS","Amsterdam (AMS)","nl-NL"],["ANC","Anchorage (ANC)","en-US"],["ATL","Atlanta (ATL)","en-US"],["AKL","Auckland (AKL)","en-NZ"],["BKK","Bangkok Suvarnabhumi (BKK)",""],["PEK","Beijing Capital (PEK)","zh-CN"],["BOS","Boston (BOS)","en-US"],["CPT","Cape Town (CPT)","en-ZA"],["CLT","Charlotte (CLT)","en-US"],["ORD","Chicago O’Hare (ORD)","en-US"],["CPH","Copenhagen (CPH)","da-DK"],["DFW","Dallas/Fort Worth (DFW)","en-US"],["DTW","Detroit (DTW)","en-US"],["DOH","Doha (DOH)",""],["DUB","Dublin (DUB)","en-IE"],["FLL","Fort Lauderdale (FLL)","en-US"],["FRA","Frankfurt (FRA)","de-DE"],["HNL","Honolulu (HNL)","en-US"],["IAH","Houston Bush (IAH)","en-US"],["LAS","Las Vegas (LAS)","en-US"],["LAX","Los Angeles (LAX)","en-US"],["MEX","Mexico City (MEX)","es-MX"],["MIA","Miami (MIA)","en-US"],["MSP","Minneapolis/St. Paul (MSP)","en-US"],["EWR","Newark (EWR)","en-US"],["MCO","Orlando (MCO)","en-US"],["PHL","Philadelphia (PHL)","en-US"],["PHX","Phoenix (PHX)","en-US"],["PDX","Portland (PDX)","en-US"],["RDU","Raleigh/Durham (RDU)","en-US"],["SLC","Salt Lake City (SLC)","en-US"],["SAN","San Diego (SAN)","en-US"],["SFO","San Francisco (SFO)","en-US"],["SJU","San Juan (SJU)","es-US"],["CTS","Sapporo (CTS)","ja-JP"],["SEA","Seattle (SEA)","en-US"],["SIN","Singapore (SIN)","en-SG"],["STL","St. Louis (STL)","en-US"],["HND","Tokyo Haneda (HND)","ja-JP"],["YYZ","Toronto Pearson (YYZ)","en-CA"],["IAD","Washington Dulles (IAD)","en-US"],["ZRH","Zurich (ZRH)","de-CH"]],"first":"LAX"};      // {airports: [[code, name] ...], data: {CODE: {...}}} when the data is inside the page
 var D = null;
 
 // ---------- the airplanes (metres) ----------
@@ -1482,6 +1482,8 @@ function startMission(i, drive) {
   var m = D.missions[i]; if (!m) return;
   S.start = {x: m.start.x, y: m.start.y, h: m.start.h}; S.target = null;
   if (drive) S.mode = "manual";
+  // the plane offered first is the one seen at that gate most (a Southwest gate: a 737), unless they picked one
+  if (m.plane && PLANES[m.plane] && !S.planeSet && BOOT.show !== "787") { S.variant = m.plane; el("plane").value = S.variant; el("st-plane").value = S.variant; geoPanel(); }
   S.hint = true; el("hint").checked = true;
   S.follow = true; el("follow").checked = true;
   el("route").value = "m" + i;
@@ -1541,7 +1543,7 @@ function start() {
     document.querySelector("#panel .ph").firstChild.textContent = "787 Taxi "; el("d787").hidden = false;
     S.mode = "cockpit"; S.hup = false; el("hup").checked = false; S.variant = "787-9";
   }
-  if (q.plane && PLANES[q.plane]) S.variant = q.plane;
+  if (q.plane && PLANES[q.plane]) { S.variant = q.plane; S.planeSet = true; }
   el("plane").value = S.variant; geoPanel();
   var want = (q.airport || h || "").toUpperCase(), codes = BOOT.airports.map(function (x) { return x[0]; });
   var first = codes.indexOf(BOOT.first) >= 0 ? BOOT.first : codes[0];
@@ -1557,6 +1559,7 @@ function start() {
     sa.value = keep; if (!sa.value && n) sa.selectedIndex = 0;
   }
   fill(""); sp.innerHTML = el("plane").innerHTML; sp.value = S.variant;
+  sp.onchange = function () { S.planeSet = true; };
   // it starts on the first airport (LAX on the website); the list opens only when they ask to change it
   function named() { var o = sa.options[sa.selectedIndex]; el("st-apname").textContent = o ? o.textContent : ""; }
   named(); sa.onchange = function () { named(); S.wantMission = true; loadAirport(sa.value); };
@@ -1582,7 +1585,7 @@ function build() {
   var t = ""; for (var a = -60; a <= 60; a += 20) t += '<line x1="' + Math.sin(a * DEG) * 80 + '" y1="' + -Math.cos(a * DEG) * 80 + '" x2="' + Math.sin(a * DEG) * 86 + '" y2="' + -Math.cos(a * DEG) * 86 + '" stroke="#6b7da6" stroke-width="2"/>';
   el("tticks").innerHTML = t;
   el("airport").onchange = function () { loadAirport(this.value); };
-  el("plane").onchange = function () { S.variant = this.value; geoPanel(); var c = S.compare; reset(); if (c) { compare(); if (S.compare) S.compare.hide = c.hide; } where(); };
+  el("plane").onchange = function () { S.planeSet = true; S.variant = this.value; geoPanel(); var c = S.compare; reset(); if (c) { compare(); if (S.compare) S.compare.hide = c.hide; } where(); };
   el("place").onclick = function () { S.placing = !S.placing; ui(); };
   el("flip").onclick = function () {                    // another way to the same place; the plane is not turned
     this.blur(); if (!S.way) { say("No route to change: pick a gate or a destination first."); return; }
