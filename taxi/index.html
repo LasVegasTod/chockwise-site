@@ -945,7 +945,31 @@ function draw() {
   }
   drawBridge(current());
   drawPlane(current());
+  drawGuide(current());
   labels();
+}
+// On the way into the gate, on a computer: the docking display's left / right arrows again, large, on the lead-in line
+// just ahead of the nose, so it is plain they steer toward the centre line (Todd: nobody saw them in the corner box).
+// The arrows sit on the side the plane is off to and point at the line; a green bar on the line once centred.
+var GUIDE_AHEAD_M = 7, GUIDE_MIN_W = 761;
+function drawGuide(st) {
+  if (!S.stop || !S.gate || S.touch || W < GUIDE_MIN_W || S.scored || !document.body.classList.contains("docking")) return;
+  var k = docking(st); if (!k || k.d < 0.3) return;
+  var p = P(), ux = S.stop.ux, uy = S.stop.uy, a = Math.abs(k.lat), n = a < 0.2 ? 0 : a < 1 ? 1 : a < 3 ? 2 : 3;
+  // the point of the line level with a spot ahead of the nose, and the way from the line out to the plane
+  var along = (st[0] - S.stop.x) * ux + (st[1] - S.stop.y) * uy + p.nose + GUIDE_AHEAD_M;
+  var c = [S.stop.x + ux * along, S.stop.y + uy * along], fx = S.stop.x + ux * -k.d, fy = S.stop.y + uy * -k.d;
+  var ox = st[0] - fx, oy = st[1] - fy, ol = Math.hypot(ox, oy) || 1; ox /= ol; oy /= ol;
+  var h = px(21), gap = px(20), step = px(32), i;
+  cx.save(); cx.lineCap = "round"; cx.lineJoin = "round";
+  cx.strokeStyle = n ? "#facc15" : "#4ade80"; cx.lineWidth = px(5); cx.shadowColor = "rgba(0,0,0,.75)"; cx.shadowBlur = 6;
+  cx.beginPath(); cx.moveTo(c[0] - ux * h * 1.3, c[1] - uy * h * 1.3); cx.lineTo(c[0] + ux * h * 1.3, c[1] + uy * h * 1.3); cx.stroke();
+  cx.fillStyle = "#facc15";
+  for (i = 0; i < n; i++) {
+    var d = gap + i * step, tx = c[0] + ox * d, ty = c[1] + oy * d;      // the tip, nearest the line
+    poly([[tx, ty], [tx + ox * h + ux * h, ty + oy * h + uy * h], [tx + ox * h - ux * h, ty + oy * h - uy * h]], true); cx.fill();
+  }
+  cx.restore();
 }
 // A jet bridge at the gate being taxied to: drawn by us for effect (not the airport's).  A walkway runs from the nearest
 // terminal wall to a hinge out on the plane's left, level with its front left door; from the hinge the tunnel points
@@ -1218,7 +1242,7 @@ function speak(text) {
 }
 // Engine sound, made in the browser (no sound files): a low roar and a hiss cut from noise, and a faint fan whine,
 // all rising with the thrust. Thrust is idle at rest, more with speed, most while the plane is picking speed up.
-var ENGINE_VOL = 0.3, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.7, ENGINE_DUCK = 0.45, ENGINE_OFF_S = 7, DING_AT = 0.45, ENG = null;
+var ENGINE_VOL = 0.36, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.3, ENGINE_THRUST = 0.65, ENGINE_ACC_ON = 0.12, ENGINE_ACC_OFF = 0.05, ENGINE_HP_HZ = 60, ENGINE_DUCK = 0.45, ENGINE_OFF_S = 7, DING_AT = 0.45, ENG = null;
 function engineStart() {
   var AC = window.AudioContext || window.webkitAudioContext;
   if (ENG || !AC || BOOT.show === "787") return;
@@ -1235,8 +1259,11 @@ function engineStart() {
     brown.buffer = bb; white.buffer = wb; brown.loop = white.loop = true;
     roar.type = "lowpass"; roar.Q.value = 0.7; hiss.type = "highpass"; hiss.frequency.value = 3800; hiss.Q.value = 0.5;
     w1.type = w2.type = th.type = "sine";
-    brown.connect(roar); roar.connect(gR); white.connect(hiss); hiss.connect(gH); w1.connect(gW); w2.connect(gW); th.connect(gT);
-    var lim = ac.createDynamicsCompressor(); lim.threshold.value = -20; lim.ratio.value = 16; lim.attack.value = 0.005;      // never clipped
+    // Brown noise is mostly very slow wander, which came out as the engine swelling and fading by itself: cut below 60 Hz.
+    var hp1 = ac.createBiquadFilter(), hp2 = ac.createBiquadFilter();
+    hp1.type = hp2.type = "highpass"; hp1.frequency.value = hp2.frequency.value = ENGINE_HP_HZ; hp1.Q.value = hp2.Q.value = 0.7;
+    brown.connect(hp1); hp1.connect(hp2); hp2.connect(roar); roar.connect(gR); white.connect(hiss); hiss.connect(gH); w1.connect(gW); w2.connect(gW); th.connect(gT);
+    var lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 12; lim.attack.value = 0.005;      // only a safety limit: lower, it pumped the level up and down
     gR.connect(out); gH.connect(out); gW.connect(out); gT.connect(out); out.connect(lim); lim.connect(ac.destination);
     out.gain.value = 0; gW.gain.value = 0; gT.gain.value = 0;
     brown.start(); white.start(); w1.start(); w2.start(); th.start();
@@ -1262,7 +1289,9 @@ function engine(v, dt, st) {
   if (on && ac.state === "suspended") ac.resume();
   var acc = dt > 0 ? (v - ENG.v) / dt : 0; ENG.v = v;
   ENG.acc = (ENG.acc || 0) + ((acc > 0 ? acc : 0) - (ENG.acc || 0)) * Math.min(1, dt * 3);
-  var want = Math.max(ENGINE_IDLE, Math.min(1, ENGINE_IDLE + 0.22 * v / (30 * KT) + 0.9 * ENG.acc));
+  // Two levels only (Todd): thrust up while the speed is rising, the same steady idle at a steady speed, slowing or stopped.
+  if (ENG.acc > ENGINE_ACC_ON) ENG.up = true; else if (ENG.acc < ENGINE_ACC_OFF) ENG.up = false;
+  var want = ENG.up ? ENGINE_THRUST : ENGINE_IDLE;
   ENG.p += Math.max(-ENGINE_DOWN * dt, Math.min(ENGINE_UP * dt, want - ENG.p));      // engines spool up slowly, down a little faster
   var off = ENG.off, run = Math.pow(1 - off, 1.5), p = ENG.p * (1 - off), set = function (a, x) { a.setTargetAtTime(x, t, 0.08); };
   set(ENG.roar.frequency, 110 + 380 * p); set(ENG.gR.gain, 0.9 + 1.2 * p);       // the rumble: most of the sound
