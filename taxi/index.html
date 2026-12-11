@@ -922,17 +922,25 @@ function toScreen(wx, wy) {
 }
 function poly(pts, close) { cx.beginPath(); for (var i = 0; i < pts.length; i++) i ? cx.lineTo(pts[i][0], pts[i][1]) : cx.moveTo(pts[i][0], pts[i][1]); if (close) cx.closePath(); }
 function px(n) { return n / S.scale; }
+// Paved shoulders, each side (Todd, Dec 11, 2026): a different shade from the runway or taxiway itself.
+// FAA design figures, rounded: 25 ft each side of a runway 150 ft or wider, 20 ft each side of a taxiway 75 ft or wider, 10 ft otherwise.
+var SHOULDER_COLOR = "#4d4b43", RUNWAY_SHOULDER_M = 7.6, TAXI_SHOULDER_M = 6.1, SMALL_SHOULDER_M = 3, RUNWAY_EDGE_M = 0.9;
+function shoulder(l) { return l.k === "r" ? (l.w >= 45 ? RUNWAY_SHOULDER_M : SMALL_SHOULDER_M) : (l.w >= 22 ? TAXI_SHOULDER_M : SMALL_SHOULDER_M); }
 function draw() {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = "#16231b"; cx.fillRect(0, 0, W, H);
   world(); cx.lineJoin = "round"; cx.lineCap = "round";
   var i, l;
+  // Paved shoulders (drawn only: not counted as pavement for the edge lights or tire margins), under everything else.
+  cx.strokeStyle = SHOULDER_COLOR;
+  for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; cx.lineCap = l.k === "r" ? "butt" : "round"; cx.lineWidth = l.w + 2 * shoulder(l); poly(l.p); cx.stroke(); }
+  cx.lineCap = "round";
   cx.fillStyle = "#30353d"; D.aprons.forEach(function (r) { if (!r.fill) { poly(r, true); cx.fill(); } });
   cx.fillStyle = "#3b4048"; D.aprons.forEach(function (r) { if (r.fill) { poly(r, true); cx.fill(); } });
   cx.strokeStyle = "#3b4048";
   for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "t") continue; cx.lineWidth = l.w; poly(l.p); cx.stroke(); }
   if (S.path) { cx.lineWidth = D.tw; poly(S.path.show); cx.stroke(); }
   cx.strokeStyle = "#23262c";
-  for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "r") continue; cx.lineCap = "butt"; cx.lineWidth = l.w; poly(l.p); cx.stroke(); }
+  for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "r") continue; cx.lineCap = "butt"; cx.strokeStyle = "#cfd3d8"; cx.lineWidth = l.w; poly(l.p); cx.stroke(); cx.strokeStyle = "#23262c"; cx.lineWidth = l.w - 2 * RUNWAY_EDGE_M; poly(l.p); cx.stroke(); }
   cx.strokeStyle = "#d9dde3"; cx.setLineDash([30, 24]);
   for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "r") continue; cx.lineWidth = Math.max(0.9, px(1)); poly(l.p); cx.stroke(); }
   cx.setLineDash([]); cx.lineCap = "round";
