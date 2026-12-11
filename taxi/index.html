@@ -80,7 +80,7 @@ body.docking #clr{display:none !important}
 body.starting #bigspd{display:none}
 #bs-mode{white-space:nowrap;display:none;margin:5px auto 1px;background:#1c2947;color:#fff;border:1px solid var(--chock);border-radius:8px;padding:5px 10px;font:600 12.5px/1.2 inherit;font-family:inherit;cursor:pointer}#bs-mode:hover{background:var(--chock);color:#14213D}#bs-mode kbd{font-size:11px;padding:0 5px;margin-left:3px}
 #bigspd i{display:none;font-style:normal;font-size:22px;font-weight:800;letter-spacing:1px;color:#ff3b30;margin-top:2px}
-#bigspd.slow{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}#bigspd.slow b{color:#ff3b30}#bigspd.slow #bs-mode{display:none !important}#bigspd.slow i{display:block;animation:dkflash .5s steps(1) infinite}
+#bigspd.slow{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}#bigspd.slow b{color:#ff3b30}#bigspd.slow #bs-mode{display:none !important}#bigspd.slow #bs-slow{display:block;animation:dkflash .5s steps(1) infinite}#bigspd.hit{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}#bigspd.hit #bs-hit{display:block;animation:dkflash .5s steps(1) infinite}#bigspd.hit #bs-slow{display:none}
 #clr .caret{display:inline-block;width:9px;height:19px;background:var(--chock);margin-left:2px;vertical-align:-3px;animation:caret .5s steps(1) infinite}@keyframes caret{50%{opacity:0}}
 #paused{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(11,18,36,.94);border:2px solid var(--chock);border-radius:14px;padding:18px 34px;text-align:center;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #paused b{display:block;font-size:34px;letter-spacing:4px;color:var(--chock)}#paused span{font-size:14px;color:var(--mute)}
@@ -259,7 +259,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
       <p class="note" id="src"></p>
     </details>
     <details><summary>About the picture</summary>
-      <p class="note">Taxiway centre lines, runways and aprons are OpenStreetMap's. Pavement edges are drawn at a standard <span id="twm"></span> either side of each centre line, with blue edge lights along them, so real fillets and edges differ: the margins are for illustration. The plane moves by low-speed geometry only (no tire scrub, braking, thrust, or body-gear and aft-axle steering). Not approved training material and not for operational use.</p>
+      <p class="note">Taxiway centre lines, runways and aprons are OpenStreetMap's. Pavement edges are drawn at a standard <span id="twm"></span> either side of each centre line, with blue edge lights along them (raised, as real taxiway edge lights are: a tire that reaches one hits it), so real fillets and edges differ: the margins are for illustration. The plane moves by low-speed geometry only (no tire scrub, braking, thrust, or body-gear and aft-axle steering). Not approved training material and not for operational use.</p>
       <p class="note" id="ours"></p>
       <p class="note">Map data © OpenStreetMap contributors.</p>
     </details>
@@ -310,7 +310,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
   <button id="ag-same" class="main">Same again<small>this airport, this plane</small></button>
   <button id="ag-ap">Another airport<small id="ag-apn"></small></button>
   <button id="ag-pl">Another plane<small id="ag-pln"></small></button></div></div>
-<div id="bigspd"><b id="bs-v">0</b><u>kt</u><span id="bs-set"></span><button id="bs-mode" type="button"></button><i id="bs-slow">SLOW DOWN</i></div>
+<div id="bigspd"><b id="bs-v">0</b><u>kt</u><span id="bs-set"></span><button id="bs-mode" type="button"></button><i id="bs-slow">SLOW DOWN</i><i id="bs-hit">EDGE LIGHT HIT</i></div>
 <div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-spd" id="dk-spd"></div><div class="dk-fast" id="dk-fast">TOO FAST</div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
 <div id="zoom"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zc" title="Centre on the plane">◎</button><button id="fs" title="Full screen (F)">⛶</button></div>
 
@@ -460,6 +460,41 @@ function setup() {
       carry = d - len; if (carry > gap) carry = 0;
     }
   });
+  LGRID = {};
+  LIGHTS.forEach(function (q, i) { var k = Math.floor(q[0] / LCELL) + "," + Math.floor(q[1] / LCELL); (LGRID[k] = LGRID[k] || []).push(i); });
+}
+// Raised taxiway edge lights (Todd): a tire can't roll over one. A tire that reaches a light has hit it.
+var LIGHT_R = 0.15, LCELL = 20, LGRID = {}, HIT_SHOW_S = 3, HIT_POINTS = 10;
+function tirePoints(st, p) {      // every tire's middle, main gear and nose gear
+  var c = Math.cos(st[2]), s = Math.sin(st[2]), mx = st[0] - c * p.wb, my = st[1] - s * p.wb, out = [];
+  axles(p.wheels, p.axle).forEach(function (ax) {
+    [p.track / 2 - p.wheelLat / 2, p.track / 2 + p.wheelLat / 2].forEach(function (y) {
+      [1, -1].forEach(function (sg) { var x = ax + p.mainX, yy = sg * y; out.push([mx + c * x - s * yy, my + s * x + c * yy]); });
+    });
+  });
+  var nl = (p.noseLat || 0.7) / 2;
+  out.push([st[0] - s * nl, st[1] + c * nl], [st[0] + s * nl, st[1] - c * nl]);
+  return out;
+}
+function lightsStruck(prev, now, p) {      // lights a tire went over between two positions
+  var hit = [], reach = (p.tire || 0.5) / 2 + LIGHT_R;
+  for (var t = 0; t < now.length; t++) {
+    var a = prev[t], b = now[t]; if (!a || Math.hypot(b[0] - a[0], b[1] - a[1]) > 5) continue;
+    var gx = Math.floor(b[0] / LCELL), gy = Math.floor(b[1] / LCELL);
+    for (var ix = gx - 1; ix <= gx + 1; ix++) for (var iy = gy - 1; iy <= gy + 1; iy++) {
+      var g = LGRID[ix + "," + iy]; if (!g) continue;
+      for (var j = 0; j < g.length; j++) { var q = LIGHTS[g[j]]; if (distSeg(q[0], q[1], a, b) < reach && hit.indexOf(g[j]) < 0) hit.push(g[j]); }
+    }
+  }
+  return hit;
+}
+function clunk() {
+  if (!ENG || !el("engine").checked) return;
+  var ac = ENG.ac, t = ac.currentTime, n = Math.floor(ac.sampleRate * 0.25), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = buf; f.type = "lowpass"; f.frequency.value = 900; g.gain.value = 0.6 * Math.min(1.5, +el("engvol").value / 50);
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t);
 }
 
 // ---------- finding a way along the taxi lines ----------
@@ -702,9 +737,10 @@ function grade(k, route) {
   var done = S.steps.length ? S.steps.filter(function (s) { return s.done; }).length / S.steps.length : 1;
   var taxi = (route ? 20 : 10 * done * (S.offEver ? 0.5 : 1)) + 15 * (S.minM == null ? 1 : 1 - ramp(S.minM, 0, 2)) + 15 * (S.offN ? ramp(S.offSum / S.offN, 1.5, 6) : 1);
   var speed = 10 * ramp(S.fastGate, 0.5, 6);
-  var total = Math.round(park + taxi + speed), L = [[97, "A+"], [93, "A"], [90, "A-"], [87, "B+"], [83, "B"], [80, "B-"], [77, "C+"], [73, "C"], [70, "C-"], [67, "D+"], [63, "D"], [60, "D-"], [0, "F"]], letter = "F";
+  if (S.hits) taxi -= 15 * (S.minM == null ? 1 : 1 - ramp(S.minM, 0, 2));      // a raised edge light hit: no points for staying clear of the edge
+  var total = Math.max(0, Math.round(park + taxi + speed) - HIT_POINTS * (S.hits || 0)), L = [[97, "A+"], [93, "A"], [90, "A-"], [87, "B+"], [83, "B"], [80, "B-"], [77, "C+"], [73, "C"], [70, "C-"], [67, "D+"], [63, "D"], [60, "D-"], [0, "F"]], letter = "F";
   for (var i = 0; i < L.length; i++) if (total >= L[i][0]) { letter = L[i][1]; break; }
-  return {total: total, letter: letter, park: Math.round(park), taxi: Math.round(taxi), speed: Math.round(speed),
+  return {total: total, letter: letter, park: Math.round(park), taxi: Math.round(Math.max(0, taxi)), speed: Math.round(speed),
           color: total >= 90 ? "#4ade80" : total >= 80 ? "#a3e635" : total >= 70 ? "#facc15" : total >= 60 ? "#fb923c" : "#ff3b30"};
 }
 // Phones and tablets: the speed is automatic and the tiller is the only control (Todd).
@@ -804,7 +840,7 @@ function current() {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + dth * f, a[3] + (b[3] - a[3]) * f];
 }
 function reset(keepCompare) {
-  S.running = false; S.idx = 0; S.trace = []; S.turny = 0; S.at = 0; S.held = null; S.minM = null; S.offSum = 0; S.offN = 0; S.fastGate = 0; S.v = 0; S.tgt = 0; S.scored = null; S.autoV = 0; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0;
+  S.running = false; S.idx = 0; S.trace = []; S.turny = 0; S.at = 0; S.held = null; S.minM = null; S.offSum = 0; S.offN = 0; S.fastGate = 0; S.v = 0; S.tgt = 0; S.scored = null; S.autoV = 0; S.offFor = 0; S.offEver = false; S.userZoom = false; S.moved = 0; S.tires = null; S.broke = {}; S.hits = 0; S.hitAt = -99;
   S.man = [S.start.x, S.start.y, S.start.h * DEG, 0];
   if (!keepCompare) { S.compare = null; el("cmpout").innerHTML = ""; }
   makePath();
@@ -934,8 +970,15 @@ function draw() {
     var a = toWorld(0, 0), b = toWorld(W, H), c2 = toWorld(W, 0), d2 = toWorld(0, H);
     var x0 = Math.min(a[0], b[0], c2[0], d2[0]), x1 = Math.max(a[0], b[0], c2[0], d2[0]), y0 = Math.min(a[1], b[1], c2[1], d2[1]), y1 = Math.max(a[1], b[1], c2[1], d2[1]);
     cx.beginPath();
-    for (i = 0; i < LIGHTS.length; i++) { var q = LIGHTS[i]; if (q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1) continue; cx.moveTo(q[0] + r, q[1]); cx.arc(q[0], q[1], r, 0, 6.3); }
+    for (i = 0; i < LIGHTS.length; i++) { var q = LIGHTS[i]; if (S.broke && S.broke[i]) continue; if (q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1) continue; cx.moveTo(q[0] + r, q[1]); cx.arc(q[0], q[1], r, 0, 6.3); }
     cx.fill();
+    if (S.broke) {      // a light a tire hit: a red cross where it stood, ringed for a few seconds
+      var rb = Math.max(0.6, px(5)), fresh = S.clock - S.hitAt < HIT_SHOW_S;
+      cx.strokeStyle = "#ff3b30"; cx.lineWidth = Math.max(0.15, px(2));
+      Object.keys(S.broke).forEach(function (k) { var q = LIGHTS[+k]; if (!q) return;
+        cx.beginPath(); cx.moveTo(q[0] - rb, q[1] - rb); cx.lineTo(q[0] + rb, q[1] + rb); cx.moveTo(q[0] - rb, q[1] + rb); cx.lineTo(q[0] + rb, q[1] - rb); cx.stroke();
+        if (fresh) { cx.beginPath(); cx.arc(q[0], q[1], rb * 2.4, 0, 6.3); cx.stroke(); } });
+    }
   }
   if (S.compare && !S.compare.hide) S.compare.forEach(function (c) {
     cx.strokeStyle = c.color; cx.lineWidth = Math.max(0.5, px(2));
@@ -1449,6 +1492,7 @@ function guidance(st, o, dt) {
       (Math.abs(k.mlat) < 0.05 ? "main gear on the centre line" : "main gear " + Math.abs(k.mlat).toFixed(1) + " m " + (k.mlat > 0 ? "left" : "right") + " of the centre line") + "<br>" +
       "Clearance " + (route ? "followed" : "not followed") + (S.minM == null ? "" : " · closest main tire to an edge: " + (S.minM < 0 ? "over by " + (-S.minM).toFixed(1) : S.minM.toFixed(1)) + " m") +
       (S.offN ? " · main gear " + (S.offSum / S.offN).toFixed(1) + " m off the centre line on average" : "") +
+      (S.hits ? "<br><b style=\"color:#ff3b30\">Edge lights hit: " + S.hits + "</b> (−" + HIT_POINTS + " each: they are raised, a tire can't roll over one)" : "") +
       (S.fastGate > 0.3 ? "<br>Over " + GATE_MAX_KT + " kt at the gate for " + S.fastGate.toFixed(0) + " s" : "") + "</small>";
   }
   if (S.scored && (!stopped || S.mode !== "manual")) S.scored = S.mode === "manual" && k.d <= 0.05 ? S.scored : null;
@@ -1496,15 +1540,16 @@ function compare() {
   if (!S.path) return;
   var p = P(), rows = "";
   S.compare = Object.keys(MODES).map(function (m) {
-    var run = runFor(m, p), c = {mode: m, color: MODE_COLOR[m], ml: [], mr: [], nose: [], min: 99, steer: 0, off: 0};
+    var run = runFor(m, p), c = {mode: m, color: MODE_COLOR[m], ml: [], mr: [], nose: [], min: 99, steer: 0, off: 0, hits: {}}, tp0 = null;
+    for (var h = 0; h < run.length; h++) { var tp1 = tirePoints(run[h], p); if (tp0) lightsStruck(tp0, tp1, p).forEach(function (j) { c.hits[j] = 1; }); tp0 = tp1; }
     for (var i = 0; i < run.length; i += 2) {
       var o = parts(run[i], p); c.ml.push(o.ml); c.mr.push(o.mr); c.nose.push(o.nose);
       c.min = Math.min(c.min, o.margL, o.margR); c.steer = Math.max(c.steer, Math.abs(run[i][3]) / DEG); c.off = Math.max(c.off, o.off);
     }
-    rows += '<tr><td><i class="dot" style="background:' + c.color + '"></i>' + MODES[m] + "</td><td>" + fmtM(c.min) + "</td><td>" + c.off.toFixed(1) + " m</td><td>" + c.steer.toFixed(0) + "°</td></tr>";
+    rows += '<tr><td><i class="dot" style="background:' + c.color + '"></i>' + MODES[m] + "</td><td>" + fmtM(c.min) + "</td><td>" + c.off.toFixed(1) + " m</td><td>" + c.steer.toFixed(0) + "°</td><td>" + Object.keys(c.hits).length + "</td></tr>";
     return c;
   });
-  el("cmpout").innerHTML = '<table style="margin-top:8px"><tr><th>' + S.variant + "</th><th>Main tire to edge, closest</th><th>Nose gear off line</th><th>Most steering</th></tr>" + rows +
+  el("cmpout").innerHTML = '<table style="margin-top:8px"><tr><th>' + S.variant + "</th><th>Main tire to edge, closest</th><th>Nose gear off line</th><th>Most steering</th><th>Edge lights hit</th></tr>" + rows +
     '</table><p class="note">Solid lines: outer main tires. Dashed: nose gear.</p>';
 }
 // A start for an airport with none set: a fifth of the way along its longest named taxiway, going its way.
@@ -1954,11 +1999,17 @@ function frame(t) {
   if (S.watchGo && S.mode !== "manual" && !S.over && S.typed == null && !(S.talking > S.clock) && !S.paused && !document.body.classList.contains("starting") && S.runs) { S.watchGo = false; S.running = true; ui(); }
   tick(dt);
   var st = current(), o = record(st);
+  if (!document.body.classList.contains("starting")) {
+    var tp = tirePoints(st, P());
+    if (S.tires) lightsStruck(S.tires, tp, P()).forEach(function (i) { if (!S.broke[i]) { S.broke[i] = 1; S.hits++; S.hitAt = S.clock; clunk(); } });
+    S.tires = tp;
+  }
   S.clock += dt;
   if (S.held) { S.held.wait -= dt; while (S.held.wait <= 0) { faster(S.held.by); S.held.wait += HOLD_EVERY_S; } }
   if (S.path) { var gp = S.path.pts, gb = 1e9, ga = S.at || 0; for (var gi = 0; gi < gp.length; gi += 2) { var gd = (gp[gi][0] - st[0]) * (gp[gi][0] - st[0]) + (gp[gi][1] - st[1]) * (gp[gi][1] - st[1]); if (gd < gb) { gb = gd; ga = gi; } } S.at = gb < 3600 ? Math.max(S.at || 0, ga) : (S.at || 0); }
   el("bs-v").textContent = Math.round(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0) / KT);
-  el("bigspd").className = tooFast(st) ? "slow" : "";
+  el("bigspd").className = (tooFast(st) ? "slow" : "") + (S.hits && S.clock - S.hitAt < HIT_SHOW_S ? " hit" : "");
+  if (S.hits) el("bs-hit").textContent = "EDGE LIGHT HIT" + (S.hits > 1 ? " · " + S.hits : "");
   engine(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0), dt, st);
   el("bs-set").textContent = S.mode !== "manual" ? "" : S.autoSpd ? "auto speed · you steer" : "set " + S.tgt + " kt · W / S";
   if (S.follow) { S.gateE = Math.max(0, Math.min(1, (S.gateE || 0) + (S.linedUp && S.stop && !S.userZoom ? dt : -dt) / 1.5));      // lined up for the gate: the nose gear low on the screen, so the stop line ahead is in view
