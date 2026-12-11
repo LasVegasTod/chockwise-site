@@ -955,7 +955,16 @@ function draw() {
 // plane.  Drawn bigger than a real board (BOARD_W_M) so it reads at the gate zoom.  Shows the type and the gate, the
 // steering arrows (moved here from the corner box), the metres left with an m, then a red STOP for BOARD_STOP_S and
 // a green OK (the chime DING_AFTER_OK_S later); TOO FAR and TOO FAST in red.  No wall within BOARD_WALL_M ahead: it stands BOARD_FREE_M past the stop.
-var BOARD_W_M = 17, BOARD_H_M = 12.75, BOARD_WALL_M = 60, BOARD_FREE_M = 12, BOARD_STOP_S = 2, DING_AFTER_OK_S = 1;
+var BOARD_W_M = 17, BOARD_H_M = 12.75, BOARD_WALL_M = 60, BOARD_FREE_M = 12, BOARD_STOP_S = 2, DING_AFTER_OK_S = 1, TOO_FAR_M = 1, BOARD_TOP_PX = 14;
+// How far behind the nose gear the view's middle goes so the docking board's far edge sits BOARD_TOP_PX under the top
+// of the screen (Todd, Dec 11, 2026: the plane sat too low with empty map above the board); never so far that the tail
+// leaves the bottom.  The view is nose up at the gate, so along the heading is up the screen.
+function boardMid(st) {
+  var at = boardSpot(); if (!at) return null;
+  var c = Math.cos(st[2]), s = Math.sin(st[2]), ahead = (at[0] - st[0]) * c + (at[1] - st[1]) * s + BOARD_H_M / 2 + 0.6;
+  var mid = (H / 2 - BOARD_TOP_PX) / S.scale - ahead, p = P(), tail = p.len - p.nose;
+  return Math.max(mid, tail - (H / 2 - 10) / S.scale);
+}
 function boardSpot() {
   if (!S.stop || !S.gate) return null;
   var key = D.code + "|" + S.gate.ref;
@@ -984,7 +993,7 @@ function drawBoard() {
   cx.textAlign = "center"; cx.textBaseline = "alphabetic";
   cx.fillStyle = led; cx.font = "700 28px " + mono; cx.fillText(B.title, 0, -58);
   if (B.mode === "stop" || B.mode === "ok" || B.mode === "far") {
-    cx.fillStyle = B.mode === "ok" ? "#38e27a" : "#ff3b30";
+    cx.fillStyle = B.mode === "ok" ? "#38e27a" : B.mode === "far" && Math.floor(S.clock * 3) % 2 ? "#5a1410" : "#ff3b30";      // TOO FAR flashes
     cx.font = "800 " + (B.mode === "far" ? 50 : 80) + "px " + mono; cx.fillText(B.mode === "ok" ? "OK" : B.mode === "far" ? "TOO FAR" : "STOP", 0, B.mode === "far" ? 24 : 38);
   } else {
     cx.fillStyle = B.n ? led : "#38e27a"; cx.fillRect(-3, -42, 6, 36);      // the centre line
@@ -1401,9 +1410,9 @@ function guidance(st, o, dt) {
   el("dk-fast").className = "dk-fast" + (fast ? " on" : "");
   if (fast && S.mode === "manual") S.fastGate += dt;
   var dd = el("dk-d"), txt, cls = "";
-  S.stopFor = k.d <= 0.05 && k.d >= -0.5 && stopped ? (S.stopFor || 0) + dt : 0;      // on the stop point: a red STOP for BOARD_STOP_S (2 s), then a green OK
+  S.stopFor = k.d <= 0.05 && k.d >= -TOO_FAR_M && stopped ? (S.stopFor || 0) + dt : 0;      // on the stop point: a red STOP for BOARD_STOP_S (2 s), then a green OK
   var okNow = S.stopFor >= BOARD_STOP_S;
-  if (k.d < -0.5) { txt = "TOO FAR"; cls = "stop"; }
+  if (k.d < -TOO_FAR_M) { txt = "TOO FAR"; cls = "stop"; }
   else if (k.d <= 0.05) { txt = okNow ? "OK" : "STOP"; cls = okNow ? "ok" : "stop"; }
   else if (k.d > 30) txt = "";
   else txt = distText(k.d);
@@ -1412,8 +1421,8 @@ function guidance(st, o, dt) {
   // the result, once you have stopped at the gate yourself
   var res = el("dk-res");
   S.board = {title: S.variant + " · " + (S.gate.ramp ? "RAMP" : S.gate.ref), d: k.d, lat: k.lat, n: n, fast: fast,
-             mode: k.d < -0.5 ? "far" : k.d <= 0.05 ? (okNow ? "ok" : "stop") : "run"};
-  if (S.mode === "manual" && stopped && S.moved > 20 && (okNow || k.d < -0.5) && !S.scored) {      // only once the display says OK (or TOO FAR): stopped short is not done
+             mode: k.d < -TOO_FAR_M ? "far" : k.d <= 0.05 ? (okNow ? "ok" : "stop") : "run"};
+  if (S.mode === "manual" && stopped && S.moved > 20 && (okNow || k.d < -TOO_FAR_M) && !S.scored) {      // only once the display says OK (or TOO FAR): stopped short is not done
     var route = S.steps.every(function (s) { return s.done; }) && !S.offEver;
     var g = grade(k, route);
     S.scored = '<div class="dk-grade"><b>' + g.total + '</b><i style="color:' + g.color + '">' + g.letter + "</i></div>" +
@@ -1927,7 +1936,9 @@ function frame(t) {
   engine(Math.abs(S.mode === "manual" ? S.v : S.running ? (S.autoV || S.speed) * KT : 0), dt, st);
   el("bs-set").textContent = S.mode !== "manual" ? "" : S.autoSpd ? "auto speed · you steer" : "set " + S.tgt + " kt · W / S";
   if (S.follow) { S.gateE = Math.max(0, Math.min(1, (S.gateE || 0) + (S.linedUp && S.stop && !S.userZoom ? dt : -dt) / 1.5));      // lined up for the gate: the nose gear low on the screen, so the stop line ahead is in view
-    var ge = S.gateE * S.gateE * (3 - 2 * S.gateE), mid = P().wb / 2 * (1 - ge) - (S.hup && !document.body.classList.contains("starting") ? H * (AHEAD_SHARE + (GATE_AHEAD_SHARE - AHEAD_SHARE) * ge) / S.scale : 0); 
+    var ge = S.gateE * S.gateE * (3 - 2 * S.gateE), gm = ge > 0 ? boardMid(st) : null, mid;
+    if (gm != null) mid = (P().wb / 2 - (S.hup && !document.body.classList.contains("starting") ? H * AHEAD_SHARE / S.scale : 0)) * (1 - ge) + gm * ge;      // at the gate: the board's top edge just under the top of the screen
+    else mid = P().wb / 2 * (1 - ge) - (S.hup && !document.body.classList.contains("starting") ? H * (AHEAD_SHARE + (GATE_AHEAD_SHARE - AHEAD_SHARE) * ge) / S.scale : 0); 
     S.scoreE = Math.max(0, Math.min(1, (S.scoreE || 0) + (S.scored && parkedRoom() && !S.userZoom ? dt : -dt) / PARKED_EASE_S));
     if (S.scoreE > 0) { var se = S.scoreE * S.scoreE * (3 - 2 * S.scoreE), room = parkedRoom() || H;      // scored: the plane's own middle moves up into the room above the card
       mid += ((P().len / 2 - P().nose) + (H / 2 - room / 2) / S.scale - mid) * se; }
