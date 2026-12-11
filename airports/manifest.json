@@ -2616,17 +2616,17 @@
   "updated": "2026-12-11"
  },
  "MEX": {
-  "changed": "2026-12-10",
+  "changed": "2026-12-11",
   "data": "2026-10-18",
   "data_last": "2026-10-17",
   "flights_day": 767,
   "gates": 71,
-  "hash": "9aa9de3d3441",
+  "hash": "2e7b608aff24",
   "name": "Benito Juarez Intl, Mexico City",
   "published": "2026-10-18",
   "seats_day": 37742,
   "short": "Mexico City",
-  "sig": "{\"common\": 31, \"drawing\": \"45219cd5794e\", \"gates\": 71, \"held\": {\"5D\": 2, \"AM\": 26, \"VB\": 2, \"Y4\": 6}, \"low\": 4}",
+  "sig": "{\"common\": 32, \"drawing\": \"45219cd5794e\", \"gates\": 71, \"held\": {\"5D\": 2, \"AM\": 26, \"VB\": 2, \"Y4\": 5}, \"low\": 4}",
   "top": "AM",
   "top_gates": 26,
   "updated": "2026-12-11"
