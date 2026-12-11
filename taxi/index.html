@@ -207,7 +207,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 <canvas id="map"></canvas>
 <button id="toggle">☰ Controls</button>
 <div id="panel">
-  <header><div class="ph">Airplane Taxi <span>Simulator</span> <a href="#" id="tostart" class="nod">‹ start page</a></div><div class="sub" id="sub">Loading…</div></header>
+  <header><div class="ph">Airplane Taxi <span>Simulator</span> <a href="#" id="tostart" class="nod">‹ start page</a></div><div class="sub" id="sub">Loading…</div><div class="sub" id="voicetop" hidden></div></header>
   <div id="scroll">
     <p class="note" id="d787" hidden>One turn at Los Angeles, taxiway C onto C7 then B, in the 787-8, -9 and -10. Put the <b>cockpit</b> or the <b>nose gear</b> on the centre line and the main gear cuts inside the turn, further the longer the airplane. <b>Main gear centred</b> shows how far past the line the nose has to go: the oversteer. Press Taxi to watch each one; the table compares all three.</p>
     <h2 class="nod" id="airport-h">Airport</h2>
@@ -1225,7 +1225,10 @@ function spoken(steps, gate) {
 }
 // The voice for this airport: English as spoken there, or the country's own voice reading the English words (its
 // accent).  A device without that voice uses its usual English one.
-var MEN = /\b(male|daniel|alex|fred|aaron|arthur|albert|bruce|ralph|junior|eddy|reed|rocko|grandpa|oliver|tom|david|mark|george|james|guy|ryan|william|richard|sean|liam|connor|rishi|ravi|prabhat|thomas|jacques|nicolas|paul|henri|claude|markus|yannick|stefan|conrad|killian|jorge|diego|juan|carlos|pablo|raul|alvaro|enrique|luca|cosimo|diego|xander|maarten|felipe|joaquim|duarte|daniel|otoya|hattori|ichiro|keita|injoon|minsu|yunyang|kangkang|magnus|oskar|henrik|jon|krzysztof|jacek|adam|jakub|tolga|ioan|andika|ardi|namminh)\b/i;
+// Apple's novelty voices (Albert, Fred, Bubbles ...) and its Eloquence voices (Eddy, Reed, Rocko ...) sound cartoonish
+// or foreign: never picked while a real voice is there (Todd, Dec 11, 2026: his iPhone read the clearance in Albert).
+var ODD_VOICE = /\b(albert|bahh|bells|boing|bubbles|cellos|wobble|good news|bad news|jester|organ|superstar|trinoids|whisper|zarvox|fred|junior|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|deranged|hysterical|pipe organ)\b/i;
+var MEN = /\b(male|daniel|alex|aaron|arthur|bruce|evan|nathan|oliver|tom|david|mark|george|james|guy|ryan|william|richard|sean|liam|connor|rishi|ravi|prabhat|thomas|jacques|nicolas|paul|henri|claude|markus|yannick|stefan|conrad|killian|jorge|diego|juan|carlos|pablo|raul|alvaro|enrique|luca|cosimo|diego|xander|maarten|felipe|joaquim|duarte|daniel|otoya|hattori|ichiro|keita|injoon|minsu|yunyang|kangkang|magnus|oskar|henrik|jon|krzysztof|jacek|adam|jakub|tolga|ioan|andika|ardi|namminh)\b/i;
 function accent() {
   var code = D && el("airport").value, row = (BOOT.airports || []).filter(function (x) { return x[0] === code; })[0];
   return (el("accent").checked && row && row[2]) || "en-US";
@@ -1234,7 +1237,11 @@ function voiceFor(all, want) {
   function tag(v) { return String(v.lang).replace("_", "-").toLowerCase(); }
   // a man's voice where the device has one (voices carry no such label, so by the names the makers use)
   function man(v) { return MEN.test(v.name) && !/female/i.test(v.name); }
-  function first(list) { return list.filter(function (v) { return v.localService && man(v); })[0] || list.filter(man)[0] || list.filter(function (v) { return v.localService; })[0] || list[0]; }
+  function first(list) {
+    var real = list.filter(function (v) { return !ODD_VOICE.test(v.name); });
+    if (!real.length) return null;
+    return real.filter(function (v) { return v.localService && man(v); })[0] || real.filter(man)[0] || real.filter(function (v) { return v.localService; })[0] || real[0];
+  }
   want = want.toLowerCase();
   var lang = want.split("-")[0], en = all.filter(function (v) { return /^en/.test(tag(v)); });
   return first(all.filter(function (v) { return tag(v) === want; })) || (lang !== "en" && first(all.filter(function (v) { return tag(v).split("-")[0] === lang; })))
@@ -1270,6 +1277,7 @@ function speak(text) {
   // Each phrase is its own utterance, so there is a slight pause between them (Todd: it was running together).
   var pick = voiceFor(all, accent());
   el("voicename").textContent = pick ? "(" + pick.name + ")" : "(device voice)";      // so Todd can tell which voice spoke
+  var vt = el("voicetop"); vt.textContent = "Voice: " + (pick ? pick.name + " · " + pick.lang : "the device's own"); vt.hidden = false;      // the same at the top of the panel, no scrolling (Todd, Dec 11, 2026)
   var rate = pick && !/^en/i.test(pick.lang) ? 0.88 : 0.95;
   var phrases = text.split(/,\s*/).filter(function (t) { return t; }), left = phrases.length;
   S.talking = S.clock + Math.min(TALK_MAX_S, 1.5 + 0.25 * left + text.length / (TALK_CPS * rate));      // until the voice says it has finished, or about as long as the words take should the browser never say
@@ -1277,7 +1285,7 @@ function speak(text) {
     var u = new SpeechSynthesisUtterance(t);
     if (pick) u.voice = pick;
     u.lang = pick ? pick.lang : "en-US"; u.rate = rate; u.volume = Math.sqrt(+el("voicevol").value / 100);      // 50% on the slider is about 0.7 of full, so there is room both ways
-    if (pick && !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // no man's voice on this device: the one it has, pitched down (never a voice we didn't pick: Todd, Dec 11, 2026, 'a bad accent')
+    if (pick && !S.touch && !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // never on a phone: a woman's voice pitched down sounded like a bad accent there      // no man's voice on this device: the one it has, pitched down (never a voice we didn't pick: Todd, Dec 11, 2026, 'a bad accent')
     u.onend = u.onerror = function () { if (--left <= 0) S.talking = 0; };
     ss.speak(u); return u;
   });
