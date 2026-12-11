@@ -954,8 +954,8 @@ function draw() {
 // never cover the plane.  Part of the map: it grows and shrinks with the zoom and turns with it, its foot toward the
 // plane.  Drawn bigger than a real board (BOARD_W_M) so it reads at the gate zoom.  Shows the type and the gate, the
 // steering arrows (moved here from the corner box), the metres left with an m, then a red STOP for BOARD_STOP_S and
-// a green OK; TOO FAR and TOO FAST in red.  No wall within BOARD_WALL_M ahead: it stands BOARD_FREE_M past the stop.
-var BOARD_W_M = 14, BOARD_H_M = 10.5, BOARD_WALL_M = 60, BOARD_FREE_M = 12, BOARD_STOP_S = 3;
+// a green OK (the chime DING_AFTER_OK_S later); TOO FAR and TOO FAST in red.  No wall within BOARD_WALL_M ahead: it stands BOARD_FREE_M past the stop.
+var BOARD_W_M = 17, BOARD_H_M = 12.75, BOARD_WALL_M = 60, BOARD_FREE_M = 12, BOARD_STOP_S = 2, DING_AFTER_OK_S = 1;
 function boardSpot() {
   if (!S.stop || !S.gate) return null;
   var key = D.code + "|" + S.gate.ref;
@@ -982,10 +982,10 @@ function drawBoard() {
   cx.fillStyle = "#5b6270"; rr(-126, -96, 252, 192, 12); cx.fill();
   cx.fillStyle = "#07080a"; rr(-120, -90, 240, 180, 8); cx.fill();
   cx.textAlign = "center"; cx.textBaseline = "alphabetic";
-  cx.fillStyle = led; cx.font = "700 22px " + mono; cx.fillText(B.title, 0, -56);
+  cx.fillStyle = led; cx.font = "700 28px " + mono; cx.fillText(B.title, 0, -58);
   if (B.mode === "stop" || B.mode === "ok" || B.mode === "far") {
     cx.fillStyle = B.mode === "ok" ? "#38e27a" : "#ff3b30";
-    cx.font = "800 " + (B.mode === "far" ? 44 : 64) + "px " + mono; cx.fillText(B.mode === "ok" ? "OK" : B.mode === "far" ? "TOO FAR" : "STOP", 0, B.mode === "far" ? 22 : 30);
+    cx.font = "800 " + (B.mode === "far" ? 50 : 80) + "px " + mono; cx.fillText(B.mode === "ok" ? "OK" : B.mode === "far" ? "TOO FAR" : "STOP", 0, B.mode === "far" ? 24 : 38);
   } else {
     cx.fillStyle = B.n ? led : "#38e27a"; cx.fillRect(-3, -42, 6, 36);      // the centre line
     cx.fillStyle = led;
@@ -994,12 +994,12 @@ function drawBoard() {
       cx.beginPath(); cx.moveTo(x + d * 10, -24); cx.lineTo(x - d * 10, -38); cx.lineTo(x - d * 10, -10); cx.closePath(); cx.fill();
     }
     if (B.d <= 30) {
-      cx.font = "800 44px " + mono; cx.fillText(distText(B.d) + " m", 0, 34);
+      cx.font = "800 54px " + mono; cx.fillText(distText(B.d) + " m", 0, 38);
       var f = Math.max(0, Math.min(1, 1 - B.d / 15));
-      cx.fillStyle = "#3a2a08"; rr(-92, 48, 184, 9, 4.5); cx.fill();
-      cx.fillStyle = led; if (f > 0) { rr(-92, 48, 184 * f, 9, 4.5); cx.fill(); }
-    } else { cx.font = "700 18px " + mono; cx.fillText("FOLLOW THE LINE", 0, 26); }
-    if (B.fast && Math.floor(S.clock * 2) % 2 === 0) { cx.fillStyle = "#ff3b30"; cx.font = "800 20px " + mono; cx.fillText("TOO FAST", 0, 80); }
+      cx.fillStyle = "#3a2a08"; rr(-92, 52, 184, 9, 4.5); cx.fill();
+      cx.fillStyle = led; if (f > 0) { rr(-92, 52, 184 * f, 9, 4.5); cx.fill(); }
+    } else { cx.font = "700 22px " + mono; cx.fillText("FOLLOW THE LINE", 0, 28); }
+    if (B.fast && Math.floor(S.clock * 2) % 2 === 0) { cx.fillStyle = "#ff3b30"; cx.font = "800 24px " + mono; cx.fillText("TOO FAST", 0, 80); }
   }
   cx.restore();
   function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
@@ -1292,7 +1292,7 @@ function speak(text) {
 }
 // Engine sound, made in the browser (no sound files): a low roar and a hiss cut from noise, and a faint fan whine,
 // all rising with the thrust. Thrust is idle at rest, more with speed, most while the plane is picking speed up.
-var ENGINE_VOL = 0.36, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.3, ENGINE_THRUST = 0.65, ENGINE_ACC_ON = 0.12, ENGINE_ACC_OFF = 0.05, ENGINE_HP_HZ = 60, ENGINE_DUCK = 0.45, ENGINE_OFF_S = 7, DING_AT = 0.45, ENG = null;
+var ENGINE_VOL = 0.36, ENGINE_IDLE = 0.2, ENGINE_UP = 0.45, ENGINE_DOWN = 0.3, ENGINE_THRUST = 0.65, ENGINE_ACC_ON = 0.12, ENGINE_ACC_OFF = 0.05, ENGINE_HP_HZ = 60, ENGINE_DUCK = 0.45, ENGINE_OFF_S = 7, ENG = null;
 function engineStart() {
   var AC = window.AudioContext || window.webkitAudioContext;
   if (ENG || !AC || BOOT.show === "787") return;
@@ -1330,11 +1330,11 @@ function ding() {
 }
 function engine(v, dt, st) {
   if (!ENG) return;
-  // Parked on the stop point: the engines wind down, and the seat belt chime sounds part way through.
+  // Parked on the stop point: the engines wind down, and the seat belt chime sounds a second after the board's OK.
   var k = S.stop && S.gate && st ? docking(st) : null, atGate = !!(k && v < 0.05 && Math.abs(k.d) < 1.2 && Math.abs(k.lat) < 2.5 && !document.body.classList.contains("starting"));
   var was = ENG.off || 0; ENG.off = Math.max(0, Math.min(1, was + (atGate ? dt / ENGINE_OFF_S : -dt / 1.5)));
   if (!atGate && ENG.off < 0.05) ENG.dinged = false;
-  if (atGate && !ENG.dinged && ENG.off >= DING_AT) { ENG.dinged = true; if (!S.paused && !document.hidden) ding(); }
+  if (atGate && !ENG.dinged && (S.stopFor || 0) >= BOARD_STOP_S + DING_AFTER_OK_S) { ENG.dinged = true; if (!S.paused && !document.hidden) ding(); }
   var ac = ENG.ac, t = ac.currentTime, on = el("engine").checked && !S.paused && !document.hidden && !document.body.classList.contains("starting");
   if (on && ac.state !== "running" && ac.state !== "closed") ac.resume();      // "interrupted" too (an iPhone, after speech)
   var acc = dt > 0 ? (v - ENG.v) / dt : 0; ENG.v = v;
@@ -1401,7 +1401,7 @@ function guidance(st, o, dt) {
   el("dk-fast").className = "dk-fast" + (fast ? " on" : "");
   if (fast && S.mode === "manual") S.fastGate += dt;
   var dd = el("dk-d"), txt, cls = "";
-  S.stopFor = k.d <= 0.05 && k.d >= -0.5 && stopped ? (S.stopFor || 0) + dt : 0;      // on the stop point: a red STOP for 3 seconds, then a green OK
+  S.stopFor = k.d <= 0.05 && k.d >= -0.5 && stopped ? (S.stopFor || 0) + dt : 0;      // on the stop point: a red STOP for BOARD_STOP_S (2 s), then a green OK
   var okNow = S.stopFor >= BOARD_STOP_S;
   if (k.d < -0.5) { txt = "TOO FAR"; cls = "stop"; }
   else if (k.d <= 0.05) { txt = okNow ? "OK" : "STOP"; cls = okNow ? "ok" : "stop"; }
