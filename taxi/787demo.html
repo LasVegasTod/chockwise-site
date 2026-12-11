@@ -548,6 +548,17 @@ function crosses(a, b, c, d) {           // do the pieces a-b and c-d cross?
   function side(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 }
+var TURN_LOOK_M = 40;
+// the point d metres along the way from its point i (back when d < 0)
+function wayAt(way, i, d) {
+  var step = d < 0 ? -1 : 1, left = Math.abs(d), p = way[i];
+  for (var j = i + step; j >= 0 && j < way.length; j += step) {
+    var q = way[j], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (l >= left) return [p[0] + (q[0] - p[0]) * left / l, p[1] + (q[1] - p[1]) * left / l];
+    left -= l; p = q;
+  }
+  return p;
+}
 function clearance(way, startRef) {
   var steps = [], last = startRef || "", hPrev = null, lastRw = "", i, j, onLines = true;
   for (i = 1; i + 1 < way.length; i++) {
@@ -569,7 +580,10 @@ function clearance(way, startRef) {
     var ref = EDGE[key(a) + ">" + key(b)], h = Math.atan2(b[1] - a[1], b[0] - a[0]);
     if (ref === undefined) { onLines = false; continue; }   // past the taxi lines: the lead-in
     if (ref && ref !== last) {
-      var turn = hPrev == null ? 0 : Math.atan2(Math.sin(h - hPrev), Math.cos(h - hPrev)) / DEG;
+      // the turn is read over TURN_LOOK_M either side of where the new taxiway starts (one short piece of a curve read as straight on)
+      var p0 = wayAt(way, i, -TURN_LOOK_M), p1 = wayAt(way, i, TURN_LOOK_M);
+      var hb = Math.atan2(a[1] - p0[1], a[0] - p0[0]), ha = Math.atan2(p1[1] - a[1], p1[0] - a[0]);
+      var turn = hPrev == null ? 0 : Math.atan2(Math.sin(ha - hb), Math.cos(ha - hb)) / DEG;
       steps.push({ref: ref, turn: turn > 25 ? "left" : turn < -25 ? "right" : "", done: false});
       last = ref;
     }
@@ -1521,7 +1535,8 @@ function showAirport(data) {
   el("msg").style.display = "none";
   // the airport's exercise is where it opens: always when driving, and for watching where no route is set by hand
   var drive = S.wantMission || S.mode === "manual"; S.wantMission = false;
-  if (D.missions.length && (drive || !D.routes.length)) { startMission(0, drive); return; }
+  // on /taxi every airport opens on its exercise whatever the steering (Auto steering at LAX used to fall back to its old demo route, no gate)
+  if (D.missions.length && (drive || !D.routes.length || !BOOT.show)) { startMission(0, drive); return; }
   reset(); where();
   if (BOOT.show) { compare(); if (S.compare) S.compare.hide = true; }      // the table filled in, no lines on the map until it runs or Compare is pressed
 }
@@ -1529,7 +1544,9 @@ function showAirport(data) {
 function startMission(i, drive) {
   var m = D.missions[i]; if (!m) return;
   S.start = {x: m.start.x, y: m.start.y, h: m.start.h}; S.target = null;
-  if (drive) S.mode = "manual";
+  if (drive === "watch") { S.mode = "main"; S.setAuto(true); setSpeed(AUTO_KT); }      // Watch it taxi: the same exercise, steering and thrust on auto
+  else if (drive) S.mode = "manual";
+  S.watchGo = drive === "watch";
   // the plane offered first is the one seen at that gate most (a Southwest gate: a 737), unless they picked one
   if (m.plane && PLANES[m.plane] && !S.planeSet && BOOT.show !== "787") { S.variant = m.plane; el("plane").value = S.variant; el("st-plane").value = S.variant; geoPanel(); }
   S.hint = true; el("hint").checked = true;
@@ -1617,11 +1634,11 @@ function start() {
     if (!sa.value) return;
     if (el("st-fs").checked && !document.fullscreenElement) S.fullScreen();
     S.variant = sp.value; el("plane").value = S.variant; geoPanel(); S.mode = mode;
-    S.wantMission = mode === "manual";
+    S.wantMission = mode === "manual" ? true : "watch";
     el("start").className = ""; document.body.className = ""; loadAirport(sa.value);
   }
   el("st-drive").onclick = function () { go("manual"); };
-  el("st-watch").onclick = function () { go("main"); if (S.autoSpd) setSpeed(AUTO_KT); };
+  el("st-watch").onclick = function () { go("main"); };
   sa.ondblclick = function () { go("manual"); };
   if (BOOT.airports.length < 2) { el("st-change").style.display = "none"; document.documentElement.classList.add("oneap"); }
   if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) el("st-fsrow").style.display = "none";
@@ -1769,7 +1786,7 @@ function build() {
   S.pause = pause;
   function again(what) {
     pause(false);
-    if (what === "same") { var v = el("route").value; if (v.charAt(0) === "m") startMission(+v.slice(1), true); else reset(); return; }
+    if (what === "same") { var v = el("route").value; if (v.charAt(0) === "m") startMission(+v.slice(1), S.mode === "manual" ? true : "watch"); else reset(); return; }
     el("tostart").click();
     el("st-plane").value = S.variant;
     if (what === "ap") { el("st-change").click(); } else el("st-plane").focus();
@@ -1880,7 +1897,7 @@ function overview(st, dt) {
     var sc = Math.max(0.05, Math.min(driveZoom(), best.s)), vc = viewCentre(), fc = best.c;
     o.box = {x: (x0 + x1) / 2 - ((fc[0] + fc[2]) / 2 - vc[0]) / sc, y: (y0 + y1) / 2 + ((fc[1] + fc[3]) / 2 - vc[1]) / sc, s: sc};
   }
-  if (S.tgt > 0 || S.userZoom || S.mode !== "manual") o.hold = 0;
+  if (S.tgt > 0 || S.userZoom || (S.mode !== "manual" && !S.watchGo)) o.hold = 0;
   if (o.hold > 0 && (S.typed != null || S.talking > S.clock)) o.hold = Math.max(o.hold, OVERVIEW_AFTER_S);      // the whole route stays up until the clearance has been typed and read out
   if (o.hold > 0) { if (o.w < 1) o.w = Math.min(1, o.w + dt / OVERVIEW_IN_S); else o.hold -= dt; }
   else { o.w -= dt / OVERVIEW_OUT_S; if (o.w <= 0) { S.over = null; return false; } }
@@ -1914,6 +1931,8 @@ function frame(t) {
   if (S.paused) dt = 0;
   S.pad = null;
   if (S.mode === "manual" && navigator.getGamepads) { var g = navigator.getGamepads()[0]; if (g && Math.abs(g.axes[0]) > 0.06) S.pad = g.axes[0]; }
+  // Watch it taxi: rolls by itself once the clearance has been typed and read and the whole-route look is over
+  if (S.watchGo && S.mode !== "manual" && !S.over && S.typed == null && !(S.talking > S.clock) && !S.paused && !document.body.classList.contains("starting") && S.runs) { S.watchGo = false; S.running = true; ui(); }
   tick(dt);
   var st = current(), o = record(st);
   S.clock += dt;
