@@ -1241,7 +1241,7 @@ function voiceFor(all, want) {
     || first(en.filter(function (v) { return tag(v) === "en-us"; })) || first(en) || null;
 }
 var VOICE_ON = true;       // back on (Todd, Dec 9, 2026), reading from the moment the clearance starts to appear; false switches it off
-var VOICE_WAIT_MS = 250, VOICE_STALL_MS = 1000;   // the longest the first words wait for a browser that has not listed its voices yet
+var VOICE_WAIT_MS = 250;   // the longest the first words wait for a browser that has not listed its voices yet
 // Phones only let a page speak once it has spoken inside a tap or key press: a silent word on the first one,
 // so the clearance can be read the moment it appears and not at the next tap.
 function voiceUnlock() {
@@ -1275,14 +1275,9 @@ function speak(text) {
     if (pick) u.voice = pick;
     u.lang = pick ? pick.lang : "en-US"; u.rate = rate; u.volume = Math.sqrt(+el("voicevol").value / 100);      // 50% on the slider is about 0.7 of full, so there is room both ways
     if (!pick || !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // no man's voice on this device: the one it has, pitched down
-    u.onstart = function () { S.voiceGo = 1; };
     u.onend = u.onerror = function () { if (--left <= 0) S.talking = 0; };
     ss.speak(u); return u;
   });
-  // An iPhone sometimes holds the words until the next touch (Todd, Dec 10, 2026: the second clearance waited for the
-  // tiller): if nothing has started a second later, the next touch or key says it again from the start.
-  S.voiceGo = 0; var mine = S.utts;
-  setTimeout(function () { if (S.utts === mine && !S.voiceGo && !ss.speaking) S.sayLater = text; }, VOICE_STALL_MS);
 }
 // Engine sound, made in the browser (no sound files): a low roar and a hiss cut from noise, and a faint fan whine,
 // all rising with the thrust. Thrust is idle at rest, more with speed, most while the plane is picking speed up.
@@ -1753,7 +1748,7 @@ function build() {
   ts.addEventListener("pointerup", function () { S.drag = false; if (Math.abs(S.man[3]) < 2.5 * DEG) S.man[3] = 0; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
   if (window.speechSynthesis) window.speechSynthesis.getVoices();      // some browsers only list their voices after being asked once
   el("voice").onchange = function () { if (!this.checked) speak(""); };
-  ["pointerup", "touchend", "click"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); if (ev !== "click" && S.sayLater) speak(S.sayLater); }, true); });      // some browsers only allow sound from these, not from the press itself
+  ["pointerup", "touchend", "click"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); }, true); });      // some browsers only allow sound from these, not from the press itself
   // Phones speak only from inside a tap: when a tap (Taxi now, Same again, Reset ...) has just set up a clearance,
   // it is said there and then, not a frame later (Todd, Dec 10, 2026: engines on his phone, no controller).
   ["click", "keydown"].forEach(function (ev) { window.addEventListener(ev, function () {
