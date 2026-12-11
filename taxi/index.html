@@ -108,7 +108,8 @@ body.starting #again,body.starting #paused{display:none !important}
 #dock .dk-grade b{font-size:40px;line-height:1;color:#fff}#dock .dk-grade i{font-style:normal;font-size:30px;font-weight:700}
 #dock .dk-res table{width:100%;border-collapse:collapse;margin:2px 0 6px}#dock .dk-res td{padding:1px 0}#dock .dk-res td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:#fff}
 #dock .dk-res small{color:#9aa7c2;display:block;line-height:1.35}
-#dock .dk-res{font:12.5px/1.45 system-ui,sans-serif;color:#e8ecf3;text-align:left;margin-top:6px;border-top:1px solid #333;padding-top:6px;display:none}
+#dock .dk-res{font:12.5px/1.45 system-ui,sans-serif;color:#e8ecf3;text-align:left;display:none}
+#dock .dk-type,#dock .dk-lat,#dock .dk-spd,#dock .dk-fast,#dock .dk-d,#dock .dk-sub{display:none}      /* on the docking board on the terminal wall now (Todd, Dec 10, 2026) */
 #tiller .thr{display:flex;align-items:center;gap:8px;margin-top:6px}
 #tiller .thr input{flex:1}
 #brk{width:100%;margin-top:6px;background:#7f1d1d;border-color:#b91c1c;font-weight:700}
@@ -162,7 +163,7 @@ kbd{display:inline-block;min-width:20px;text-align:center;font:600 12px ui-monos
 html:not(.autospd) #bigspd{top:14px;bottom:auto;width:236px;box-sizing:border-box}
 html:not(.autospd) #clr{top:150px;width:236px;max-width:236px;box-sizing:border-box;font-size:18px;padding:9px 14px;transition:font-size .5s,padding .5s,opacity .5s}
 html:not(.autospd) #clr.quiet{font-size:12.5px;padding:6px 10px;border-width:1px;border-left-width:4px;box-shadow:none;opacity:.85}
-html:not(.autospd) body.docking #bigspd{display:none}
+
 html:not(.autospd) #keys{left:334px;transform:none}
 }
 html:not(.d787) #hud{display:none !important}html.d787 .notd{display:none}#brand small{font-size:10.5px;color:var(--mute);font-weight:400}@media (max-width:900px){.notd{display:none}
@@ -944,32 +945,64 @@ function draw() {
     tr("ml", "#f472b6", p0.tire, TRAIL_S); tr("mr", "#f472b6", p0.tire, TRAIL_S); tr("nose", "#facc15", 0.35, TRAIL_LONG_S); tr("cock", "#38bdf8", 0.3, TRAIL_LONG_S);
   }
   drawBridge(current());
+  drawBoard();
   drawPlane(current());
-  drawGuide(current());
   labels();
 }
-// On the way into the gate, on a computer: the docking display's left / right arrows again, large, on the lead-in line
-// just ahead of the nose, so it is plain they steer toward the centre line (Todd: nobody saw them in the corner box).
-// The arrows sit on the side the plane is off to and point at the line; a green bar on the line once centred.
-var GUIDE_AHEAD_M = 7, GUIDE_MIN_W = 761;
-function drawGuide(st) {
-  if (!S.stop || !S.gate || S.touch || W < GUIDE_MIN_W || S.scored || !document.body.classList.contains("docking")) return;
-  var k = docking(st); if (!k || k.d < 0.3) return;
-  var p = P(), ux = S.stop.ux, uy = S.stop.uy, a = Math.abs(k.lat), n = a < 0.2 ? 0 : a < 1 ? 1 : a < 3 ? 2 : 3;
-  // the point of the line level with a spot ahead of the nose, and the way from the line out to the plane
-  var along = (st[0] - S.stop.x) * ux + (st[1] - S.stop.y) * uy + p.nose + GUIDE_AHEAD_M;
-  var c = [S.stop.x + ux * along, S.stop.y + uy * along], fx = S.stop.x + ux * -k.d, fy = S.stop.y + uy * -k.d;
-  var ox = st[0] - fx, oy = st[1] - fy, ol = Math.hypot(ox, oy) || 1; ox /= ol; oy /= ol;
-  var h = px(21), gap = px(20), step = px(32), i;
-  cx.save(); cx.lineCap = "round"; cx.lineJoin = "round";
-  cx.strokeStyle = n ? "#facc15" : "#4ade80"; cx.lineWidth = px(5); cx.shadowColor = "rgba(0,0,0,.75)"; cx.shadowBlur = 6;
-  cx.beginPath(); cx.moveTo(c[0] - ux * h * 1.3, c[1] - uy * h * 1.3); cx.lineTo(c[0] + ux * h * 1.3, c[1] + uy * h * 1.3); cx.stroke();
-  cx.fillStyle = "#facc15";
-  for (i = 0; i < n; i++) {
-    var d = gap + i * step, tx = c[0] + ox * d, ty = c[1] + oy * d;      // the tip, nearest the line
-    poly([[tx, ty], [tx + ox * h + ux * h, ty + oy * h + uy * h], [tx + ox * h - ux * h, ty + oy * h - uy * h]], true); cx.fill();
+// The docking board on the terminal wall (Todd, Dec 10, 2026, after a mock-up): fixed where the gate's lead-in line,
+// carried on past the stop point, meets the terminal, its foot on the wall and the rest over the building, so it can
+// never cover the plane.  Part of the map: it grows and shrinks with the zoom and turns with it, its foot toward the
+// plane.  Drawn bigger than a real board (BOARD_W_M) so it reads at the gate zoom.  Shows the type and the gate, the
+// steering arrows (moved here from the corner box), the metres left with an m, then a red STOP for BOARD_STOP_S and
+// a green OK; TOO FAR and TOO FAST in red.  No wall within BOARD_WALL_M ahead: it stands BOARD_FREE_M past the stop.
+var BOARD_W_M = 14, BOARD_H_M = 10.5, BOARD_WALL_M = 60, BOARD_FREE_M = 12, BOARD_STOP_S = 3;
+function boardSpot() {
+  if (!S.stop || !S.gate) return null;
+  var key = D.code + "|" + S.gate.ref;
+  if (S.boardGeo && S.boardGeo.key === key) return S.boardGeo.at;
+  var ux = S.stop.ux, uy = S.stop.uy, best = BOARD_WALL_M + 1;
+  D.terminals.forEach(function (r) {
+    for (var i = 0; i < r.length; i++) {
+      var a = r[i], b = r[(i + 1) % r.length], ex = b[0] - a[0], ey = b[1] - a[1], den = ux * ey - uy * ex; if (Math.abs(den) < 1e-9) continue;
+      var wx = a[0] - S.stop.x, wy = a[1] - S.stop.y, t = (wx * ey - wy * ex) / den, u = (wx * uy - wy * ux) / den;
+      if (t > 0.5 && t < best && u >= 0 && u <= 1) best = t;
+    }
+  });
+  var foot = best <= BOARD_WALL_M ? best : BOARD_FREE_M, c = foot + BOARD_H_M / 2;
+  S.boardGeo = {key: key, at: [S.stop.x + ux * c, S.stop.y + uy * c]};
+  return S.boardGeo.at;
+}
+function drawBoard() {
+  var B = S.board, at = boardSpot();
+  if (!B || !at || !document.body.classList.contains("docking") || S.scale < 0.8) return;
+  var sc = toScreen(at[0], at[1]), ah = toScreen(at[0] + S.stop.ux * 10, at[1] + S.stop.uy * 10);
+  var vx = ah[0] - sc[0], vy = ah[1] - sc[1], k = BOARD_W_M * S.scale / 240;      // the board is 240 x 180 units
+  cx.save(); cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.translate(sc[0], sc[1]); cx.rotate(Math.atan2(vx, -vy)); cx.scale(k, k);
+  var mono = "ui-monospace,Menlo,Consolas,monospace", led = "#ffb21a";
+  cx.fillStyle = "#5b6270"; rr(-126, -96, 252, 192, 12); cx.fill();
+  cx.fillStyle = "#07080a"; rr(-120, -90, 240, 180, 8); cx.fill();
+  cx.textAlign = "center"; cx.textBaseline = "alphabetic";
+  cx.fillStyle = led; cx.font = "700 22px " + mono; cx.fillText(B.title, 0, -56);
+  if (B.mode === "stop" || B.mode === "ok" || B.mode === "far") {
+    cx.fillStyle = B.mode === "ok" ? "#38e27a" : "#ff3b30";
+    cx.font = "800 " + (B.mode === "far" ? 44 : 64) + "px " + mono; cx.fillText(B.mode === "ok" ? "OK" : B.mode === "far" ? "TOO FAR" : "STOP", 0, B.mode === "far" ? 22 : 30);
+  } else {
+    cx.fillStyle = B.n ? led : "#38e27a"; cx.fillRect(-3, -42, 6, 36);      // the centre line
+    cx.fillStyle = led;
+    for (var i = 0; i < B.n; i++) {      // the arrows sit on the side the plane is off to and point at the line
+      var x = (B.lat > 0 ? -1 : 1) * (24 + i * 24), d = B.lat > 0 ? 1 : -1;
+      cx.beginPath(); cx.moveTo(x + d * 10, -24); cx.lineTo(x - d * 10, -38); cx.lineTo(x - d * 10, -10); cx.closePath(); cx.fill();
+    }
+    if (B.d <= 30) {
+      cx.font = "800 44px " + mono; cx.fillText(distText(B.d) + " m", 0, 34);
+      var f = Math.max(0, Math.min(1, 1 - B.d / 15));
+      cx.fillStyle = "#3a2a08"; rr(-92, 48, 184, 9, 4.5); cx.fill();
+      cx.fillStyle = led; if (f > 0) { rr(-92, 48, 184 * f, 9, 4.5); cx.fill(); }
+    } else { cx.font = "700 18px " + mono; cx.fillText("FOLLOW THE LINE", 0, 26); }
+    if (B.fast && Math.floor(S.clock * 2) % 2 === 0) { cx.fillStyle = "#ff3b30"; cx.font = "800 20px " + mono; cx.fillText("TOO FAST", 0, 80); }
   }
   cx.restore();
+  function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 }
 // A jet bridge at the gate being taxied to: drawn by us for effect (not the airport's).  A walkway runs from the nearest
 // terminal wall to a hinge out on the plane's left, level with its front left door; from the hinge the tunnel points
@@ -1018,25 +1051,29 @@ function drawBridge(st) {
   var p = P(), f = p.fus / 2, h = Math.atan2(S.stop.uy, S.stop.ux), o = parts([S.stop.x, S.stop.y, h, 0], p);
   var k = docking(st), still = S.mode === "manual" ? Math.abs(S.v) < 0.05 : !S.running || (S.runs && S.idx >= S.runs.length - 1);
   var here = parts(st, p).at(doorX(p), f + JB_HEAD_M), want = o.at(doorX(p), f + JB_HEAD_M);      // the rotunda's middle when docked: its head reaches the fuselage side
-  var parked = k && still && Math.abs(k.d) < 1.2 && Math.abs(k.lat) < 2.5 && Math.abs(k.hdg) < 12 && Math.hypot(here[0] - want[0], here[1] - want[1]) < 4;
+  var parked = k && still && (S.stopFor || 0) >= BOARD_STOP_S && Math.abs(k.d) < 1.2 && Math.abs(k.lat) < 2.5 && Math.abs(k.hdg) < 12 && Math.hypot(here[0] - want[0], here[1] - want[1]) < 4;
   var dt = Math.max(0, Math.min(0.1, S.clock - (S.jbT == null ? S.clock : S.jbT))); S.jbT = S.clock;
   S.jb = Math.max(0, Math.min(1, (S.jb || 0) + (parked ? dt / JB_IN_S : -dt / JB_OUT_S)));
   if (parked) S.jbTo = here;
   var e = S.jb * S.jb * (3 - 2 * S.jb), back = o.at(doorX(p), f + JB_SIDE_M + JB_HEAD_M), to = S.jb > 0 && S.jbTo ? S.jbTo : want;
   var cab = [back[0] + (to[0] - back[0]) * e, back[1] + (to[1] - back[1]) * e];      // straight in from the side, never from ahead
-  function tunnel(a, b) {
-    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * JB_W / 2, ny = dx / l * JB_W / 2;
+  function tunnel(a, b, w) {
+    w = w || JB_W;
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2;
     poly([[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]], true); cx.fill(); cx.stroke();
-    cx.save(); cx.strokeStyle = "rgba(60,72,92,.55)"; cx.lineWidth = Math.max(0.12, px(0.7));
-    [0.34, 0.67].forEach(function (u) { cx.beginPath(); cx.moveTo(a[0] + dx * u + nx, a[1] + dy * u + ny); cx.lineTo(a[0] + dx * u - nx, a[1] + dy * u - ny); cx.stroke(); });      // the telescoping joints
-    cx.restore();
   }
   function round(q, r, fill) { cx.beginPath(); cx.arc(q[0], q[1], r, 0, 7); cx.fillStyle = fill; cx.fill(); cx.stroke(); }
   cx.save(); cx.lineJoin = "miter"; cx.strokeStyle = "#5b6880"; cx.lineWidth = Math.max(0.15, px(1)); cx.fillStyle = "#cdd5e0";
-  if (g.d > 1) tunnel(g.wall, g.hinge);
-  cx.fillStyle = "#cdd5e0"; tunnel(g.hinge, cab);
-  round([g.hinge[0] + (cab[0] - g.hinge[0]) * 0.7, g.hinge[1] + (cab[1] - g.hinge[1]) * 0.7], 1.1, "#39424f");      // the drive wheels under the tunnel
-  if (g.d > 1) round(g.wall, 2.5, "#b9c2cf");
+  if (g.d > 1) {      // the fixed section: square out of the terminal wall, no pivot there (Todd, Dec 10, 2026); drawn from inside the building, outside it only
+    var wx = g.hinge[0] - g.wall[0], wy = g.hinge[1] - g.wall[1], wl = Math.hypot(wx, wy) || 1;
+    cx.save(); cx.beginPath(); cx.rect(-1e7, -1e7, 2e7, 2e7); D.terminals.forEach(function (r) { r.forEach(function (q, i) { i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); }); cx.closePath(); }); cx.clip("evenodd");
+    tunnel([g.wall[0] - wx / wl * JB_W * 2, g.wall[1] - wy / wl * JB_W * 2], g.hinge); cx.restore();
+  }
+  // the moving section pivots at the hinge and telescopes: an inner tube slides out of a wider sleeve to the door
+  var mx = cab[0] - g.hinge[0], my = cab[1] - g.hinge[1], ml = Math.hypot(mx, my) || 1, sl = Math.min(ml - 0.5, 0.6 * Math.hypot(back[0] - g.hinge[0], back[1] - g.hinge[1]));      // the sleeve: a fixed length, the tube grows out of it
+  cx.fillStyle = "#c2cad6"; tunnel(g.hinge, [g.hinge[0] + mx / ml * sl, g.hinge[1] + my / ml * sl], JB_W * 1.15);
+  cx.fillStyle = "#cdd5e0"; tunnel([g.hinge[0] + mx / ml * (sl - 0.5), g.hinge[1] + my / ml * (sl - 0.5)], cab, JB_W * 0.85);
+  round([g.hinge[0] + mx * 0.7, g.hinge[1] + my * 0.7], 1.1, "#39424f");      // the drive wheels under the tunnel
   round(g.hinge, 2.3, "#b9c2cf");
   // The head that meets the plane: a square cab out of the rotunda with a dark bellows canopy at its end (Todd: not a round end).
   var ax = o.at(doorX(p), 0), hx = ax[0] - back[0], hy = ax[1] - back[1], hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
@@ -1204,7 +1241,7 @@ function voiceFor(all, want) {
     || first(en.filter(function (v) { return tag(v) === "en-us"; })) || first(en) || null;
 }
 var VOICE_ON = true;       // back on (Todd, Dec 9, 2026), reading from the moment the clearance starts to appear; false switches it off
-var VOICE_WAIT_MS = 250;   // the longest the first words wait for a browser that has not listed its voices yet
+var VOICE_WAIT_MS = 250, VOICE_STALL_MS = 1000;   // the longest the first words wait for a browser that has not listed its voices yet
 // Phones only let a page speak once it has spoken inside a tap or key press: a silent word on the first one,
 // so the clearance can be read the moment it appears and not at the next tap.
 function voiceUnlock() {
@@ -1216,12 +1253,14 @@ function voiceUnlock() {
 function speak(text) {
   var ss = window.speechSynthesis;
   if (!VOICE_ON || !ss || !window.SpeechSynthesisUtterance) return;
-  if (ss.speaking || ss.pending || !text) ss.cancel();      // only when something is being said: a cancel just before speaking makes some browsers start late or not at all
+  if ((ss.pending && !ss.speaking) || ((ss.speaking || ss.pending) && (S.talking || !text))) ss.cancel();      // a queue that waits with nothing being said is stuck (iPhone): clear it      // only when our own words are being said (not the silent unlocking word): a cancel just before speaking makes some browsers start late or not at all
+  try { ss.resume(); } catch (e) {}
   S.sayLater = null; S.talking = 0;
   if (!text || !el("voice").checked) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { S.sayLater = text; return; }    // browsers stay silent until a key or click
   var all = ss.getVoices();
-  if (!all.length && !S.voiceWait) {      // the voice list comes late in some browsers: wait for it, or the default (often a woman's) voice speaks
+  var inTap = !!(navigator.userActivation && navigator.userActivation.isActive);
+  if (!all.length && !S.voiceWait && !inTap) {      // never inside a tap: a phone speaks only from the tap itself, not from a timer after it      // the voice list comes late in some browsers: wait for it, or the default (often a woman's) voice speaks
     S.voiceWait = 1; var done = false, go = function () { if (done) return; done = true; speak(text); };
     if (ss.addEventListener) ss.addEventListener("voiceschanged", go, {once: true});
     setTimeout(go, VOICE_WAIT_MS); S.talking = S.clock + 1; return;
@@ -1236,9 +1275,14 @@ function speak(text) {
     if (pick) u.voice = pick;
     u.lang = pick ? pick.lang : "en-US"; u.rate = rate; u.volume = Math.sqrt(+el("voicevol").value / 100);      // 50% on the slider is about 0.7 of full, so there is room both ways
     if (!pick || !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // no man's voice on this device: the one it has, pitched down
+    u.onstart = function () { S.voiceGo = 1; };
     u.onend = u.onerror = function () { if (--left <= 0) S.talking = 0; };
     ss.speak(u); return u;
   });
+  // An iPhone sometimes holds the words until the next touch (Todd, Dec 10, 2026: the second clearance waited for the
+  // tiller): if nothing has started a second later, the next touch or key says it again from the start.
+  S.voiceGo = 0; var mine = S.utts;
+  setTimeout(function () { if (S.utts === mine && !S.voiceGo && !ss.speaking) S.sayLater = text; }, VOICE_STALL_MS);
 }
 // Engine sound, made in the browser (no sound files): a low roar and a hiss cut from noise, and a faint fan whine,
 // all rising with the thrust. Thrust is idle at rest, more with speed, most while the plane is picking speed up.
@@ -1286,7 +1330,7 @@ function engine(v, dt, st) {
   if (!atGate && ENG.off < 0.05) ENG.dinged = false;
   if (atGate && !ENG.dinged && ENG.off >= DING_AT) { ENG.dinged = true; if (!S.paused && !document.hidden) ding(); }
   var ac = ENG.ac, t = ac.currentTime, on = el("engine").checked && !S.paused && !document.hidden && !document.body.classList.contains("starting");
-  if (on && ac.state === "suspended") ac.resume();
+  if (on && ac.state !== "running" && ac.state !== "closed") ac.resume();      // "interrupted" too (an iPhone, after speech)
   var acc = dt > 0 ? (v - ENG.v) / dt : 0; ENG.v = v;
   ENG.acc = (ENG.acc || 0) + ((acc > 0 ? acc : 0) - (ENG.acc || 0)) * Math.min(1, dt * 3);
   // Two levels only (Todd): thrust up while the speed is rising, the same steady idle at a steady speed, slowing or stopped.
@@ -1323,7 +1367,7 @@ function guidance(st, o, dt) {
   }).join(" ") + (S.steps.length ? " to " : "Taxi to ") + gateWords(S.gate);
   var typing = S.typed != null && S.typed < said.length;
   if (typing && !document.body.classList.contains("starting")) {
-    if (!S.typed) speak(spoken(S.steps, S.gate.ref));     // read out as it starts to type
+    if (!S.typed && S.saidN !== S.clrN) { S.saidN = S.clrN; speak(spoken(S.steps, S.gate.ref)); }     // read out as it starts to type (unless the tap that started it already said it)
     S.typed += dt * TYPE_CPS;
   }
   if (!typing && S.lit != null) { S.lit += dt / GREENS_ON_S; if (S.lit >= 1) S.lit = S.typed = null; }
@@ -1338,8 +1382,8 @@ function guidance(st, o, dt) {
   var dist = Math.hypot(S.stop.x - st[0], S.stop.y - st[1]);
   // the docking display
   var seen = dist < 110 && Math.abs(k.lat) < 25 && k.d > -8 && Math.abs(k.hdg) < 70;      // heading for the gate, not passing abeam it
-  dock.style.display = seen ? "block" : "none"; if (!document.body.classList.contains("starting")) document.body.classList.toggle("docking", seen);
-  if (!seen) { S.scored = null; document.body.classList.remove("scored"); return; }      // a new taxi, airport or plane: the Try again card goes
+  if (!document.body.classList.contains("starting")) document.body.classList.toggle("docking", seen);
+  if (!seen) { S.board = null; S.stopFor = 0; dock.style.display = "none"; S.scored = null; document.body.classList.remove("scored"); return; }      // a new taxi, airport or plane: the Try again card goes
   var gs = S.mode === "manual" ? S.v : S.running ? (S.autoV || 0) * KT : 0, stopped = gs < 0.03;
   el("dk-type").textContent = S.variant + (S.gate.ramp ? " · RAMP" : " · GATE " + S.gate.ref);
   var a = Math.abs(k.lat), n = a < 0.2 ? 0 : a < 1 ? 1 : a < 3 ? 2 : 3, arrows = "";
@@ -1351,15 +1395,19 @@ function guidance(st, o, dt) {
   el("dk-fast").className = "dk-fast" + (fast ? " on" : "");
   if (fast && S.mode === "manual") S.fastGate += dt;
   var dd = el("dk-d"), txt, cls = "";
+  S.stopFor = k.d <= 0.05 && k.d >= -0.5 && stopped ? (S.stopFor || 0) + dt : 0;      // on the stop point: a red STOP for 3 seconds, then a green OK
+  var okNow = S.stopFor >= BOARD_STOP_S;
   if (k.d < -0.5) { txt = "TOO FAR"; cls = "stop"; }
-  else if (k.d <= 0.05) { txt = stopped ? "OK" : "STOP"; cls = stopped ? "ok" : "stop"; }
+  else if (k.d <= 0.05) { txt = okNow ? "OK" : "STOP"; cls = okNow ? "ok" : "stop"; }
   else if (k.d > 30) txt = "";
   else txt = distText(k.d);
   dd.textContent = txt; dd.className = "dk-d " + cls;
   el("dk-sub").textContent = k.d > 30 ? "follow the lead-in line" : fast ? GATE_MAX_KT + " kt or less at the gate" : n ? "steer " + (k.lat > 0 ? "right" : "left") + " · " + a.toFixed(1) + " m" : k.d > 0.05 ? (stopped && k.d < 5 && S.mode === "manual" ? "not there yet · keep going" : "metres to stop") : "";
   // the result, once you have stopped at the gate yourself
   var res = el("dk-res");
-  if (S.mode === "manual" && stopped && S.moved > 20 && k.d <= 0.05 && !S.scored) {      // only once the display says OK (or TOO FAR): stopped short is not done
+  S.board = {title: S.variant + " · " + (S.gate.ramp ? "RAMP" : S.gate.ref), d: k.d, lat: k.lat, n: n, fast: fast,
+             mode: k.d < -0.5 ? "far" : k.d <= 0.05 ? (okNow ? "ok" : "stop") : "run"};
+  if (S.mode === "manual" && stopped && S.moved > 20 && (okNow || k.d < -0.5) && !S.scored) {      // only once the display says OK (or TOO FAR): stopped short is not done
     var route = S.steps.every(function (s) { return s.done; }) && !S.offEver;
     var g = grade(k, route);
     S.scored = '<div class="dk-grade"><b>' + g.total + '</b><i style="color:' + g.color + '">' + g.letter + "</i></div>" +
@@ -1372,7 +1420,7 @@ function guidance(st, o, dt) {
   }
   if (S.scored && (!stopped || S.mode !== "manual")) S.scored = S.mode === "manual" && k.d <= 0.05 ? S.scored : null;
   if (S.scored && !stopped) S.scored = null;
-  res.style.display = S.scored ? "block" : "none";
+  res.style.display = S.scored ? "block" : "none"; dock.style.display = S.scored ? "block" : "none";
   document.body.classList.toggle("scored", !!S.scored);
   if (S.scored && res.dataset.h !== S.scored) { res.innerHTML = S.scored; res.dataset.h = S.scored; }
 }
@@ -1488,7 +1536,7 @@ function startMission(i, drive) {
   S.follow = true; el("follow").checked = true;
   el("route").value = "m" + i;
   pickGate(m.gate); where();
-  S.typed = 0; S.lit = 0;                               // the clearance is typed out as it would be said, the greens come on behind it
+  S.typed = 0; S.lit = 0; S.clrN = (S.clrN || 0) + 1;                               // the clearance is typed out as it would be said, the greens come on behind it
   S.over = drive || S.mode === "manual" ? {w: 0, hold: OVERVIEW_S} : null;      // the whole route first, then down to the plane
 }
 function pickGate(ref) {
@@ -1598,7 +1646,7 @@ function build() {
       var only = alts.length < 2; AVOID = null; S.alts = []; reset();
       say(only ? "There is no other way to get there from here." : "Back to the first route.");
     } else { S.alts.push(now); say("Alternate taxi path " + (S.alts.length - 1) + (S.steps.length ? ": via " + S.steps.map(function (x) { return x.ref; }).filter(Boolean).join(", ") : "")); }
-    if (S.mode === "manual" && S.gate) { S.typed = 0; S.lit = 0; S.over = {w: 0, hold: OVERVIEW_S}; }
+    if (S.mode === "manual" && S.gate) { S.typed = 0; S.lit = 0; S.clrN = (S.clrN || 0) + 1; S.over = {w: 0, hold: OVERVIEW_S}; }
     setTimeout(function () { say(""); }, 5000);
   };
 
@@ -1629,7 +1677,7 @@ function build() {
   el("reset").onclick = function () {      // back to the start, the clock running again, the clearance given again
     if (S.paused) S.pause(false);
     reset();
-    if (S.mode === "manual" && S.gate) { S.typed = 0; S.lit = 0; }
+    if (S.mode === "manual" && S.gate) { S.typed = 0; S.lit = 0; S.clrN = (S.clrN || 0) + 1; }
   };
   el("cmp").onclick = compare;
   el("spd").oninput = function () { setSpeed(+this.value); };
@@ -1705,8 +1753,13 @@ function build() {
   ts.addEventListener("pointerup", function () { S.drag = false; if (Math.abs(S.man[3]) < 2.5 * DEG) S.man[3] = 0; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
   if (window.speechSynthesis) window.speechSynthesis.getVoices();      // some browsers only list their voices after being asked once
   el("voice").onchange = function () { if (!this.checked) speak(""); };
-  ["pointerup", "touchend", "click"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); }, true); });      // some browsers only allow sound from these, not from the press itself
-  ["keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); if (S.sayLater) setTimeout(function () { if (S.sayLater) speak(S.sayLater); }, 0); }); });
+  ["pointerup", "touchend", "click"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); if (ev !== "click" && S.sayLater) speak(S.sayLater); }, true); });      // some browsers only allow sound from these, not from the press itself
+  // Phones speak only from inside a tap: when a tap (Taxi now, Same again, Reset ...) has just set up a clearance,
+  // it is said there and then, not a frame later (Todd, Dec 10, 2026: engines on his phone, no controller).
+  ["click", "keydown"].forEach(function (ev) { window.addEventListener(ev, function () {
+    if (S.gate && S.typed === 0 && S.saidN !== S.clrN && S.mode === "manual" && !document.body.classList.contains("starting")) { S.saidN = S.clrN; speak(spoken(S.steps, S.gate.ref)); }
+  }); });
+  ["keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); if (S.sayLater) speak(S.sayLater); }); });
   function pause(on) { S.paused = on; S.held = null; document.body.classList.toggle("paused", on); ui(); }
   S.pause = pause;
   function again(what) {
