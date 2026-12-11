@@ -240,7 +240,7 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
       <p class="note" id="src"></p>
     </details>
     <details><summary>About the picture</summary>
-      <p class="note">Taxiway centre lines, runways and aprons are OpenStreetMap's. Pavement edges are drawn at a standard <span id="twm"></span> either side of each centre line, with blue edge lights along them (raised, as real taxiway edge lights are: a tire that reaches one hits it), so real fillets and edges differ: the margins are for illustration. The plane moves by low-speed geometry only (no tire scrub, braking, thrust, or body-gear and aft-axle steering). Not approved training material and not for operational use.</p>
+      <p class="note">Taxiway centre lines, runways and aprons are OpenStreetMap's. Runways are drawn at their real width (OurAirports' runway file, the FAA's figures in the US); taxiways at their real width where we have read it off the USGS photo (LAX's main taxiways), else at a standard <span id="twm"></span> either side of each centre line, and where two taxiways split the ground between them is paved, with blue edge lights along them (raised, as real taxiway edge lights are: a tire that reaches one hits it), so real fillets and edges differ: the margins are for illustration. The plane moves by low-speed geometry only (no tire scrub, braking, thrust, or body-gear and aft-axle steering). Not approved training material and not for operational use.</p>
       <p class="note" id="ours"></p>
       <p class="note">Map data © OpenStreetMap contributors.</p>
     </details>
@@ -408,6 +408,7 @@ function offLine(px, py) {
 }
 function setup() {
   SEGS = []; GRID = {}; NODES = {}; LIGHTS = []; EXTRA = []; EDGE = {}; LABELS = null;
+  if (D.fills && !D.fillsIn) { D.fillsIn = 1; D.aprons = D.aprons.concat(D.fills.map(function (r) { r.fill = 1; return r; })); }      // pavement where two taxiways split: paved, no lights
   D.aprons.forEach(function (r) {
     var b = [1e9, 1e9, -1e9, -1e9];
     r.forEach(function (p) { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); });
@@ -725,7 +726,7 @@ function grade(k, route) {
           color: total >= 90 ? "#4ade80" : total >= 80 ? "#a3e635" : total >= 70 ? "#facc15" : total >= 60 ? "#fb923c" : "#ff3b30"};
 }
 // Phones and tablets: the speed is automatic and the tiller is the only control (Todd).
-var AUTO_STEER_DEG = 6, AUTO_SIDE = 1, AUTO_KT = 15, AUTO_TURN_KT = 8, AUTO_GATE_KT = 5, AUTO_LAST_KT = 1, AUTO_LAST_M = 2, AUTO_EASE_M = 6, AUTO_GATE_M = 70, AUTO_TURN_AHEAD_M = 30, AUTO_SHIFT_PX = 60, AUTO_SHIFT_DOCK_PX = 85;
+var AUTO_STEER_DEG = 6, AUTO_SIDE = 1, AUTO_KT = 15, AUTO_TURN_KT = 8, AUTO_GATE_KT = 5, AUTO_LAST_KT = 1, AUTO_LAST_M = 3, AUTO_EASE_M = 8, AUTO_GATE_M = 70, AUTO_TURN_AHEAD_M = 30, AUTO_SHIFT_PX = 60, AUTO_SHIFT_DOCK_PX = 85;
 function autoKt(st) {
   if (S.scored || S.over || S.typed != null || S.talking > S.clock || document.body.classList.contains("starting")) return 0;      // waits for the clearance
   var kt = AUTO_KT;
@@ -874,7 +875,7 @@ function tick(dt) {
       var i0 = Math.floor(S.idx), i1 = Math.min(S.runs.length - 1, i0 + Math.round(AUTO_TURN_AHEAD_M / STEP));
       for (var ti = i0; ti <= i1; ti += 2) if (Math.abs(S.runs[ti][3]) > AUTO_STEER_DEG * DEG) { sp = Math.min(sp, AUTO_TURN_KT); break; }
     }
-    if (S.stop) sp = Math.min(sp, left < 6 ? 2 : left < 40 ? 5 : sp);   // slow into the gate
+    if (S.stop) sp = Math.min(sp, left < AUTO_LAST_M ? AUTO_LAST_KT : left < AUTO_EASE_M ? AUTO_LAST_KT + (5 - AUTO_LAST_KT) * (left - AUTO_LAST_M) / (AUTO_EASE_M - AUTO_LAST_M) : left < 40 ? 5 : sp);   // slow into the gate: 1 kt for the last 3 m (Todd)
     if (S.autoSpd && BOOT.show !== "787") { var cur = S.autoV || 0; sp = cur + Math.max(-4 * dt, Math.min(2.5 * dt, sp - cur)); if (sp < 1) sp = 1; }
     S.autoV = sp;
     S.idx += sp * KT * dt / STEP;
@@ -906,7 +907,8 @@ function draw() {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = "#16231b"; cx.fillRect(0, 0, W, H);
   world(); cx.lineJoin = "round"; cx.lineCap = "round";
   var i, l;
-  cx.fillStyle = "#30353d"; D.aprons.forEach(function (r) { poly(r, true); cx.fill(); });
+  cx.fillStyle = "#30353d"; D.aprons.forEach(function (r) { if (!r.fill) { poly(r, true); cx.fill(); } });
+  cx.fillStyle = "#3b4048"; D.aprons.forEach(function (r) { if (r.fill) { poly(r, true); cx.fill(); } });
   cx.strokeStyle = "#3b4048";
   for (i = 0; i < D.lines.length; i++) { l = D.lines[i]; if (l.k !== "t") continue; cx.lineWidth = l.w; poly(l.p); cx.stroke(); }
   if (S.path) { cx.lineWidth = D.tw; poly(S.path.show); cx.stroke(); }
@@ -1062,7 +1064,7 @@ function drawBoard() {
 // stop never has one.
 var JB_MAX_M = 80, JB_W = 3.2, JB_IN_S = 4.5, JB_OUT_S = 1.5, JB_SIDE_M = 3.5, JB_CAB_R = 2.1, JB_HEAD_M = 5.4, JB_HEAD_W = 3.0, JB_BELLOWS_M = 1.1, JB_HINGES_M = [16, 13, 10];
 function doorX(p) { return p.wb + p.nose - Math.max(4.6, Math.min(8, p.len * 0.115)); }      // the front left door, from the main gear
-function inRing(q, r) {
+function inRingPt(q, r) {      // not inRing: that name is the pavement check's (two of one name, the later won and aprons stopped counting as pavement)
   var c = false;
   for (var i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > q[1]) !== (r[j][1] > q[1]) && q[0] < (r[j][0] - r[i][0]) * (q[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
   return c;
@@ -1084,7 +1086,7 @@ function bridgeFor() {
   JB_HINGES_M.forEach(function (out) {
     if (best) return;
     var hinge = o.at(dx0, f + out);
-    if (D.terminals.some(function (r) { return inRing(hinge, r); })) return;      // the building itself is there: try nearer the plane
+    if (D.terminals.some(function (r) { return inRingPt(hinge, r); })) return;      // the building itself is there: try nearer the plane
     D.terminals.forEach(function (r) {
       for (var i = 0; i + 1 < r.length; i++) {
         var a = r[i], b = r[i + 1], ex = b[0] - a[0], ey = b[1] - a[1], l2 = ex * ex + ey * ey; if (!l2) continue;
