@@ -1259,6 +1259,7 @@ function speak(text) {
   if (!text || !el("voice").checked) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { S.sayLater = text; return; }    // browsers stay silent until a key or click
   var all = ss.getVoices();
+  if (all.length) S.voices = all; else all = S.voices || [];      // a phone may list none inside the tap itself: the list read as the page loaded
   var inTap = !!(navigator.userActivation && navigator.userActivation.isActive);
   if (!all.length && !S.voiceWait && !inTap) {      // never inside a tap: a phone speaks only from the tap itself, not from a timer after it      // the voice list comes late in some browsers: wait for it, or the default (often a woman's) voice speaks
     S.voiceWait = 1; var done = false, go = function () { if (done) return; done = true; speak(text); };
@@ -1274,7 +1275,7 @@ function speak(text) {
     var u = new SpeechSynthesisUtterance(t);
     if (pick) u.voice = pick;
     u.lang = pick ? pick.lang : "en-US"; u.rate = rate; u.volume = Math.sqrt(+el("voicevol").value / 100);      // 50% on the slider is about 0.7 of full, so there is room both ways
-    if (!pick || !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // no man's voice on this device: the one it has, pitched down
+    if (pick && !(MEN.test(pick.name) && !/female/i.test(pick.name))) u.pitch = 0.6;      // no man's voice on this device: the one it has, pitched down (never a voice we didn't pick: Todd, Dec 11, 2026, 'a bad accent')
     u.onend = u.onerror = function () { if (--left <= 0) S.talking = 0; };
     ss.speak(u); return u;
   });
@@ -1746,7 +1747,10 @@ function build() {
   ts.addEventListener("pointerdown", function (e) { ts.setPointerCapture(e.pointerId); S.drag = true; S.tilShown = true; tillerHint(false); steer(e); });
   ts.addEventListener("pointermove", function (e) { if (S.drag) steer(e); });
   ts.addEventListener("pointerup", function () { S.drag = false; if (Math.abs(S.man[3]) < 2.5 * DEG) S.man[3] = 0; }); ts.addEventListener("pointercancel", function () { S.drag = false; });
-  if (window.speechSynthesis) window.speechSynthesis.getVoices();      // some browsers only list their voices after being asked once
+  if (window.speechSynthesis) {      // some browsers only list their voices after being asked once; kept for a tap that finds none
+    var ssv = window.speechSynthesis, keep = function () { var v = ssv.getVoices(); if (v && v.length) S.voices = v; };
+    keep(); if (ssv.addEventListener) ssv.addEventListener("voiceschanged", keep);
+  }      // some browsers only list their voices after being asked once
   el("voice").onchange = function () { if (!this.checked) speak(""); };
   ["pointerup", "touchend", "click"].forEach(function (ev) { window.addEventListener(ev, function () { voiceUnlock(); engineStart(); if (ENG && ENG.ac.state !== "running") ENG.ac.resume(); }, true); });      // some browsers only allow sound from these, not from the press itself
   // Phones speak only from inside a tap: when a tap (Taxi now, Same again, Reset ...) has just set up a clearance,
