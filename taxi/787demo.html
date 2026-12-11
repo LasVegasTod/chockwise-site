@@ -936,13 +936,17 @@ function draw() {
 // plane.  Drawn bigger than a real board (BOARD_W_M) so it reads at the gate zoom.  Shows the type and the gate, the
 // steering arrows (moved here from the corner box), the metres left with an m, then a red STOP for BOARD_STOP_S and
 // a green OK (the chime DING_AFTER_OK_S later); TOO FAR and TOO FAST in red.  No wall within BOARD_WALL_M ahead: it stands BOARD_FREE_M past the stop.
-var BOARD_W_M = 17, BOARD_H_M = 12.75, BOARD_WALL_M = 60, BOARD_FREE_M = 12, BOARD_STOP_S = 2, DING_AFTER_OK_S = 1, TOO_FAR_M = 1, BOARD_TOP_PX = 14;
+var BOARD_W_M = 17, BOARD_H_M = 12.75, BOARD_WALL_M = 60, BOARD_FREE_M = 12, BOARD_STOP_S = 2, DING_AFTER_OK_S = 1, TOO_FAR_M = 1, BOARD_TOP_PX = 14, BOARD_FIT_PAD_PX = 30;
 // How far behind the nose gear the view's middle goes so the docking board's far edge sits BOARD_TOP_PX under the top
 // of the screen (Todd, Dec 11, 2026: the plane sat too low with empty map above the board); never so far that the tail
 // leaves the bottom.  The view is nose up at the gate, so along the heading is up the screen.
-function boardMid(st) {
+// metres from the nose gear to the board's far edge, along the plane's heading (null with no board)
+function boardAhead(st) {
   var at = boardSpot(); if (!at) return null;
-  var c = Math.cos(st[2]), s = Math.sin(st[2]), ahead = (at[0] - st[0]) * c + (at[1] - st[1]) * s + BOARD_H_M / 2 + 0.6;
+  return (at[0] - st[0]) * Math.cos(st[2]) + (at[1] - st[1]) * Math.sin(st[2]) + BOARD_H_M / 2 + 0.6;
+}
+function boardMid(st) {
+  var ahead = boardAhead(st); if (ahead == null) return null;
   var mid = (H / 2 - BOARD_TOP_PX) / S.scale - ahead, p = P(), tail = p.len - p.nose;
   return Math.max(mid, tail - (H / 2 - 10) / S.scale);
 }
@@ -1849,6 +1853,9 @@ function autoZoom(st, dt) {
     if (g >= GATE_VIEW_M) S.linedUp = false;
     else if (Math.abs(k.hdg) < GATE_LINED_UP_DEG && Math.abs(k.lat) < GATE_LINED_UP_M) S.linedUp = true;
     if (S.linedUp) want = (g < 45 ? ZOOM_STOP : ZOOM_GATE) * (S.touch && W < 760 ? PHONE_GATE_ZOOM : 1);
+    // never so close that the board and the whole plane can't both be on screen (an iPad at full gate zoom showed the plane only)
+    var ba = S.linedUp ? boardAhead(st) : null;
+    if (ba != null) want = Math.min(want, (H - BOARD_TOP_PX - BOARD_FIT_PAD_PX) / Math.max(20, ba + P().len - P().nose));
     if (S.scored && parkedRoom()) want = Math.min(want, (parkedRoom() - 2 * PARKED_PAD_PX) / P().len);      // parked and scored: the whole plane above the Try again card
   } else S.linedUp = false;
   S.scale += (want - S.scale) * Math.min(1, dt * (want > S.scale ? ZOOM_IN_RATE : ZOOM_OUT_RATE));
