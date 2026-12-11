@@ -1,6 +1,6 @@
 # Chockwise
 
-> Airport gate data by airline, from flight data: how many gates each airline has at 266 airports, which terminal it uses, departures a day and nonstop routes. Data as of Dec 9, 2026.
+> Airport gate data by airline, from flight data: how many gates each airline has at 269 airports, which terminal it uses, departures a day and nonstop routes. Data as of Dec 9, 2026.
 
 How we count: a gate is an airline's when that airline (including its regional partners) flies at least 70% of the arrivals and departures there over the data window shown on each page. Gates no airline dominates are "common use". Counts on the airport page and the airline-at-airport page are always the same number. Each page says the days its numbers come from.
 
@@ -305,6 +305,8 @@ How we count: a gate is an airline's when that airline (including its regional p
 - American at AVP: 2 gates; 5-6/day; https://chockwise.com/airports/avp/american
 - United at AVP: 1 gate; 4/day; https://chockwise.com/airports/avp/united
 - Breeze at AVP: 1 gate; 1/day; https://chockwise.com/airports/avp/breeze
+- Delta at AZO: 2 gates; 3-4/day; https://chockwise.com/airports/azo/delta
+- American at AZO: 2 gates; 2/day; https://chockwise.com/airports/azo/american
 - Vueling at BCN: 18 gates, Terminal 1; 167/day; https://chockwise.com/airports/bcn/vueling
 - Ryanair at BCN: 3 gates, Terminal 2; 68/day; https://chockwise.com/airports/bcn/ryanair
 - Iberia at BCN: 2 gates, Terminal 1; 36/day; https://chockwise.com/airports/bcn/iberia
@@ -542,6 +544,8 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Qingdao Airlines at BKK: shared gates; 5-6/week; https://chockwise.com/airports/bkk/qingdao-airlines
 - British Airways at BKK: shared gates; 5-6/week; https://chockwise.com/airports/bkk/british-airways
 - Kunming Airlines at BKK: shared gates; 3-4/week; https://chockwise.com/airports/bkk/kunming-airlines
+- Alaska at BLI: 1 gate; 4-5/day; https://chockwise.com/airports/bli/alaska
+- Allegiant at BLI: 1 gate; 4-5/week; https://chockwise.com/airports/bli/allegiant
 - American at BMI: 2 gates; 3-4/day; https://chockwise.com/airports/bmi/american
 - Allegiant at BMI: shared gates; under 1/week; https://chockwise.com/airports/bmi/allegiant
 - Southwest at BNA: 23 gates, Concourse C; 197/day; https://chockwise.com/airports/bna/southwest
@@ -2168,6 +2172,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - United at KOA: 2 gates; 4/day; https://chockwise.com/airports/koa/united
 - Delta at KOA: shared gates; 2/day; https://chockwise.com/airports/koa/delta
 - American at KOA: 1 gate; 2/day; https://chockwise.com/airports/koa/american
+- Breeze at LAN: 1 gate; 2/week; https://chockwise.com/airports/lan/breeze
 - Southwest at LAS: 37 gates, Terminal 1; 234/day; https://chockwise.com/airports/las/southwest
 - United at LAS: 9 gates, Terminal 3; 46/day; https://chockwise.com/airports/las/united
 - Delta at LAS: 9 gates, Terminal 1; 41/day; https://chockwise.com/airports/las/delta
