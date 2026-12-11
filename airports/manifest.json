@@ -2952,17 +2952,17 @@
   "updated": "2026-12-11"
  },
  "NRT": {
-  "changed": "2026-12-10",
+  "changed": "2026-12-11",
   "data": "2026-10-06",
   "data_last": "2026-10-05",
   "flights_day": 649,
   "gates": 86,
-  "hash": "4630f539f705",
+  "hash": "fec96084b817",
   "name": "Narita Int'l, Tokyo (Narita)",
   "published": "2026-10-11",
   "seats_day": 35250,
   "short": "Tokyo Narita",
-  "sig": "{\"common\": 48, \"drawing\": \"55e835b324f6\", \"gates\": 86, \"held\": {\"GK\": 9, \"HX\": 1, \"JL\": 6, \"NH\": 8, \"UA\": 7, \"ZG\": 3}, \"low\": 4}",
+  "sig": "{\"common\": 48, \"drawing\": \"55e835b324f6\", \"gates\": 86, \"held\": {\"GK\": 9, \"HX\": 1, \"JL\": 7, \"NH\": 8, \"UA\": 7, \"ZG\": 3}, \"low\": 3}",
   "top": "GK",
   "top_gates": 9,
   "updated": "2026-12-11"
@@ -3144,17 +3144,17 @@
   "updated": "2026-12-11"
  },
  "PAE": {
-  "changed": "2026-12-10",
+  "changed": "2026-12-11",
   "data": "2026-11-26",
   "data_last": "2026-11-25",
   "flights_day": 20,
   "gates": 3,
-  "hash": "c241f342e949",
+  "hash": "d3ee64192c43",
   "name": "Snohomish County, Everett",
   "published": "2026-11-12",
   "seats_day": 1190,
   "short": "Everett",
-  "sig": "{\"common\": 0, \"drawing\": \"3b7652565aac\", \"gates\": 3, \"held\": {\"AS\": 3}, \"low\": 0}",
+  "sig": "{\"common\": 0, \"drawing\": \"faeb2ea7e3ac\", \"gates\": 3, \"held\": {\"AS\": 3}, \"low\": 0}",
   "top": "AS",
   "top_gates": 3,
   "updated": "2026-12-11"
