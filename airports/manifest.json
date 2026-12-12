@@ -2520,17 +2520,17 @@
   "updated": "2026-12-12"
  },
  "MCI": {
-  "changed": "2026-12-11",
+  "changed": "2026-12-12",
   "data": "2026-11-26",
   "data_last": "2026-11-25",
   "flights_day": 292,
   "gates": 40,
-  "hash": "1cb3b08bab34",
+  "hash": "82da6afad69d",
   "name": "Kansas City Intl",
   "published": "2026-10-07",
   "seats_day": 20081,
   "short": "Kansas City",
-  "sig": "{\"common\": 2, \"drawing\": \"d76f96a615df\", \"gates\": 40, \"held\": {\"AA\": 8, \"AS\": 1, \"DL\": 6, \"UA\": 6, \"WN\": 15}, \"low\": 2}",
+  "sig": "{\"common\": 2, \"drawing\": \"19f40345cd6d\", \"gates\": 40, \"held\": {\"AA\": 8, \"AS\": 1, \"DL\": 6, \"UA\": 6, \"WN\": 15}, \"low\": 2}",
   "top": "WN",
   "top_gates": 15,
   "updated": "2026-12-12"
