@@ -734,7 +734,7 @@ function grade(k, route) {
 // Phones and tablets: the speed is automatic and the tiller is the only control (Todd).
 var AUTO_STEER_DEG = 6, AUTO_SIDE = 1, AUTO_KT = 15, AUTO_TURN_KT = 8, AUTO_GATE_KT = 5, AUTO_LAST_KT = 1, AUTO_LAST_M = 3, AUTO_EASE_M = 8, AUTO_GATE_M = 70, AUTO_TURN_AHEAD_M = 30, AUTO_SHIFT_PX = 60, AUTO_SHIFT_DOCK_PX = 85;
 function autoKt(st) {
-  if (S.scored || S.over || S.typed != null || S.talking > S.clock || document.body.classList.contains("starting")) return 0;      // waits for the clearance
+  if (S.scored || (S.over && S.over.hold > 0) || S.typed != null || S.talking > S.clock || document.body.classList.contains("starting")) return 0;      // waits for the clearance
   var kt = AUTO_KT;
   if (Math.abs(st[3]) > STEER_ZOOM_DEG * DEG) kt = AUTO_TURN_KT;
   if (S.path && S.path.pts.length > 2) {
@@ -1385,16 +1385,18 @@ function radioStop() {
   if (RA) { try { RA.pause(); } catch (e) {} }
   if (S.radioTalking) { S.talking = 0; S.radioTalking = false; }
 }
-// ours = our own clearance: the plane waits for it (S.talking); other traffic's calls never stop the plane (Todd, Dec 12, 2026)
+// ours = our own clearance: the plane and the whole-route look wait for Ground's call only (S.talking), then the plane rolls
+// while we read it back (Todd, Dec 12, 2026); other traffic's calls never stop the plane
 function radioPlay(list, then, fail, other) {
   if (!RA) { RA = new Audio(); RA.preload = "auto"; }
   var total = list.reduce(function (a, p) { return a + (p.s || p.gap || 0); }, 0), i = 0, seq = {};
-  S.rseq = seq; S.radioTalking = !other; if (!other) S.talking = S.clock + total + 0.5;
+  S.rseq = seq; S.radioTalking = !other; if (!other) S.talking = S.clock + (list[0].s || total) + 0.5;
   function done() { S.rseq = null; if (S.radioTalking) S.talking = 0; S.radioTalking = false; }
   function bad() { if (S.rseq !== seq) return; done(); if (fail && i <= 1) fail(); }
   function next() {
     if (S.rseq !== seq) return;
     if (i >= list.length) { done(); if (then) then(); return; }
+    if (i > 0 && S.radioTalking) { S.talking = 0; S.radioTalking = false; if (S.over) S.over.hold = 0; }      // Ground has finished: zoom in and roll during the readback
     var p = list[i++];
     if (p.gap) { setTimeout(next, p.gap * 1000); return; }
     RA.src = "radio/" + p.file; RA.volume = Math.sqrt(+el("voicevol").value / 100);
@@ -2045,8 +2047,7 @@ function overview(st, dt) {
     o.box = {x: (x0 + x1) / 2 - ((fc[0] + fc[2]) / 2 - vc[0]) / sc, y: (y0 + y1) / 2 + ((fc[1] + fc[3]) / 2 - vc[1]) / sc, s: sc};
   }
   if (S.tgt > 0 || S.userZoom || (S.mode !== "manual" && !S.watchGo)) o.hold = 0;
-  if (S.talking > S.clock) o.hold = 0;      // back to the plane as soon as Ground starts talking, on every screen (Todd, Dec 12, 2026)
-  if (o.hold > 0 && (S.typed != null || S.talking > S.clock)) o.hold = Math.max(o.hold, OVERVIEW_AFTER_S);      // the whole route stays up until the clearance has been typed and read out
+  if (o.hold > 0 && (S.typed != null || S.talking > S.clock)) o.hold = Math.max(o.hold, OVERVIEW_AFTER_S);      // the whole route stays up while Ground reads the clearance and we read it back, then back to the plane (Todd, Dec 12, 2026)
   if (o.hold > 0) { if (o.w < 1) o.w = Math.min(1, o.w + dt / OVERVIEW_IN_S); else o.hold -= dt; }
   else { o.w -= dt / OVERVIEW_OUT_S; if (o.w <= 0) { S.over = null; return false; } }
   var e = o.w * o.w * (3 - 2 * o.w); S.overE = e;
