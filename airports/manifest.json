@@ -2488,17 +2488,17 @@
   "updated": "2026-12-12"
  },
  "MAN": {
-  "changed": "2026-12-11",
+  "changed": "2026-12-12",
   "data": "2026-12-08",
   "data_last": "2026-12-07",
   "flights_day": 540,
   "gates": 66,
-  "hash": "28762d1fd1e6",
+  "hash": "2ba3f2f67c4b",
   "name": "Manchester",
   "published": "2026-11-02",
   "seats_day": 30683,
   "short": "Manchester",
-  "sig": "{\"common\": 27, \"drawing\": \"a625fcd27ee1\", \"gates\": 66, \"held\": {\"BY\": 3, \"FR\": 11, \"LS\": 2, \"RK\": 2, \"U2\": 5, \"VL\": 1}, \"low\": 15}",
+  "sig": "{\"common\": 26, \"drawing\": \"a625fcd27ee1\", \"gates\": 66, \"held\": {\"BY\": 3, \"FR\": 11, \"LS\": 2, \"RK\": 2, \"U2\": 6, \"VL\": 1}, \"low\": 15}",
   "top": "FR",
   "top_gates": 11,
   "updated": "2026-12-12"
