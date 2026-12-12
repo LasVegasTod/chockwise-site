@@ -1385,14 +1385,16 @@ function radioStop() {
   if (RA) { try { RA.pause(); } catch (e) {} }
   if (S.radioTalking) { S.talking = 0; S.radioTalking = false; }
 }
-function radioPlay(list, then, fail) {
+// ours = our own clearance: the plane waits for it (S.talking); other traffic's calls never stop the plane (Todd, Dec 12, 2026)
+function radioPlay(list, then, fail, other) {
   if (!RA) { RA = new Audio(); RA.preload = "auto"; }
   var total = list.reduce(function (a, p) { return a + (p.s || p.gap || 0); }, 0), i = 0, seq = {};
-  S.rseq = seq; S.radioTalking = true; S.talking = S.clock + total + 0.5;
-  function bad() { if (S.rseq !== seq) return; S.rseq = null; S.radioTalking = false; S.talking = 0; if (fail && i <= 1) fail(); }
+  S.rseq = seq; S.radioTalking = !other; if (!other) S.talking = S.clock + total + 0.5;
+  function done() { S.rseq = null; if (S.radioTalking) S.talking = 0; S.radioTalking = false; }
+  function bad() { if (S.rseq !== seq) return; done(); if (fail && i <= 1) fail(); }
   function next() {
     if (S.rseq !== seq) return;
-    if (i >= list.length) { S.rseq = null; S.radioTalking = false; S.talking = 0; if (then) then(); return; }
+    if (i >= list.length) { done(); if (then) then(); return; }
     var p = list[i++];
     if (p.gap) { setTimeout(next, p.gap * 1000); return; }
     RA.src = "radio/" + p.file; RA.volume = Math.sqrt(+el("voicevol").value / 100);
@@ -1409,17 +1411,17 @@ function sayClearance() {
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { S.radioLater = true; return; }    // browsers stay silent until a key or click
   S.radio = r;
   var vt = el("voicetop"); vt.textContent = "Voice: recorded radio"; vt.hidden = false; el("voicename").textContent = "(recorded radio)";
-  radioPlay(ours, function () { S.trafficI = 0; if ((r.traffic || []).length) S.trafficAt = S.clock + between(r.first_after || [5, 10]); },
+  radioPlay(ours, function () { S.trafficI = 0; if ((r.traffic || []).length) S.trafficAt = S.clock + between(r.first_after || [30, 30]); },
             function () { speak(spoken(S.steps, S.gate.ref)); });
 }
 function radioTick() {
   var near = document.body.classList.contains("docking") || document.body.classList.contains("starting");
   if (near && (S.rseq || S.trafficAt)) { radioStop(); return; }      // radios off approaching the gate
-  if (!S.trafficAt || S.paused || S.clock < S.trafficAt || S.talking > S.clock) return;
+  if (!S.trafficAt || S.paused || S.clock < S.trafficAt || S.talking > S.clock || S.rseq) return;
   var r = S.radio, x = r && r.traffic[S.trafficI++];
   S.trafficAt = 0;
   if (!x) return;
-  radioPlay(x, function () { if (S.trafficI < r.traffic.length) S.trafficAt = S.clock + between(r.every || [25, 45]); });
+  radioPlay(x, function () { if (S.trafficI < r.traffic.length) S.trafficAt = S.clock + between(r.every || [25, 45]); }, null, true);
 }
 // Engine sound, made in the browser (no sound files): a low roar and a hiss cut from noise, and a faint fan whine,
 // all rising with the thrust. Thrust is idle at rest, more with speed, most while the plane is picking speed up.
@@ -1708,11 +1710,23 @@ function loadAirport(code) {
     .then(function (d) { BOOT.data = BOOT.data || {}; BOOT.data[code] = d; if (el("airport").value === code) showAirport(d); })
     .catch(function () { say("Could not load " + code + "."); });
 }
+// The airport lists: airports abroad first, then the United States (Todd, Dec 12, 2026), each group by name.
+// A US airport is one read in a US voice (build.voice_for: en-US, and es-US for San Juan).
+function apOptions(sel, list) {
+  var us = function (x) { return /-US$/.test(x[2] || ""); }, n = 0;
+  [["International", list.filter(function (x) { return !us(x); })], ["United States", list.filter(us)]].forEach(function (g) {
+    if (!g[1].length) return;
+    var og = document.createElement("optgroup"); og.label = g[0];
+    g[1].forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; og.appendChild(o); n++; });
+    sel.appendChild(og);
+  });
+  return n;
+}
 function start() {
   var q = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
   var h = (location.hash || "").replace("#", "");
   var a = el("airport");
-  BOOT.airports.forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; a.appendChild(o); });
+  apOptions(a, BOOT.airports);
   var groups = {};
   if (BOOT.show === "787") Object.keys(PLANES).forEach(function (n) { if (n.indexOf("787") !== 0) delete PLANES[n]; });
   Object.keys(PLANES).forEach(function (n) {
@@ -1747,10 +1761,7 @@ function start() {
   function fill(word) {
     var w = (word || "").toLowerCase().trim(), keep = sa.value || first, n = 0;
     sa.innerHTML = "";
-    BOOT.airports.forEach(function (x) {
-      if (w && (x[1] + " " + x[0]).toLowerCase().indexOf(w) < 0) return;
-      var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; sa.appendChild(o); n++;
-    });
+    n = apOptions(sa, BOOT.airports.filter(function (x) { return !w || (x[1] + " " + x[0]).toLowerCase().indexOf(w) >= 0; }));
     sa.value = keep; if (!sa.value && n) sa.selectedIndex = 0;
   }
   fill(""); sp.innerHTML = el("plane").innerHTML; sp.value = S.variant;
@@ -2034,6 +2045,7 @@ function overview(st, dt) {
     o.box = {x: (x0 + x1) / 2 - ((fc[0] + fc[2]) / 2 - vc[0]) / sc, y: (y0 + y1) / 2 + ((fc[1] + fc[3]) / 2 - vc[1]) / sc, s: sc};
   }
   if (S.tgt > 0 || S.userZoom || (S.mode !== "manual" && !S.watchGo)) o.hold = 0;
+  if (S.talking > S.clock) o.hold = 0;      // back to the plane as soon as Ground starts talking, on every screen (Todd, Dec 12, 2026)
   if (o.hold > 0 && (S.typed != null || S.talking > S.clock)) o.hold = Math.max(o.hold, OVERVIEW_AFTER_S);      // the whole route stays up until the clearance has been typed and read out
   if (o.hold > 0) { if (o.w < 1) o.w = Math.min(1, o.w + dt / OVERVIEW_IN_S); else o.hold -= dt; }
   else { o.w -= dt / OVERVIEW_OUT_S; if (o.w <= 0) { S.over = null; return false; } }
