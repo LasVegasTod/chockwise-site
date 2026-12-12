@@ -2712,17 +2712,17 @@
   "updated": "2026-12-12"
  },
  "MKE": {
-  "changed": "2026-12-11",
+  "changed": "2026-12-12",
   "data": "2026-11-27",
   "data_last": "2026-11-26",
   "flights_day": 175,
   "gates": 32,
-  "hash": "cc3feea213a0",
+  "hash": "d42fb090ba46",
   "name": "Milwaukee Mitchell Intl Airport",
   "published": "2026-11-01",
   "seats_day": 10050,
   "short": "Milwaukee",
-  "sig": "{\"common\": 1, \"drawing\": \"075dbc8733dc\", \"gates\": 32, \"held\": {\"AA\": 6, \"AS\": 1, \"B6\": 1, \"DL\": 7, \"F9\": 1, \"SY\": 1, \"UA\": 4, \"WN\": 8}, \"low\": 2}",
+  "sig": "{\"common\": 0, \"drawing\": \"075dbc8733dc\", \"gates\": 32, \"held\": {\"AA\": 6, \"AS\": 1, \"B6\": 1, \"DL\": 7, \"F9\": 1, \"SY\": 1, \"UA\": 4, \"WN\": 9}, \"low\": 2}",
   "top": "WN",
   "top_gates": 9,
   "updated": "2026-12-12"
