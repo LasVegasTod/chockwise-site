@@ -1960,17 +1960,17 @@
   "updated": "2026-12-12"
  },
  "ICN": {
-  "changed": "2026-12-11",
+  "changed": "2026-12-12",
   "data": "2026-12-08",
   "data_last": "2026-12-07",
   "flights_day": 1080,
   "gates": 151,
-  "hash": "0a30d860f1e6",
+  "hash": "1ff07b1e3f91",
   "name": "Incheon Int'l, Seoul (Incheon)",
   "published": "2026-10-12",
   "seats_day": 77412,
   "short": "Seoul Incheon",
-  "sig": "{\"common\": 100, \"drawing\": \"151d8eeba487\", \"gates\": 151, \"held\": {\"7C\": 4, \"KE\": 24, \"LJ\": 2, \"OZ\": 5, \"RS\": 2, \"UA\": 1, \"YP\": 1}, \"low\": 12}",
+  "sig": "{\"common\": 101, \"drawing\": \"151d8eeba487\", \"gates\": 151, \"held\": {\"7C\": 4, \"KE\": 24, \"LJ\": 2, \"OZ\": 4, \"RS\": 2, \"UA\": 1, \"YP\": 1}, \"low\": 12}",
   "top": "KE",
   "top_gates": 24,
   "updated": "2026-12-12"

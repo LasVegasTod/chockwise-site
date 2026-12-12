@@ -71,7 +71,12 @@ body.paused #paused{display:block}
 #again .ag{display:flex;gap:10px}#again button{flex:1;padding:12px 8px;font-size:15px;font-weight:700;line-height:1.3;cursor:pointer}
 #again button small{display:block;font-weight:500;font-size:12px;opacity:.85}
 #again button.main{background:var(--chock);color:#14213D;border-color:var(--chock)}
-body.scored #again{display:block}body.scored #keys,body.scored #bigspd{display:none !important}
+body.scored #again,body.asking #again{display:block}
+#ag-keep{display:none;margin:12px auto 0;background:none;border:0;color:var(--mute);font-size:13px;cursor:pointer}body.asking:not(.scored) #ag-keep{display:inline-block}
+#newgame{position:fixed;right:16px;top:12px;z-index:6;padding:9px 16px;font-size:15px;font-weight:700;background:var(--chock);color:#14213D;border:0;border-radius:999px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+body.starting #newgame,body.scored #newgame,body.asking #newgame,body.docking #newgame,html.d787 #newgame{display:none}
+body.asking #paused{display:none !important}
+@media (max-width:760px){#newgame{right:10px;top:10px;padding:8px 13px;font-size:14px}}body.scored #keys,body.scored #bigspd{display:none !important}
 body.starting #again,body.starting #paused{display:none !important}
 @media (max-width:760px){#again .ag{flex-direction:column}}
 #clr b{color:var(--chock)}#clr span{margin-right:3px}#clr .done{color:var(--good)}#clr .next{color:#fff;font-weight:600}#clr.off{border-left-color:var(--bad)}#clr .warn2{color:var(--bad);display:block;margin-top:2px;font-size:15px}
@@ -287,10 +292,11 @@ html.d787 #autos{margin-left:0;padding-left:0;border-left:0}
 <div id="msg"></div>
 <div id="clr"></div>
 <div id="paused"><b>PAUSED</b><span>Press P to carry on</span></div>
-<div id="again"><h3>Try again?</h3><p>Same taxi, or pick another airplane.</p><div class="ag">
-  <button id="ag-same" class="main">Same again<small>this airport, this plane</small></button>
-  <button id="ag-ap">Another airport<small id="ag-apn"></small></button>
-  <button id="ag-pl">Another plane<small id="ag-pln"></small></button></div></div>
+<div id="again"><h3>Play again?</h3><p id="ag-p">Same taxi again, or pick another airplane.</p><div class="ag">
+  <button id="ag-same" class="main">&#9654; Play again<small>same airport, same plane</small></button>
+  <button id="ag-pick">Pick airport &amp; plane<small id="ag-pickn"></small></button></div>
+  <button id="ag-keep" type="button">&#10005; Keep taxiing</button></div>
+<button id="newgame" type="button" title="Play again, or pick another airport or plane">&#8635; Play again</button>
 <div id="bigspd"><b id="bs-v">0</b><u>kt</u><span id="bs-set"></span><button id="bs-mode" type="button"></button><i id="bs-slow">SLOW DOWN</i><i id="bs-hit">EDGE LIGHT HIT</i></div>
 <div id="dock"><div class="dk-type" id="dk-type"></div><div class="dk-lat" id="dk-lat"></div><div class="dk-spd" id="dk-spd"></div><div class="dk-fast" id="dk-fast">TOO FAST</div><div class="dk-d" id="dk-d"></div><div class="dk-sub" id="dk-sub"></div><div class="dk-res" id="dk-res"></div></div>
 <div id="zoom"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zc" title="Centre on the plane">◎</button><button id="fs" title="Full screen (F)">⛶</button></div>
@@ -1489,7 +1495,12 @@ function guidance(st, o, dt) {
   if (S.scored && (!stopped || S.mode !== "manual")) S.scored = S.mode === "manual" && k.d <= 0.05 ? S.scored : null;
   if (S.scored && !stopped) S.scored = null;
   res.style.display = S.scored ? "block" : "none"; dock.style.display = S.scored ? "block" : "none";
-  document.body.classList.toggle("scored", !!S.scored);
+  // auto steering has no grade, but once it is parked the Play again card comes up all the same
+  var autoDone = S.mode !== "manual" && !S.running && stopped && Math.abs(k.d) < 1;
+  document.body.classList.toggle("scored", !!S.scored || autoDone);
+  var agb = el("ag-p").dataset.base || (el("ag-p").dataset.base = el("ag-p").textContent);      // the card's own words (one airport: 'another airplane')
+  var agp = autoDone ? "Parked at gate " + S.gate.ref + ". " + agb.replace("Same taxi again", "Taxi it again") : agb;
+  if (el("ag-p").textContent !== agp) el("ag-p").textContent = agp;
   if (S.scored && res.dataset.h !== S.scored) { res.innerHTML = S.scored; res.dataset.h = S.scored; }
 }
 function faster(by) {
@@ -1846,10 +1857,14 @@ function build() {
     el("st-plane").value = S.variant;
     if (what === "ap") { el("st-change").click(); } else el("st-plane").focus();
   }
-  el("ag-same").onclick = function () { again("same"); }; el("ag-ap").onclick = function () { again("ap"); }; el("ag-pl").onclick = function () { again("pl"); };
-  el("ag-apn").textContent = BOOT.airports.length > 1 ? BOOT.airports.length + " airports to choose from" : "";
-  if (BOOT.airports.length < 2) el("ag-ap").style.display = "none";
-  el("ag-pln").textContent = PLANE_LIST.length + " airplanes, 737 to A380";
+  function asking(on) { document.body.classList.toggle("asking", on); }
+  el("ag-same").onclick = function () { asking(false); again("same"); };
+  el("ag-pick").onclick = function () { asking(false); again(BOOT.airports.length > 1 ? "ap" : "pl"); };
+  el("ag-keep").onclick = function () { asking(false); pause(false); };
+  // Always on screen while taxiing (Todd, Dec 12, 2026: someone couldn't find how to start over): the same card, the clock held.
+  el("newgame").onclick = function () { pause(true); asking(true); this.blur(); };
+  el("ag-pickn").textContent = BOOT.airports.length > 1 ? BOOT.airports.length + " airports, " + PLANE_LIST.length + " airplanes" : PLANE_LIST.length + " airplanes, 737 to A380";
+  if (BOOT.airports.length < 2) el("ag-pick").firstChild.textContent = "Pick another plane";
   window.addEventListener("keydown", function (e) {
     if (e.target.tagName === "INPUT" && /^(text|search|number)$/.test(e.target.type)) return;
     if (el("start").className === "on") return;
@@ -1858,6 +1873,7 @@ function build() {
     var cap = el("keys").querySelector('kbd[data-k="' + (k === "ArrowLeft" ? "a" : k === "ArrowRight" ? "d" : k) + '"]');
     if (cap) { cap.className = "on"; setTimeout(function () { if (!S.key[k]) cap.className = ""; }, 180); }
     if (k === "t" && !e.ctrlKey && !e.metaKey && !e.repeat && !S.touch && BOOT.show !== "787") { S.setAuto(!S.autoSpd); if (S.mode !== "manual" && S.autoSpd) setSpeed(AUTO_KT); ui(); return; }
+    if (document.body.classList.contains("asking") && (k === "p" || k === "Escape")) { e.preventDefault(); document.body.classList.remove("asking"); pause(false); return; }
     if (k === "p") { e.preventDefault(); if (!e.repeat) pause(!S.paused); return; }
     if (S.paused) return;
     if (S.mode === "manual" && !S.tilShown && /^(w|a|s|d| |ArrowLeft|ArrowRight)$/.test(k)) tillerHint(true);
