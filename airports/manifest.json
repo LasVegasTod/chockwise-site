@@ -1820,17 +1820,17 @@
   "updated": "2026-12-13"
  },
  "HND": {
-  "changed": "2026-12-12",
+  "changed": "2026-12-13",
   "data": "2026-12-08",
   "data_last": "2026-12-07",
   "flights_day": 1323,
   "gates": 108,
-  "hash": "0a2965465691",
+  "hash": "a67ea58413d5",
   "name": "Tokyo Int'l (Haneda), Ota",
   "published": "2026-10-11",
   "seats_day": 139041,
   "short": "Tokyo Haneda",
-  "sig": "{\"common\": 12, \"drawing\": \"12a62175b890\", \"gates\": 108, \"held\": {\"7G\": 1, \"AA\": 5, \"BC\": 5, \"DL\": 3, \"JL\": 26, \"NH\": 33, \"UA\": 4}, \"low\": 19}",
+  "sig": "{\"common\": 12, \"drawing\": \"12a62175b890\", \"gates\": 108, \"held\": {\"7G\": 1, \"AA\": 5, \"BC\": 5, \"DL\": 3, \"JL\": 25, \"NH\": 33, \"UA\": 4}, \"low\": 20}",
   "top": "NH",
   "top_gates": 33,
   "updated": "2026-12-13"
