@@ -2024,17 +2024,17 @@
   "updated": "2026-12-13"
  },
  "IND": {
-  "changed": "2026-12-12",
+  "changed": "2026-12-13",
   "data": "2026-11-27",
   "data_last": "2026-11-26",
   "flights_day": 305,
   "gates": 40,
-  "hash": "5687c52cf32e",
+  "hash": "89f412ad480c",
   "name": "Indianapolis Intl",
   "published": "2026-10-07",
   "seats_day": 18167,
   "short": "Indianapolis",
-  "sig": "{\"common\": 2, \"drawing\": \"0a70e085914b\", \"gates\": 40, \"held\": {\"AA\": 9, \"AS\": 1, \"B6\": 1, \"DL\": 10, \"F9\": 1, \"G4\": 2, \"UA\": 6, \"WN\": 7}, \"low\": 1}",
+  "sig": "{\"common\": 3, \"drawing\": \"0a70e085914b\", \"gates\": 40, \"held\": {\"AA\": 9, \"AS\": 1, \"B6\": 1, \"DL\": 9, \"F9\": 1, \"G4\": 2, \"UA\": 6, \"WN\": 7}, \"low\": 1}",
   "top": "AA",
   "top_gates": 9,
   "updated": "2026-12-13"
