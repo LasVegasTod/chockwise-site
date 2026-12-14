@@ -54,6 +54,26 @@ const TEX = {
   taxi: grime('#6b6e72', 12000, '#3e4044', '#8d9094', 60),
   roof: grime('#ffffff', 9000, '#8a8a8a', '#ffffff', 50),
 };
+// the airfield's ground: dry brown dirt in big patches of several browns and a little dry grass (Todd, Dec 14, 2026,
+// SFO's photo: 'its not just all green. They have variations of brown')
+TEX.dirt = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#857066'; g.fillRect(0, 0, w, h);
+  const blot = (cols, n, r0, r1, a0, a1) => { for (let i = 0; i < n; i++) {
+    const x = rnd() * w, y = rnd() * h, r = r0 + rnd() * (r1 - r0);
+    for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {   // wrapped, so the tile repeats seamlessly
+      const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r), c = cols[Math.floor(rnd() * cols.length)];
+      gr.addColorStop(0, c); gr.addColorStop(1, c.slice(0, 7) + '00'); g.globalAlpha = a0 + rnd() * (a1 - a0);
+      g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+    } } };
+  blot(['#9a8173', '#6f5c53', '#94867a', '#7e6a5f', '#a68f7f'], 90, 60, 220, 0.35, 0.7);
+  blot(['#8a8670', '#77735f'], 25, 40, 140, 0.2, 0.4);   // dry grass
+  blot(['#66534a', '#b29c8c'], 400, 6, 30, 0.2, 0.45);
+  for (let i = 0; i < 30000; i++) { g.globalAlpha = 0.06 + rnd() * 0.08; g.fillStyle = rnd() < 0.5 ? '#5d4a3d' : '#c2a68e';
+    g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
+  g.globalAlpha = 1;
+}, true);
+TEX.dirt.repeat.set(1 / 420, 1 / 420);
+TEX.shoulder = grime('#8a857c', 12000, '#5f5b54', '#a8a399', 50); TEX.shoulder.repeat.set(1 / 50, 1 / 50);
 TEX.grass.repeat.set(1 / 120, 1 / 120); TEX.apron.repeat.set(1 / 60, 1 / 60);
 TEX.asphalt.repeat.set(1 / 50, 1 / 50); TEX.taxi.repeat.set(1 / 50, 1 / 50); TEX.roof.repeat.set(1 / 40, 1 / 40);
 
@@ -133,7 +153,7 @@ const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
 const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
 const span = Math.max(bx1 - bx0, by1 - by0);
 
-const grass = new THREE.Mesh(new THREE.PlaneGeometry(span * 6, span * 6), flatMat({map: TEX.grass, color: '#ffffff'}));
+const grass = new THREE.Mesh(new THREE.PlaneGeometry(span * 6, span * 6), flatMat({map: TEX.dirt, color: '#ffffff'}));
 grass.rotation.x = -Math.PI / 2; grass.position.set((bx0 + bx1) / 2, 0, -(by0 + by1) / 2);
 grass.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * span * 6; });
 grass.receiveShadow = true; grass.renderOrder = order++; scene.add(grass);
@@ -160,7 +180,13 @@ if (R) {
   const lotTex = grime('#8a8c8e', 12000, '#5d5f62', '#a9abad', 60); lotTex.repeat.set(1 / 40, 1 / 40);
   const waterMat = flatMat({color: '#5b8fae', roughness: 0.25, metalness: 0.15});
   if (R.land.length) flat(rings('land'), flatMat({color: '#c4bfb4'}));
-  if (R.green.length) flat(rings('green'), flatMat({map: parkTex}));
+  if (R.green.length) {   // grass inside the airfield is drawn as its brown dirt, parks round about stay green
+    const pad = 300, inField = ring => { const x = ring.reduce((t, p) => t + E(p), 0) / ring.length, y = ring.reduce((t, p) => t + N(p), 0) / ring.length;
+      return x > bx0 - pad && x < bx1 + pad && y > by0 - pad && y < by1 + pad; };
+    const gr = rings('green'), field = gr.filter(inField), park = gr.filter(r => !inField(r));
+    if (park.length) flat(park, flatMat({map: parkTex}));
+    if (field.length) flat(field, flatMat({map: TEX.dirt}));
+  }
   if (R.trees.length) flat(rings('trees'), flatMat({map: treeTex}));
   if (R.sand.length) flat(rings('sand'), flatMat({map: sandTex}));
   if (R.water.length) flat(rings('water'), waterMat);
@@ -219,16 +245,82 @@ if (R) {
 
 const apronMat = flatMat({map: TEX.apron}), taxiMat = flatMat({map: TEX.taxi}), rwMat = flatMat({map: TEX.asphalt});
 const white = flatMat({color: '#f2f1ec', roughness: 0.7}), yellow = flatMat({color: '#e2b322', roughness: 0.7});
-const darkEdge = flatMat({color: '#4b4e52'});
+const darkEdge = flatMat({color: '#4b4e52'}), shoulderMat = flatMat({map: TEX.shoulder});
+// shoulders: a lighter paved strip either side of every taxiway and runway, under the aprons
+const rwCentre = r => {   // a runway's outline -> its centre line [[lat, lon], [lat, lon]] and its width in metres
+  const P = r.b; if (!P || P.length < 4) return null;
+  const d = (a, b) => Math.hypot(E(a) - E(b), N(a) - N(b)), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const [a, b, c, e] = P; return d(a, b) < d(b, c) ? {l: [mid(a, b), mid(c, e)], w: d(a, b)} : {l: [mid(b, c), mid(e, a)], w: d(b, c)};
+};
+A.runways.map(rwCentre).filter(Boolean).forEach(c => ribbon([c.l], c.w + 15, shoulderMat, 0, 4));
+ribbon(D.lines.filter(l => l[0] === 'w').map(l => l[1]), 36, shoulderMat, 0, 12);
 flat(D.areas.filter(a => a[0] === 'a').map(a => a[1]), apronMat);
 flat(D.areas.filter(a => a[0] === 'w').map(a => a[1]), taxiMat);
 const taxi = D.lines.filter(l => l[0] === 'w').map(l => l[1]);
-ribbon(taxi, 25, darkEdge); ribbon(taxi, 22, taxiMat);
+ribbon(taxi, 23.5, darkEdge); ribbon(taxi, 22, taxiMat);
 flat(A.runways.map(r => r.b), rwMat);
 const rwm = []; A.runways.forEach(r => r.m.forEach(m => rwm.push(m)));
 if (rwm.length) flat(rwm, white);
 ribbon(taxi, 0.35, yellow);
 ribbon(A.parking || [], 0.3, yellow);
+
+// hold-short markings, runway numbers and taxiway signs (the drawing file's holds, runway names and taxiway names)
+const mxz = (lat, lon, h, a, c) => {   // a point a metres along bearing h and c metres to its right -> [x, z]
+  const r = h * Math.PI / 180, ux = Math.sin(r), uy = Math.cos(r), e = E([lat, lon]) + ux * a + uy * c, n = N([lat, lon]) + uy * a - ux * c;
+  return [e, -n];
+};
+{ const pos = [], quad = (H, a0, a1, c0, c1) => {
+    const q = [[a0, c0], [a1, c0], [a1, c1], [a0, c1]].map(([a, c]) => mxz(H[0], H[1], H[2], a, c));
+    [0, 1, 2, 0, 2, 3].forEach(i => pos.push(q[i][0], 0, q[i][1]));
+  };
+  const kept = [];
+  (A.holds || []).forEach(H => {   // two solid lines on the taxiway side, two dashed on the runway side, across a 22 m taxiway
+    const W = 11, [hx, hz] = mxz(H[0], H[1], 0, 0, 0);
+    if (kept.some(([x, z]) => Math.hypot(x - hx, z - hz) < 30)) return;   // one where several taxi lines meet
+    kept.push([hx, hz]);
+    [0.6, 1.8].forEach(a => quad(H, a - 0.3, a + 0.3, -W, W));
+    [-0.6, -1.8].forEach(a => { for (let c = -W; c < W; c += 3.6) quad(H, a - 0.3, a + 0.3, c, Math.min(c + 2.4, W)); });
+  });
+  if (pos.length) {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, flatMat({color: '#e2b322', roughness: 0.7, side: THREE.DoubleSide})); m.renderOrder = order++; m.receiveShadow = true; scene.add(m);
+  }
+}
+function textTex(text, fg, bg, w, h, weight) {
+  return canvasTex(w, h, (g) => {
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } else g.clearRect(0, 0, w, h);
+    let fs = h * 0.8; g.font = `${weight || 800} ${fs}px Arial, Helvetica, sans-serif`;
+    while (g.measureText(text).width > w * 0.9 && fs > 10) { fs -= 4; g.font = `${weight || 800} ${fs}px Arial, Helvetica, sans-serif`; }
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + h * 0.04);
+  });
+}
+A.runways.forEach(r => (r.n || []).forEach(n => {   // the runway's number, 18 m tall, reading for a plane landing on it
+  const [x, z] = mxz(n[1], n[2], 0, 0, 0), b = n[3] * Math.PI / 180;
+  const tex = textTex(String(n[0]), '#f2f1ec', null, 256, 256, 700);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), flatMat({map: tex, transparent: true, depthWrite: false}));
+  m.rotation.x = -Math.PI / 2; const gp = new THREE.Group(); gp.add(m); gp.position.set(x, 0, z);
+  gp.rotation.y = Math.atan2(-Math.sin(b), Math.cos(b)); m.renderOrder = order++; scene.add(gp);
+}));
+{ const legMat = new THREE.MeshStandardMaterial({color: '#9aa0a6', roughness: 0.6}), done = [], tsegs = [];
+  taxi.forEach(l => { for (let i = 0; i < l.length - 1; i++) tsegs.push([E(l[i]), N(l[i]), E(l[i + 1]), N(l[i + 1])]); });
+  (A.names || []).forEach(n => {   // a location sign beside the taxiway: yellow letters on black, on two short legs
+    // the taxiway's direction there (the drawing file gives none): its nearest centre-line piece
+    let h = n[3], best = 60;
+    if (h == null) { const px = E([n[1], n[2]]), py = N([n[1], n[2]]);
+      tsegs.forEach(([ax, ay, bx, by]) => { const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy; if (!l2) return;
+        const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)), d = Math.hypot(ax + dx * t - px, ay + dy * t - py);
+        if (d < best) { best = d; h = Math.atan2(dx, dy) * 180 / Math.PI; } }); }
+    if (h == null) return;
+    const [x, z] = mxz(n[1], n[2], h, 0, 22);
+    if (done.some(([px, pz]) => Math.hypot(px - x, pz - z) < 60)) return; done.push([x, z]);
+    const t = textTex(String(n[0]), '#f2c230', '#16181b', 192, 96), face = new THREE.MeshStandardMaterial({map: t, roughness: 0.6});
+    const w = Math.max(1.6, 0.9 * String(n[0]).length + 0.8), sg = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w, 1.0, 0.25), [legMat, legMat, legMat, legMat, face, face]);
+    box.position.y = 1.05; box.castShadow = true; sg.add(box);
+    [-w / 3, w / 3].forEach(lx => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 5), legMat); leg.position.set(lx, 0.3, 0); sg.add(leg); });
+    const r = h * Math.PI / 180; sg.position.set(x, 0, z); sg.rotation.y = Math.atan2(Math.sin(r), -Math.cos(r)); scene.add(sg);
+  });
+}
 
 // --- boxes in a heading's frame: along the heading, across to its right ----------------------------------------
 function placeBox(b, along, across, height, y, mat, cast) {
@@ -409,23 +501,26 @@ function surface(secs, map, camber) {
 }
 const wingMap = (s, h, z) => [s, h, z], finMap = (s, h, z) => [h, s, z];
 
-function liveryTex(color, Ln, r, K) {   // the skin, painted in metres along the body (row = t) and round it (column = u)
+function liveryTex(color, Ln, r, K, LV) {   // LV: lower (belly colour), line (the line above it), sweep false, title {text, color}   // the skin, painted in metres along the body (row = t) and round it (column = u)
   const w = 512, h = 2048, circ = Math.PI * 2 * r;
   const tex = canvasTex(w, h, (g) => {
     const V = m => m / Ln * h, U = m => m / circ * w;   // metres from the nose, metres round from the top
     g.fillStyle = '#f6f7f7'; g.fillRect(0, 0, w, h);
     // belly in the airline's colour, with a swept cut at the nose and a pinstripe above it on each side
+    LV = LV || {}; const low = LV.lower || color, sweep = LV.sweep !== false;
     const b0 = 0.27, b1 = 0.73, n0 = V(Math.max(2.5, r * 1.1)), n1 = V(r * 3.2), tail = V(Ln * 0.93);
-    g.fillStyle = color;
+    g.fillStyle = low;
     g.beginPath(); g.moveTo(w * 0.5, n0); g.lineTo(w * b1, n1); g.lineTo(w * b1, tail); g.lineTo(w * b0, tail); g.lineTo(w * b0, n1); g.closePath(); g.fill();
     g.fillStyle = '#c8cdd2'; g.fillRect(w * 0.44, n1, w * 0.12, tail - n1);   // grey keel panel underneath
-    g.fillStyle = color;
+    g.fillStyle = LV.line || color;
     [[0.245, 0.253], [0.747, 0.755]].forEach(([a, b]) => g.fillRect(w * a, n1 + V(1.5), w * (b - a), tail - n1 - V(1.5)));
     // a sweep of the colour over the top of the rear body, up into the tail
     const s0 = V(Ln * 0.66), s1 = V(Ln * 0.8);
     g.fillStyle = color;
-    g.beginPath(); g.moveTo(0, s1); g.lineTo(w * 0.27, s0 + (s1 - s0) * 0.05); g.lineTo(w * 0.27, h); g.lineTo(0, h); g.fill();
-    g.beginPath(); g.moveTo(w, s1); g.lineTo(w * 0.73, s0 + (s1 - s0) * 0.05); g.lineTo(w * 0.73, h); g.lineTo(w, h); g.fill();
+    if (sweep) {
+      g.beginPath(); g.moveTo(0, s1); g.lineTo(w * 0.27, s0 + (s1 - s0) * 0.05); g.lineTo(w * 0.27, h); g.lineTo(0, h); g.fill();
+      g.beginPath(); g.moveTo(w, s1); g.lineTo(w * 0.73, s0 + (s1 - s0) * 0.05); g.lineTo(w * 0.73, h); g.lineTo(w, h); g.fill();
+    }
     // panel lines, faint
     g.fillStyle = 'rgba(80,90,100,0.10)';
     for (let m = 2; m < Ln - 2; m += 1.9) g.fillRect(0, V(m), w, 1);
@@ -461,7 +556,16 @@ function liveryTex(color, Ln, r, K) {   // the skin, painted in metres along the
     }));
     // radome a touch greyer, tail cone in the colour, APU exhaust dark
     g.fillStyle = 'rgba(150,158,166,0.35)'; g.fillRect(0, 0, w, V(0.9));
-    g.fillStyle = color; g.fillRect(0, tail, w, h - tail);
+    g.fillStyle = sweep ? color : low; g.fillRect(0, tail, w, h - tail);
+    if (LV.title) {   // the airline's name along the front of the body on each side, reading nose to tail
+      const T = LV.title, hm = T.height || r * 0.95, mid = (T.at || 0.25) * Ln, kv = h / Ln, ku = w / circ;
+      [[0.205, 1], [0.795, -1]].forEach(([uc, sd]) => {
+        g.setTransform(0, -sd * kv * hm / 100, sd * ku * hm / 100, 0, w * uc, V(mid));
+        g.font = `bold 100px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = T.color; g.fillText(T.text.split('').join(String.fromCharCode(8202)), 0, 0);
+      });
+      g.setTransform(1, 0, 0, 1, 0, 0);
+    }
     g.fillStyle = '#3a3f45'; g.fillRect(0, h - V(0.35), w, V(0.35));
   });
   tex.flipY = false; tex.anisotropy = 8;
@@ -474,7 +578,10 @@ const planeCache = {};
 // draw(g, F, L) paints on it, F(a, t) = the point at chord share a and height share t of the fin's visible part (in
 // metres), L = its chord half way up
 const LIVERY = {
-  UA: {body: '#0b2b5c', fin: '#0a2240', draw(g, F, L) {   // a globe
+  // grad: the fin's colour from top to root; logo: a tail picture's width (x the chord half way up) and middle F(a, t)
+  // United (Todd's colour sheet, Dec 14, 2026): white body, grey lower half under a navy line, blue engines and titles
+  UA: {body: '#064596', lower: '#a3a3a4', line: '#000038', sweep: false, title: {text: 'UNITED', color: '#064596', at: 0.27},
+    fin: '#1a5fc4', grad: [[0, '#02a6e1'], [0.07, '#02255a'], [0.5, '#1f4a8e'], [1, '#315ea1']], logo: {w: 2.3, a: 0.6, t: 0.2}, draw(g, F, L) {   // a globe
     const [x, y] = F(0.5, 0.52), r = L * 0.36;
     const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
     gr.addColorStop(0, '#5f9be0'); gr.addColorStop(1, '#1d4f9c');
@@ -490,23 +597,48 @@ const LIVERY = {
       g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); };
     band(-0.2, 0.22, '#36495a'); band(0.22, 0.46, '#0078d2'); band(0.52, 0.7, '#c30019'); band(0.76, 0.9, '#36495a');
   }},
-  DL: {body: '#0a2142', fin: '#0a2142', draw(g, F) {   // navy above, red below a sweeping line
-    const p = [F(-0.3, -0.3), F(-0.3, 0.28), F(1.3, 0.62), F(1.3, -0.3)];
-    g.fillStyle = '#c8102e'; g.beginPath(); g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = F.m * 0.12; g.beginPath(); g.moveTo(...F(-0.3, 0.3)); g.lineTo(...F(1.3, 0.64)); g.stroke();
+  DL: {body: '#0b1f4b', fin: '#0b1f4b', draw(g, F) {   // the red widget across a navy fin, a navy band down through it
+    const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(...pts[0]); pts.slice(1).forEach(q => g.lineTo(...q)); g.closePath(); g.fill(); };
+    const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    const B1 = F(-0.7, 0.86), B2 = F(1.3, 0.62), Ap = F(0.55, -0.45), M = lerp(B1, B2, 0.5);
+    poly([B1, M, Ap], '#e3132c'); poly([M, B2, Ap], '#a3162f');
+    g.save(); g.beginPath(); g.moveTo(...B1); g.lineTo(...B2); g.lineTo(...Ap); g.closePath(); g.clip();
+    const T1 = lerp(B1, B2, 0.3), T2 = lerp(B1, B2, 0.38), d = [Ap[0] - B1[0] + (B2[0] - B1[0]) * 0.12, Ap[1] - B1[1] + (B2[1] - B1[1]) * 0.12];
+    poly([T1, T2, [T2[0] + d[0], T2[1] + d[1]], [T1[0] + d[0], T1[1] + d[1]]], '#0b1f4b');
+    g.restore();
   }},
-  WN: {body: '#304cb2', fin: '#304cb2', draw(g, F) {   // red and yellow ribbons rising toward the back
-    const rib = (t0, t1, col) => { g.fillStyle = col; const p = [F(-0.3, t0), F(1.3, t0 + 0.42), F(1.3, t1 + 0.42), F(-0.3, t1)];
+  WN: {body: '#304cb2', fin: '#304cb2', words: true, draw(g, F, L, mir) {   // red and orange stripes rising to the back, SOUTHWEST above them
+    const band = (t0, t1, col) => { g.fillStyle = col; const p = [F(-0.3, t0 - 0.12), F(1.3, t0 + 0.5), F(1.3, t1 + 0.5), F(-0.3, t1 - 0.12)];
       g.beginPath(); g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); };
-    rib(-0.05, 0.07, '#e21836'); rib(-0.17, -0.07, '#ffbf27');
+    band(0.12, 0.3, '#e21836'); band(-0.02, 0.12, '#f5821f'); band(-0.4, -0.02, '#304cb2');
+    const a = F(0.05, 0.36), b = F(0.95, 0.72), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), c = F(0.42, 0.5);
+    const fs = L * 0.27;
+    g.save(); g.translate(c[0], c[1]); g.rotate(ang); if (mir) g.scale(-1, 1);
+    g.font = `italic 900 ${fs}px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    let w = g.measureText('SOUTHWEST').width; if (w > L * 1.25) { g.font = `italic 900 ${fs * L * 1.25 / w}px Arial, Helvetica, sans-serif`; }
+    g.fillStyle = '#ffbf27'; g.fillText('SOUTHWEST', 0, 0);
+    g.restore();
   }},
-  AS: {body: '#01426a', fin: '#01426a', draw(g, F, L) {   // a parka hood with a smiling face
-    const [x, y] = F(0.5, 0.52), rx = L * 0.4, ry = L * 0.52;
-    g.fillStyle = '#48c1e0'; g.beginPath(); g.ellipse(x, y, rx * 1.12, ry * 1.12, 0, 0, 7); g.fill();
-    g.fillStyle = '#f2f2ee'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
-    g.fillStyle = '#c98f63'; g.beginPath(); g.ellipse(x, y + ry * 0.08, rx * 0.62, ry * 0.66, 0, 0, 7); g.fill();
-    g.fillStyle = '#1f1a17'; [-1, 1].forEach(sd => { g.beginPath(); g.arc(x + sd * rx * 0.24, y - ry * 0.05, rx * 0.06, 0, 7); g.fill(); });
-    g.strokeStyle = '#1f1a17'; g.lineWidth = rx * 0.06; g.beginPath(); g.arc(x, y + ry * 0.12, rx * 0.28, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke();
+  AS: {body: '#01426a', fin: '#01426a', draw(g, F, L) {   // the face in its hood, rings of blue and lime round it
+    const [x, y] = F(0.64, 0.36), r = L * 0.98;
+    g.lineWidth = L * 0.05;
+    g.strokeStyle = '#a7d462'; g.beginPath(); g.arc(x, y, r * 1.04, 0, 7); g.stroke();
+    g.strokeStyle = '#48c1e0'; g.beginPath(); g.arc(x - L * 0.03, y + L * 0.02, r * 0.95, 0, 7); g.stroke();
+    g.fillStyle = '#0a5480'; g.beginPath(); g.arc(x, y, r * 0.9, 0, 7); g.fill();
+    // the face: white, features in the fin's navy
+    const fx = x - L * 0.1, fy = y + L * 0.02, w = L * 0.68, h = L * 0.84;
+    g.fillStyle = '#f4f6f6'; g.beginPath();
+    g.moveTo(fx - w * 0.55, fy - h * 0.55); g.quadraticCurveTo(fx, fy - h * 0.8, fx + w * 0.6, fy - h * 0.5);
+    g.quadraticCurveTo(fx + w * 0.75, fy, fx + w * 0.5, fy + h * 0.45); g.quadraticCurveTo(fx, fy + h * 0.75, fx - w * 0.5, fy + h * 0.45);
+    g.quadraticCurveTo(fx - w * 0.75, fy, fx - w * 0.55, fy - h * 0.55); g.fill();
+    g.strokeStyle = '#01426a'; g.lineCap = 'round'; g.lineWidth = L * 0.05;
+    const st = (pts) => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i += 2) g.quadraticCurveTo(...pts[i], ...pts[i + 1]); g.stroke(); };
+    st([[fx - w * 0.42, fy - h * 0.12], [fx - w * 0.25, fy - h * 0.2], [fx - w * 0.08, fy - h * 0.1]]);   // eyes, smiling
+    st([[fx + w * 0.1, fy - h * 0.1], [fx + w * 0.27, fy - h * 0.2], [fx + w * 0.44, fy - h * 0.12]]);
+    st([[fx, fy - h * 0.02], [fx - w * 0.06, fy + h * 0.12], [fx + w * 0.04, fy + h * 0.15]]);   // nose
+    st([[fx - w * 0.3, fy + h * 0.24], [fx + w * 0.02, fy + h * 0.38], [fx + w * 0.32, fy + h * 0.24]]);   // smile
+    st([[fx - w * 0.42, fy + h * 0.05], [fx - w * 0.44, fy + h * 0.2], [fx - w * 0.34, fy + h * 0.3]]);   // cheek lines
+    st([[fx + w * 0.46, fy + h * 0.05], [fx + w * 0.48, fy + h * 0.2], [fx + w * 0.38, fy + h * 0.3]]);
   }},
   B6: {body: '#003876', fin: '#003876', draw(g, F, L) {   // a field of dots
     g.fillStyle = '#4f8fe6'; const d = L * 0.13;
@@ -550,7 +682,7 @@ function tailPicture(code) {
   }
   return tailImg[code];
 }
-function finTex(L, secs, y0, code) {
+function finTex(L, secs, y0, code, mir) {   // mir: the picture for the side that sees it mirrored (words read right)
   const zmin = Math.min(...secs.map(q => q.le)), zmax = Math.max(...secs.map(q => q.le + q.c));
   const ymin = secs[0].s, ymax = secs[secs.length - 1].s, W = 512, H = 512;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -567,14 +699,16 @@ function finTex(L, secs, y0, code) {
     F.m = W / (zmax - zmin);   // pixels a metre (across)
     const mid = at(y0 + (ymax - y0) / 2)[1] * F.m;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
-    g.fillStyle = L.fin; g.fillRect(0, 0, W, H);
+    if (L.grad && im) { const gr = g.createLinearGradient(0, 0, 0, H); L.grad.forEach(([k, c]) => gr.addColorStop(k, c)); g.fillStyle = gr; }
+    else g.fillStyle = L.fin;
+    g.fillRect(0, 0, W, H);
     if (im && im.complete && im.naturalWidth) {
       if (fill) {   // the fin's artwork over its visible part: from the leading edge at the root to the trailing edge
         const top = px(0, ymax)[1], bot = px(0, y0)[1];
         g.drawImage(im, 0, top, W, bot - top);
       } else {   // a logo, its own proportions, centred half way up
-        const sy0 = H / (ymax - ymin) / F.m, [cx, cy] = F(0.5, 0.5);
-        const bw = mid * 0.9, bh = (ymax - y0) * F.m * 0.55, k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
+        const P = L.logo, sy0 = H / (ymax - ymin) / F.m, [cx, cy] = P ? F(P.a, P.t) : F(0.5, 0.5);
+        const bw = mid * (P ? P.w : 0.9), bh = P ? 1e9 : (ymax - y0) * F.m * 0.55, k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
         const w = im.naturalWidth * k, h = im.naturalHeight * k;
         g.setTransform(1, 0, 0, sy0, 0, 0); g.drawImage(im, cx - w / 2, cy / sy0 - h / 2, w, h); g.setTransform(1, 0, 0, 1, 0, 0);
       }
@@ -584,7 +718,7 @@ function finTex(L, secs, y0, code) {
       const sy = H / (ymax - ymin) / F.m;
       g.save(); g.setTransform(1, 0, 0, sy, 0, 0);
       const Fu = (a, t) => { const [x, y] = F(a, t); return [x, y / sy]; }; Fu.m = F.m;
-      L.draw(g, Fu, mid);
+      L.draw(g, Fu, mid, !!mir);
       g.restore();
     }
     tex.needsUpdate = true;
@@ -601,6 +735,14 @@ function finUV(geo, T) {   // planar: the same picture seen from either side
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 const finMats = {};
+function sides(geo) {   // groups: triangles on the +x side first (material 0), the -x side after (material 1)
+  const pos = geo.attributes.position, ix = geo.index.array, a = [], b = [];
+  for (let i = 0; i < ix.length; i += 3) {
+    const x = pos.getX(ix[i]) + pos.getX(ix[i + 1]) + pos.getX(ix[i + 2]);
+    (x >= 0 ? a : b).push(ix[i], ix[i + 1], ix[i + 2]);
+  }
+  geo.setIndex(a.concat(b)); geo.clearGroups(); geo.addGroup(0, a.length, 0); geo.addGroup(a.length, b.length, 1);
+}
 
 function makePlane(S, Ln, color, code) {
   const LV = LIVERY[code] || (TAILS[code] ? {body: color, fin: TAILS[code].fin || '#ffffff'} : null);
@@ -621,7 +763,7 @@ function makePlane(S, Ln, color, code) {
     const s = (t - tt) / (1 - tt), top = r * K.hh * (1 - 0.32 * s * s), bot = -r * K.hh + r * 1.55 * Math.pow(s, 1.35);
     return {z: z0 + t * Ln, yc: (top + bot) / 2, hh: Math.max(0.06, (top - bot) / 2), hw: Math.max(0.07, r * (1 - 0.88 * Math.pow(s, 1.15)))};
   }
-  const bodyMat = paint('#ffffff', {map: liveryTex(color, Ln, r, K), roughness: 0.28});
+  const bodyMat = paint('#ffffff', {map: liveryTex(color, Ln, r, K, LV), roughness: 0.28});
   const body = new THREE.Mesh(bodyGeometry(sec, 140, 48), bodyMat);
   body.position.y = cy; g.add(body);
   const at = z => sec(Math.min(1, Math.max(0, (z - z0) / Ln)));
@@ -702,8 +844,12 @@ function makePlane(S, Ln, color, code) {
   let finMat = col;
   if (LV) {   // the airline's tail design, painted once per airline and fin size
     const fk = code + '|' + key;
-    if (!finMats[fk]) { const T = finTex(LV, fsecs, fh * 0.06, code); finMats[fk] = {T, m: paint('#ffffff', {map: T.tex, roughness: 0.3})}; }
+    if (!finMats[fk]) {
+      const T = finTex(LV, fsecs, fh * 0.06, code), m = paint('#ffffff', {map: T.tex, roughness: 0.3});
+      finMats[fk] = {T, m: LV.words ? [paint('#ffffff', {map: finTex(LV, fsecs, fh * 0.06, code, true).tex, roughness: 0.3}), m] : m};
+    }
     finUV(fin, finMats[fk].T); finMat = finMats[fk].m;
+    if (LV.words) sides(fin);   // words: the +x side (nose to the right as seen) gets its own picture
   }
   const fm = new THREE.Mesh(fin, finMat); fm.position.y = fy; g.add(fm);
   const tLe = z0 + Ln * (K.wide ? 0.835 : 0.83), tc = Ln * (K.wide ? 0.105 : 0.11), ts = S * (K.wide ? 0.17 : 0.2);
@@ -783,18 +929,29 @@ function numberTex(text, sign) {
 {
   const xz = p => [E(p), -N(p)], d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const lines = (A.parking || []).filter(l => l.length > 1).map(l => l.map(xz));
-  const bases = (A.bridges || []).map(b => ({a: xz([b[0], b[1]]), e: xz(b.length > 6 ? [b[5], b[6]] : [b[2], b[3]]), used: false}));
-  const usedLine = new Set();
+  // the bridge's far end (the cab at the plane's door, where Todd's tag sits) for matching; the hinge (else that end)
+  // for which side the bridge is on
+  const bases = (A.bridges || []).map(b => ({a: xz([b[0], b[1]]), d: xz([b[2], b[3]]),
+    e: xz(b.length > 6 ? [b[5], b[6]] : [b[2], b[3]]), used: false}));
   const near = (pts, q) => Math.min(...pts.map(t => d2(t, q)));
-  D.gates.filter(g => g.at).map(g => ({g, at: xz(g.at)})).forEach(({g, at}) => {
-    let li = -1, best = 25;
-    lines.forEach((l, i) => { if (!usedLine.has(i)) { const d = near(l, at); if (d < best) { best = d; li = i; } } });
-    let br = null, bd = 70;
-    bases.forEach(b => { if (!b.used) { const d = d2(b.a, at); if (d < bd) { bd = d; br = b; } } });
+  // paired all at once, nearest pairs first, so one gate can't take its neighbour's line or bridge and shift the rest
+  const pairUp = (items, cands, cost, max) => {
+    const pairs = [];
+    items.forEach((it, i) => cands.forEach((c, j) => { const d = cost(it, c); if (d < max) pairs.push([d, i, j]); }));
+    pairs.sort((x, y) => x[0] - y[0]);
+    const got = new Map(), taken = new Set();
+    pairs.forEach(([, i, j]) => { if (!got.has(i) && !taken.has(j)) { got.set(i, j); taken.add(j); } });
+    return got;
+  };
+  const gl = D.gates.filter(g => g.at).map(g => ({g, at: xz(g.at)}));
+  const lineOf = pairUp(gl, lines, (x, l) => near(l, x.at), 25);
+  const bridgeOf = pairUp(gl, bases, (x, b) => d2(b.d, x.at), 70);
+  gl.forEach(({g, at}, gi) => {
+    const li = lineOf.has(gi) ? lineOf.get(gi) : -1, br = bridgeOf.has(gi) ? bases[bridgeOf.get(gi)] : null;
     if (li < 0 && !br) return;
     let nose, tail;
     if (li >= 0) {
-      usedLine.add(li); const l = lines[li], A0 = l[0], A1 = l[l.length - 1];
+      const l = lines[li], A0 = l[0], A1 = l[l.length - 1];
       const ref = br ? br.a : at;
       [nose, tail] = d2(A0, ref) <= d2(A1, ref) ? [A0, A1] : [A1, A0];
       if (!br && d2(nose, at) > d2(tail, at)) [nose, tail] = [tail, nose];
@@ -803,18 +960,22 @@ function numberTex(text, sign) {
       nose = at; tail = [at[0] + ux / k * 20, at[1] + uz / k * 20];
     }
     const ox = tail[0] - nose[0], oz = tail[1] - nose[1], ol = Math.hypot(ox, oz) || 1, ux = ox / ol, uz = oz / ol;
-    // on the apron beside the nose's stop point, on the side away from the bridge, reading for a pilot facing the
-    // terminal (a line can run on out to the taxiway, so not at its far end)
+    // on the lead-in line just behind the parked plane's tail (Todd, Dec 14, 2026, SFO's D9: seen by a plane coming
+    // in and still visible with one parked), reading for a pilot facing the terminal; a short line or none: beside
+    // the nose, on the side away from the bridge
+    const pl0 = (A.planes || []).find(q => String(q[6]) === String(g.g)), back = (pl0 ? pl0[4] : 40) + 6;
+    const run = li >= 0 ? Math.min(back, ol - 3) : 0;
     let sx = -uz, sz = ux;   // across the line
     if (br && (br.e[0] - nose[0]) * sx + (br.e[1] - nose[1]) * sz > 0) { sx = -sx; sz = -sz; }
-    const gp = new THREE.Group(); gp.position.set(nose[0] + ux * 3 + sx * 8.5, 0.42, nose[1] + uz * 3 + sz * 8.5);
+    const gp = new THREE.Group();
+    if (run >= 14) gp.position.set(nose[0] + ux * run, 0.42, nose[1] + uz * run);
+    else gp.position.set(nose[0] + ux * 3 + sx * 8.5, 0.42, nose[1] + uz * 3 + sz * 8.5);
     gp.rotation.y = Math.atan2(ux, uz);   // local -z (the text's top) toward the nose
     const mat = new THREE.MeshStandardMaterial({map: numberTex(g.g, false), roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2});
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), mat); pl.rotation.x = -Math.PI / 2; pl.receiveShadow = true;
     gp.add(pl); scene.add(gp);
     // the sign: on the wall above the bridge's root, facing out along the bridge
     if (br) {
-      br.used = true;
       const bx = br.e[0] - br.a[0], bz = br.e[1] - br.a[1], bl = Math.hypot(bx, bz) || 1, vx = bx / bl, vz = bz / bl;
       const sg = new THREE.Group(); sg.position.set(br.a[0] + vx * 1.2, FLOOR + 5.6, br.a[1] + vz * 1.2);
       sg.rotation.y = Math.atan2(vx, vz) + Math.PI;   // local -z (the face) out along the bridge
@@ -906,13 +1067,24 @@ const onTaxiway = (x, y) => segs.some(([ax, ay, bx, by]) => {   // within 11 m o
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0;
   return Math.hypot(ax + dx * t - x, ay + dy * t - y) < 11;
 });
+const rwRings = A.runways.map(r => r.b.map(p => [E(p), N(p)]));
+const onRunway = (x, y) => rwRings.some(R => {   // inside a runway's outline, or within 8 m of it
+  let inside = false;
+  for (let i = 0, j = R.length - 1; i < R.length; j = i++) {
+    const [xi, yi] = R[i], [xj, yj] = R[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  if (inside) return true;
+  return R.some(([ax, ay], i) => { const [bx, by] = R[(i + 1) % R.length], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0; return Math.hypot(ax + dx * t - x, ay + dy * t - y) < 8; });
+});
 taxi.forEach(l => {   // blue edge lights either side of each taxiway, ~30 m apart
   for (let i = 0; i < l.length - 1; i++) {
     const ax = E(l[i]), ay = N(l[i]), bx = E(l[i + 1]), by = N(l[i + 1]), d = Math.hypot(bx - ax, by - ay); if (!d) continue;
     const ox = -(by - ay) / d * 12, oy = (bx - ax) / d * 12;
     for (let s = 0; s < d; s += 30) {
       const x = ax + (bx - ax) * s / d, y = ay + (by - ay) * s / d;
-      for (const k of [1, -1]) if (!onTaxiway(x + ox * k, y + oy * k)) edge.push(x + ox * k, 0.4, -(y + oy * k));
+      for (const k of [1, -1]) if (!onTaxiway(x + ox * k, y + oy * k) && !onRunway(x + ox * k, y + oy * k)) edge.push(x + ox * k, 0.4, -(y + oy * k));
     }
   }
 });
@@ -923,6 +1095,12 @@ A.runways.forEach(r => {   // white edge lights along each runway's long sides, 
     for (let s = 0; s <= d; s += 60) rwy.push(ax + (bx - ax) * s / d, 0.4, -(ay + (by - ay) * s / d));
   }
 });
+// the fixtures themselves, seen by day: white dots along the runways, blue along the taxiways, a few pixels across at
+// any distance (as on Inbound's SFO)
+[[rwy, '#ffffff', 5], [edge, '#8aa6ff', 3]].forEach(([pts, c, sz]) => { if (!pts.length) return;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({color: c, size: sz, sizeAttenuation: false, map: glow, transparent: true,
+    depthWrite: false})); p.renderOrder = 9998; scene.add(p); });
 lights(nightPts.city, '#ffd9a0', 2.2); lights(nightPts.street, '#ffb35a', 3.2); lights(edge, '#4f7dff', 2.2); lights(rwy, '#fff4d6', 3);
 
 // clouds: soft puffs at the reported base, drifting with the wind; their shadows sliding over the ground
@@ -1112,14 +1290,90 @@ blur(); composer.addPass(hts); composer.addPass(vts); composer.addPass(new Outpu
 window.addEventListener('resize', () => {
   camera.aspect = W() / H(); camera.updateProjectionMatrix(); renderer.setSize(W(), H()); composer.setSize(W(), H()); blur();
 });
-document.getElementById('tilt').addEventListener('change', e => { hts.enabled = vts.enabled = e.target.checked; });
+document.getElementById('tilt').addEventListener('change', e => { hts.enabled = vts.enabled = e.target.checked && !mode2d; });
+// --- the bar along the top: a heading tape, find a gate, 2D/3D, a picture, settings, full screen ----------------
+const $ = id => document.getElementById(id);
+const tape = $('tape'), tg = tape && tape.getContext('2d'), hbox = $('hbox'), look = new THREE.Vector3();
+let lastHdg = -1;
+function heading() { camera.getWorldDirection(look); return ((Math.atan2(look.x, -look.z) * 180 / Math.PI) + 360) % 360; }
+function drawTape(h) {   // ticks every 5 degrees, a number every 15, the letters at the cardinal points; 4 px a degree
+  if (!tg) return;
+  const W = tape.width, Hh = tape.height, k = 2, ppd = 4 * k;
+  tg.clearRect(0, 0, W, Hh); tg.textAlign = 'center'; tg.font = `600 ${11 * k}px ui-monospace,Menlo,Consolas,monospace`;
+  for (let d = Math.floor((h - 60) / 5) * 5; d <= h + 60; d += 5) {
+    const x = W / 2 + (d - h) * ppd, dd = ((d % 360) + 360) % 360; if (x < 0 || x > W) continue;
+    const big = dd % 15 === 0, edge = Math.min(1, Math.min(x, W - x) / (W * 0.18));
+    tg.globalAlpha = edge; tg.fillStyle = '#ffffff';
+    tg.fillRect(x - k / 2, Hh - (big ? 16 : 9) * k / 2 - 6, k, (big ? 16 : 9) * k / 2);
+    if (big && Math.abs(d - h) > 9) {
+      const lab = {0: 'N', 90: 'E', 180: 'S', 270: 'W'}[dd] ?? String(dd).padStart(3, '0');
+      tg.fillStyle = /[NESW]/.test(lab) ? '#f2c94c' : '#ffffff'; tg.fillText(lab, x, Hh - 26 * k / 2 - 8);
+    }
+  }
+  tg.globalAlpha = 1; tg.fillStyle = '#f2c94c';   // the pointer
+  tg.beginPath(); tg.moveTo(W / 2 - 7 * k / 2, Hh - 2); tg.lineTo(W / 2 + 7 * k / 2, Hh - 2); tg.lineTo(W / 2, Hh - 9 * k / 2 - 2); tg.fill();
+  hbox.textContent = String(Math.round(h) % 360).padStart(3, '0') + '°';
+}
+// camera moves: eased over a second, from where it is to a new target and position
+let fly = null;
+function flyTo(tgt, pos, ms) { fly = {t0: performance.now(), ms: ms || 1000, a: controls.target.clone(), b: tgt.clone(), p: camera.position.clone(), q: pos.clone()}; }
+function stepFly() {
+  if (!fly) return;
+  const k = Math.min(1, (performance.now() - fly.t0) / fly.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  controls.target.lerpVectors(fly.a, fly.b, e); camera.position.lerpVectors(fly.p, fly.q, e);
+  if (k >= 1) { fly = null; if (mode2d) controls.maxPolarAngle = 0.0001; }
+}
+// 2D: straight down with north up; 3D: back to a tilted view from the same side
+let mode2d = false, polar3 = controls.maxPolarAngle;
+function setView(two) {
+  if (two === mode2d) return; mode2d = two;
+  $('v2').classList.toggle('on', two); $('v3').classList.toggle('on', !two);
+  const tgt = controls.target.clone(), dist = camera.position.distanceTo(tgt);
+  hts.enabled = vts.enabled = !two && $('tilt').checked;
+  if (two) { controls.maxPolarAngle = polar3; flyTo(tgt, tgt.clone().add(new THREE.Vector3(0, dist, 0.01)), 900); }
+  else {
+    controls.maxPolarAngle = polar3; const h = heading() * Math.PI / 180;
+    flyTo(tgt, tgt.clone().add(new THREE.Vector3(-Math.sin(h) * dist * 0.7, dist * 0.7, Math.cos(h) * dist * 0.7)), 900);
+  }
+}
+$('v2').addEventListener('click', () => setView(true)); $('v3').addEventListener('click', () => setView(false));
+$('hdg').addEventListener('click', () => {   // face north, keeping the distance and the tilt
+  const tgt = controls.target, off = camera.position.clone().sub(tgt), flatD = Math.hypot(off.x, off.z);
+  flyTo(tgt, tgt.clone().add(new THREE.Vector3(0, off.y, Math.max(flatD, mode2d ? 0.01 : 1))), 800);
+});
+// find a gate: the camera goes to it, keeping its heading and tilt, a little closer
+{ const dl = $('gatelist'); D.gates.filter(g => g.at).map(g => g.g).sort((a, b) => a.localeCompare(b, 'en', {numeric: true}))
+    .forEach(n => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); }); }
+$('find').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('findq').value.trim().toUpperCase().replace(/^GATE\s*/, ''), g = D.gates.find(x => x.at && String(x.g).toUpperCase() === q);
+  $('find').classList.toggle('bad', !g); if (!g) return;
+  const [x, z] = [E(g.at), -N(g.at)], tgt = new THREE.Vector3(x, 0, z), off = camera.position.clone().sub(controls.target);
+  off.setLength(Math.min(off.length(), 160)); flyTo(tgt, tgt.clone().add(off), 1200); $('findq').blur();
+});
+$('findq').addEventListener('input', () => $('find').classList.remove('bad'));
+// a picture of what is on screen, saved as a file
+$('shot').addEventListener('click', () => {
+  composer.render();
+  const a = document.createElement('a'); a.download = `${cfg.code || 'airport'}-3d.png`;
+  a.href = renderer.domElement.toDataURL('image/png'); a.click();
+});
+$('opts').addEventListener('click', () => { const b = document.querySelector('.bar'); b.classList.toggle('off'); $('opts').classList.toggle('on', !b.classList.contains('off')); });
+if (!document.documentElement.requestFullscreen) $('fs').style.display = 'none';
+$('fs').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+if (matchMedia('(max-width: 700px)').matches) { document.querySelector('.bar').classList.add('off'); $('opts').classList.remove('on'); }
+let frames = 0, fpsT = performance.now();
+
 let lastT = performance.now();
 renderer.setAnimationLoop(() => {
   const t = performance.now(), dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
-  tick(dt); controls.update(); composer.render();
+  stepFly(); tick(dt); controls.update(); composer.render();
+  const h = heading(); if (Math.abs(h - lastHdg) > 0.15) { lastHdg = h; drawTape(h); }
+  frames++; if (t - fpsT > 1000) { $('fps').textContent = `${Math.round(frames * 1000 / (t - fpsT))} FPS`; frames = 0; fpsT = t; }
 });
 box.classList.add('ready');
-window.__scene = {scene, camera, controls, planes, makePlane, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
+window.__scene = {scene, camera, controls, planes, makePlane, finMats, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
+  toXZ: p => [E(p), -N(p)], heading, setView, A,
   setTime: m => { W3.play = false; W3.time = m == null ? null : msAtLocal(m); sky(); }};
 
 // the mouse guide in the corner: closes with its ✕
