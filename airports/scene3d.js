@@ -1,6 +1,7 @@
 // Chockwise 3D airport scene (site_3d.py): our own outlines, roofs, jet bridges, parking lines and planes, drawn
 // with three.js. Reads the live map's file (gates, areas, lines) and the illustrated map's drawing (runways, roofs,
-// bridges, planes). Planes are airline and size only, in the airline's colours: no flight, tail or time.
+// bridges, planes). Planes are airline and size only, in the airline's colours and a simple tail design (LIVERY):
+// no flight, tail number or time.
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -468,8 +469,143 @@ function liveryTex(color, Ln, r, K) {   // the skin, painted in metres along the
 }
 
 const planeCache = {};
-function makePlane(S, Ln, color) {
-  const key = [Math.round(S * 2), Math.round(Ln * 2), color].join();
+// tail designs (Todd, Dec 14, 2026: 'tail should show logos and not just colors'): simple shapes drawn here in the
+// spirit of each airline's fin, never copied artwork. body = the belly, engines and winglets; fin = the fin's ground;
+// draw(g, F, L) paints on it, F(a, t) = the point at chord share a and height share t of the fin's visible part (in
+// metres), L = its chord half way up
+const LIVERY = {
+  UA: {body: '#0b2b5c', fin: '#0a2240', draw(g, F, L) {   // a globe
+    const [x, y] = F(0.5, 0.52), r = L * 0.36;
+    const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    gr.addColorStop(0, '#5f9be0'); gr.addColorStop(1, '#1d4f9c');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip();
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * 0.07;
+    for (const k of [0.3, 0.62, 0.9]) { g.beginPath(); g.ellipse(x, y, r * k, r, 0, 0, 7); g.stroke(); }
+    for (const k of [-0.6, -0.2, 0.2, 0.6]) { g.beginPath(); g.moveTo(x - r, y + k * r); g.lineTo(x + r, y + k * r); g.stroke(); }
+    g.restore();
+  }},
+  AA: {body: '#59656f', fin: '#e8ecef', draw(g, F) {   // swept bands of red, white and blue
+    const band = (a0, a1, col) => { g.fillStyle = col; g.beginPath(); const p = [F(a0, -0.2), F(a1, -0.2), F(a1, 1.2), F(a0, 1.2)];
+      g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); };
+    band(-0.2, 0.22, '#36495a'); band(0.22, 0.46, '#0078d2'); band(0.52, 0.7, '#c30019'); band(0.76, 0.9, '#36495a');
+  }},
+  DL: {body: '#0a2142', fin: '#0a2142', draw(g, F) {   // navy above, red below a sweeping line
+    const p = [F(-0.3, -0.3), F(-0.3, 0.28), F(1.3, 0.62), F(1.3, -0.3)];
+    g.fillStyle = '#c8102e'; g.beginPath(); g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = F.m * 0.12; g.beginPath(); g.moveTo(...F(-0.3, 0.3)); g.lineTo(...F(1.3, 0.64)); g.stroke();
+  }},
+  WN: {body: '#304cb2', fin: '#304cb2', draw(g, F) {   // red and yellow ribbons rising toward the back
+    const rib = (t0, t1, col) => { g.fillStyle = col; const p = [F(-0.3, t0), F(1.3, t0 + 0.42), F(1.3, t1 + 0.42), F(-0.3, t1)];
+      g.beginPath(); g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); };
+    rib(-0.05, 0.07, '#e21836'); rib(-0.17, -0.07, '#ffbf27');
+  }},
+  AS: {body: '#01426a', fin: '#01426a', draw(g, F, L) {   // a parka hood with a smiling face
+    const [x, y] = F(0.5, 0.52), rx = L * 0.4, ry = L * 0.52;
+    g.fillStyle = '#48c1e0'; g.beginPath(); g.ellipse(x, y, rx * 1.12, ry * 1.12, 0, 0, 7); g.fill();
+    g.fillStyle = '#f2f2ee'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
+    g.fillStyle = '#c98f63'; g.beginPath(); g.ellipse(x, y + ry * 0.08, rx * 0.62, ry * 0.66, 0, 0, 7); g.fill();
+    g.fillStyle = '#1f1a17'; [-1, 1].forEach(sd => { g.beginPath(); g.arc(x + sd * rx * 0.24, y - ry * 0.05, rx * 0.06, 0, 7); g.fill(); });
+    g.strokeStyle = '#1f1a17'; g.lineWidth = rx * 0.06; g.beginPath(); g.arc(x, y + ry * 0.12, rx * 0.28, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke();
+  }},
+  B6: {body: '#003876', fin: '#003876', draw(g, F, L) {   // a field of dots
+    g.fillStyle = '#4f8fe6'; const d = L * 0.13;
+    for (let t = -0.1; t < 1.1; t += 0.085) for (let a = -0.2; a < 1.2; a += 0.11) {
+      const [x, y] = F(a + (Math.round(t / 0.085) % 2) * 0.055, t); g.beginPath(); g.arc(x, y, d * (0.35 + 0.5 * t), 0, 7); g.fill();
+    }
+  }},
+  F9: {body: '#00843d', fin: '#00843d', draw(g, F, L) {   // a white bird in flight on a lighter sky
+    const [x, y] = F(0.5, 0.55), r = L * 0.42;
+    g.fillStyle = '#29a35f'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = r * 0.12; g.lineCap = 'round'; g.beginPath();
+    g.moveTo(x - r * 0.7, y - r * 0.1); g.quadraticCurveTo(x - r * 0.3, y - r * 0.5, x, y + r * 0.05);
+    g.quadraticCurveTo(x + r * 0.3, y - r * 0.5, x + r * 0.7, y - r * 0.1); g.stroke();
+  }},
+  G4: {body: '#004b87', fin: '#004b87', draw(g, F, L) {   // a rising sun
+    const [x, y] = F(0.48, 0.42), r = L * 0.28;
+    g.fillStyle = '#ffb81c'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.strokeStyle = '#f68b1f'; g.lineWidth = r * 0.16;
+    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; g.beginPath();
+      g.moveTo(x + Math.cos(a) * r * 1.25, y + Math.sin(a) * r * 1.25); g.lineTo(x + Math.cos(a) * r * 1.7, y + Math.sin(a) * r * 1.7); g.stroke(); }
+  }},
+  HA: {body: '#413691', fin: '#413691', draw(g, F, L) {   // a hibiscus
+    const [x, y] = F(0.5, 0.55), r = L * 0.18;
+    g.fillStyle = '#e5317a';
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath();
+      g.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.95, r * 0.7, a, 0, 7); g.fill(); }
+    g.fillStyle = '#ffd34e'; g.beginPath(); g.arc(x, y, r * 0.35, 0, 7); g.fill();
+  }},
+};
+// the fin's picture, in metres: z (along the body, nose first) across, height up; secs = the fin's sections
+// an airline's own tail picture (site_3d.py TAILS: site_3d_assets/tails/<CODE>.png = its logo, centred on the fin's
+// ground; <CODE>-fin.png = the whole fin's artwork, stretched over the fin), else the drawn design
+const TAILS = cfg.tails || {}, tailImg = {}, tailWaiting = {};
+function tailPicture(code) {
+  const t = TAILS[code];
+  if (!t) return null;
+  if (!tailImg[code]) {
+    const im = new Image(); tailImg[code] = im; tailWaiting[code] = [];
+    im.onload = () => { (tailWaiting[code] || []).forEach(f => f()); tailWaiting[code] = []; };
+    im.src = t.url;
+  }
+  return tailImg[code];
+}
+function finTex(L, secs, y0, code) {
+  const zmin = Math.min(...secs.map(q => q.le)), zmax = Math.max(...secs.map(q => q.le + q.c));
+  const ymin = secs[0].s, ymax = secs[secs.length - 1].s, W = 512, H = 512;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const im = tailPicture(code), fill = !!(TAILS[code] || {}).fill;
+  const draw = () => {
+    const g = cv.getContext('2d');
+    const px = (z, y) => [(z - zmin) / (zmax - zmin) * W, (ymax - y) / (ymax - ymin) * H];
+    const at = y => {   // leading edge and chord at a height, between the sections
+      for (let i = 0; i < secs.length - 1; i++) { const a = secs[i], b = secs[i + 1];
+        if (y <= b.s || i === secs.length - 2) { const k = (y - a.s) / (b.s - a.s); return [a.le + k * (b.le - a.le), a.c + k * (b.c - a.c)]; } }
+    };
+    const F = (a, t) => { const y = y0 + t * (ymax - y0), [le, c] = at(y); return px(le + a * c, y); };
+    F.m = W / (zmax - zmin);   // pixels a metre (across)
+    const mid = at(y0 + (ymax - y0) / 2)[1] * F.m;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+    g.fillStyle = L.fin; g.fillRect(0, 0, W, H);
+    if (im && im.complete && im.naturalWidth) {
+      if (fill) {   // the fin's artwork over its visible part: from the leading edge at the root to the trailing edge
+        const top = px(0, ymax)[1], bot = px(0, y0)[1];
+        g.drawImage(im, 0, top, W, bot - top);
+      } else {   // a logo, its own proportions, centred half way up
+        const sy0 = H / (ymax - ymin) / F.m, [cx, cy] = F(0.5, 0.5);
+        const bw = mid * 0.9, bh = (ymax - y0) * F.m * 0.55, k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
+        const w = im.naturalWidth * k, h = im.naturalHeight * k;
+        g.setTransform(1, 0, 0, sy0, 0, 0); g.drawImage(im, cx - w / 2, cy / sy0 - h / 2, w, h); g.setTransform(1, 0, 0, 1, 0, 0);
+      }
+    } else if (L.draw) {
+      // a uniform scale for round shapes: the picture is stretched back to metres on the fin, so draw in a frame where
+      // one metre is the same across and up
+      const sy = H / (ymax - ymin) / F.m;
+      g.save(); g.setTransform(1, 0, 0, sy, 0, 0);
+      const Fu = (a, t) => { const [x, y] = F(a, t); return [x, y / sy]; }; Fu.m = F.m;
+      L.draw(g, Fu, mid);
+      g.restore();
+    }
+    tex.needsUpdate = true;
+  };
+  draw();
+  if (im && !(im.complete && im.naturalWidth)) tailWaiting[code].push(draw);
+  return {tex, zmin, zmax, ymin, ymax};
+}
+function finUV(geo, T) {   // planar: the same picture seen from either side
+  const pos = geo.attributes.position, uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uv[i * 2] = (pos.getZ(i) - T.zmin) / (T.zmax - T.zmin); uv[i * 2 + 1] = (pos.getY(i) - T.ymin) / (T.ymax - T.ymin);
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+const finMats = {};
+
+function makePlane(S, Ln, color, code) {
+  const LV = LIVERY[code] || (TAILS[code] ? {body: color, fin: TAILS[code].fin || '#ffffff'} : null);
+  if (LV) color = LV.body;
+  const key = [Math.round(S * 2), Math.round(Ln * 2), color, code || ''].join();
   if (planeCache[key]) return planeCache[key].clone();
   const K = planeKind(S, Ln), r = K.f / 2, b = S / 2, g = new THREE.Group(), col = colourMat(color);
   const cy = K.bottom + r * K.hh;   // middle of the body above the ground
@@ -560,9 +696,16 @@ function makePlane(S, Ln, color) {
   // tail: a fin with a dorsal fillet, in the airline's colour, and the tailplane
   const finLe = z0 + Ln * (K.wide ? 0.795 : 0.78), fc = Ln * (K.wide ? 0.15 : 0.165), fh = S * (K.wide ? 0.19 : 0.2);
   const fsw = 38 * DEG, sF = at(finLe + fc * 0.5), fy = cy + sF.yc + sF.hh * 0.85;
-  const fin = surface([{s: -0.4, le: finLe - fc * 0.55, c: fc * 1.5, h: 0, t: 0.1}, {s: fh * 0.12, le: finLe + Math.tan(fsw) * fh * 0.12, c: fc * 0.92, h: 0, t: 0.11},
-    {s: fh, le: finLe + Math.tan(fsw) * fh, c: fc * 0.38, h: 0, t: 0.09}], finMap);
-  const fm = new THREE.Mesh(fin, col); fm.position.y = fy; g.add(fm);
+  const fsecs = [{s: -0.4, le: finLe - fc * 0.55, c: fc * 1.5, h: 0, t: 0.1}, {s: fh * 0.12, le: finLe + Math.tan(fsw) * fh * 0.12, c: fc * 0.92, h: 0, t: 0.11},
+    {s: fh, le: finLe + Math.tan(fsw) * fh, c: fc * 0.38, h: 0, t: 0.09}];
+  const fin = surface(fsecs, finMap);
+  let finMat = col;
+  if (LV) {   // the airline's tail design, painted once per airline and fin size
+    const fk = code + '|' + key;
+    if (!finMats[fk]) { const T = finTex(LV, fsecs, fh * 0.06, code); finMats[fk] = {T, m: paint('#ffffff', {map: T.tex, roughness: 0.3})}; }
+    finUV(fin, finMats[fk].T); finMat = finMats[fk].m;
+  }
+  const fm = new THREE.Mesh(fin, finMat); fm.position.y = fy; g.add(fm);
   const tLe = z0 + Ln * (K.wide ? 0.835 : 0.83), tc = Ln * (K.wide ? 0.105 : 0.11), ts = S * (K.wide ? 0.17 : 0.2);
   const sT = at(tLe + tc * 0.4), ty = cy + sT.yc + sT.hh * 0.05;
   const tp = surface([{s: 0, le: tLe, c: tc, h: 0, t: 0.1}, {s: ts, le: tLe + Math.tan(32 * DEG) * ts, c: tc * 0.36, h: Math.tan(7 * DEG) * ts, t: 0.08}], wingMap);
@@ -619,10 +762,73 @@ function gear(p) {
 }
 const planes = [];
 (A.planes || []).forEach(p => {
-  const m = makePlane(p[3], p[4], p[5]); planes.push(m);
+  const m = makePlane(p[3], p[4], p[5], (cfg.brands || {})[String(p[5]).toUpperCase()]); planes.push(m);
   m.position.set(E(p), 0, -N(p)); m.rotation.y = -p[2] * Math.PI / 180; scene.add(m);
   gear(p);
 });
+
+// --- gate numbers: painted on the apron at the start of each gate's lead-in line, and a yellow sign on the
+// terminal above its jet bridge (Todd, Dec 14, 2026). Each gate takes the OpenStreetMap lead-in line through its shape
+// (the end nearer its bridge = the nose end) and the nearest bridge not taken; no line = straight out from the bridge
+const signMats = [];
+function numberTex(text, sign) {
+  return canvasTex(256, 128, (g, w, h) => {
+    g.fillStyle = sign ? '#f5c518' : '#16181b'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = sign ? '#16181b' : '#f2c230'; g.lineWidth = sign ? 8 : 10; g.strokeRect(6, 6, w - 12, h - 12);
+    let fs = 92; g.font = `800 ${fs}px Arial, Helvetica, sans-serif`;
+    while (g.measureText(text).width > w - 40 && fs > 30) { fs -= 4; g.font = `800 ${fs}px Arial, Helvetica, sans-serif`; }
+    g.fillStyle = sign ? '#16181b' : '#f2c230'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 4);
+  });
+}
+{
+  const xz = p => [E(p), -N(p)], d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const lines = (A.parking || []).filter(l => l.length > 1).map(l => l.map(xz));
+  const bases = (A.bridges || []).map(b => ({a: xz([b[0], b[1]]), e: xz(b.length > 6 ? [b[5], b[6]] : [b[2], b[3]]), used: false}));
+  const usedLine = new Set();
+  const near = (pts, q) => Math.min(...pts.map(t => d2(t, q)));
+  D.gates.filter(g => g.at).map(g => ({g, at: xz(g.at)})).forEach(({g, at}) => {
+    let li = -1, best = 25;
+    lines.forEach((l, i) => { if (!usedLine.has(i)) { const d = near(l, at); if (d < best) { best = d; li = i; } } });
+    let br = null, bd = 70;
+    bases.forEach(b => { if (!b.used) { const d = d2(b.a, at); if (d < bd) { bd = d; br = b; } } });
+    if (li < 0 && !br) return;
+    let nose, tail;
+    if (li >= 0) {
+      usedLine.add(li); const l = lines[li], A0 = l[0], A1 = l[l.length - 1];
+      const ref = br ? br.a : at;
+      [nose, tail] = d2(A0, ref) <= d2(A1, ref) ? [A0, A1] : [A1, A0];
+      if (!br && d2(nose, at) > d2(tail, at)) [nose, tail] = [tail, nose];
+    } else {
+      const ux = at[0] - br.a[0], uz = at[1] - br.a[1], k = Math.hypot(ux, uz) || 1;
+      nose = at; tail = [at[0] + ux / k * 20, at[1] + uz / k * 20];
+    }
+    const ox = tail[0] - nose[0], oz = tail[1] - nose[1], ol = Math.hypot(ox, oz) || 1, ux = ox / ol, uz = oz / ol;
+    // on the apron beside the nose's stop point, on the side away from the bridge, reading for a pilot facing the
+    // terminal (a line can run on out to the taxiway, so not at its far end)
+    let sx = -uz, sz = ux;   // across the line
+    if (br && (br.e[0] - nose[0]) * sx + (br.e[1] - nose[1]) * sz > 0) { sx = -sx; sz = -sz; }
+    const gp = new THREE.Group(); gp.position.set(nose[0] + ux * 3 + sx * 8.5, 0.42, nose[1] + uz * 3 + sz * 8.5);
+    gp.rotation.y = Math.atan2(ux, uz);   // local -z (the text's top) toward the nose
+    const mat = new THREE.MeshStandardMaterial({map: numberTex(g.g, false), roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2});
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), mat); pl.rotation.x = -Math.PI / 2; pl.receiveShadow = true;
+    gp.add(pl); scene.add(gp);
+    // the sign: on the wall above the bridge's root, facing out along the bridge
+    if (br) {
+      br.used = true;
+      const bx = br.e[0] - br.a[0], bz = br.e[1] - br.a[1], bl = Math.hypot(bx, bz) || 1, vx = bx / bl, vz = bz / bl;
+      const sg = new THREE.Group(); sg.position.set(br.a[0] + vx * 1.2, FLOOR + 5.6, br.a[1] + vz * 1.2);
+      sg.rotation.y = Math.atan2(vx, vz) + Math.PI;   // local -z (the face) out along the bridge
+      const t = numberTex(g.g, true), face = new THREE.MeshStandardMaterial({map: t, roughness: 0.5, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0});
+      signMats.push(face);
+      const edge = new THREE.MeshStandardMaterial({color: '#2a2d31', roughness: 0.6});
+      const box = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.7, 0.25), [edge, edge, edge, edge, face, face]);
+      box.castShadow = true; sg.add(box);
+      [-1.1, 1.1].forEach(x => { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.6, 6), edge);
+        post.position.set(x, -1.6, 0); sg.add(post); });
+      scene.add(sg);
+    }
+  });
+}
 
 // --- camera: start over the gates named in the page (else all of them), tilted like a tower view ---------------
 const focus = (cfg.focus && cfg.focus.length ? D.gates.filter(g => cfg.focus.includes(g.g)) : D.gates).filter(g => g.at);
@@ -823,6 +1029,7 @@ function sky() {
   const night = 1 - smooth(-5, 3, s.alt), on = Math.max(night, grey * 0.25 * (1 - low));
   nightFill.intensity = night * 0.14;
   wallMat.emissiveIntensity = on * 1.3;
+  signMats.forEach(m => { m.emissiveIntensity = on * 0.9; });
   lightSets.forEach(p => { p.material.opacity = Math.min(1, on * 1.1); p.visible = on > 0.03; });
   puffMat.color.copy(lerpC('#2a3346', '#ffffff', day)).lerp(col('#ffc79a'), dusk * 0.5).lerp(col('#a8afb7'), grey * 0.6);
   puffMat.opacity = mix(0.3, 0.5, cov);   // thin enough to see the gates through
@@ -914,3 +1121,7 @@ renderer.setAnimationLoop(() => {
 box.classList.add('ready');
 window.__scene = {scene, camera, controls, planes, makePlane, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
   setTime: m => { W3.play = false; W3.time = m == null ? null : msAtLocal(m); sky(); }};
+
+// the mouse guide in the corner: closes with its ✕
+{ const gd = document.getElementById('guide'), x = gd && gd.querySelector('.gx');
+  if (x) x.addEventListener('click', () => gd.classList.add('off')); }
