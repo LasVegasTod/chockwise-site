@@ -667,12 +667,15 @@ function liveryTex(color, Ln, r, K, LV) {   // LV: lower (belly colour), line (t
     g.fillStyle = '#f6f7f7'; g.fillRect(0, 0, w, h);
     // belly in the airline's colour, with a swept cut at the nose and a pinstripe above it on each side
     LV = LV || {}; const low = LV.lower || color, sweep = LV.sweep !== false;
-    const b0 = 0.27, b1 = 0.73, n0 = V(Math.max(2.5, r * 1.1)), n1 = V(r * 3.2), tail = V(Ln * 0.93);
+    const b0 = LV.bellyW || 0.27, b1 = 1 - b0, n0 = V(Math.max(2.5, r * 1.1)), n1 = V(r * 3.2), tail = V(Ln * 0.93);
+    if (LV.belly !== false) {
     g.fillStyle = low;
     g.beginPath(); g.moveTo(w * 0.5, n0); g.lineTo(w * b1, n1); g.lineTo(w * b1, tail); g.lineTo(w * b0, tail); g.lineTo(w * b0, n1); g.closePath(); g.fill();
     g.fillStyle = '#c8cdd2'; g.fillRect(w * 0.44, n1, w * 0.12, tail - n1);   // grey keel panel underneath
     g.fillStyle = LV.line || color;
-    [[0.245, 0.253], [0.747, 0.755]].forEach(([a, b]) => g.fillRect(w * a, n1 + V(1.5), w * (b - a), tail - n1 - V(1.5)));
+    if (LV.pin !== false) [[b0 - 0.025, b0 - 0.017], [b1 + 0.017, b1 + 0.025]].forEach(([a, b]) => g.fillRect(w * a, n1 + V(1.5), w * (b - a), tail - n1 - V(1.5)));
+    }
+    if (LV.rear) LV.rear(g, V, w, h, Ln);   // the airline's own paint over the rear body
     // a sweep of the colour over the top of the rear body, up into the tail
     const s0 = V(Ln * 0.66), s1 = V(Ln * 0.8);
     g.fillStyle = color;
@@ -720,8 +723,14 @@ function liveryTex(color, Ln, r, K, LV) {   // LV: lower (belly colour), line (t
       const T = LV.title, hm = T.height || r * 0.95, mid = (T.at || 0.25) * Ln, kv = h / Ln, ku = w / circ;
       [[0.205, 1], [0.795, -1]].forEach(([uc, sd]) => {
         g.setTransform(0, -sd * kv * hm / 100, sd * ku * hm / 100, 0, w * uc, V(mid));
-        g.font = `bold 100px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = T.color; g.fillText(T.text.split('').join(String.fromCharCode(8202)), 0, 0);
+        g.font = T.font || `bold 100px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const txt = T.text.split('').join(String.fromCharCode(8202).repeat(T.space || 1));
+        g.fillStyle = T.color; g.fillText(txt, 0, 0);
+        if (T.mark) {   // a small mark before the name (Delta's red widget)
+          const x = -g.measureText(txt).width / 2 - 30;
+          g.fillStyle = T.mark[0]; g.beginPath(); g.moveTo(x - 80, 34); g.lineTo(x, 34); g.lineTo(x - 40, -36); g.closePath(); g.fill();
+          g.fillStyle = T.mark[1]; g.beginPath(); g.moveTo(x - 40, -36); g.lineTo(x, 34); g.lineTo(x - 40, 34); g.closePath(); g.fill();
+        }
       });
       g.setTransform(1, 0, 0, 1, 0, 0);
     }
@@ -756,7 +765,11 @@ const LIVERY = {
       g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); };
     band(-0.2, 0.22, '#36495a'); band(0.22, 0.46, '#0078d2'); band(0.52, 0.7, '#c30019'); band(0.76, 0.9, '#36495a');
   }},
-  DL: {body: '#0b1f4b', fin: '#0b1f4b', draw(g, F) {   // the red widget across a navy fin, a navy band down through it
+  // Delta (Todd, Dec 15, 2026, its side view): a narrower navy belly with no pinstripe, 'DELTA' in navy with the red
+  // widget ahead of the wing
+  DL: {body: '#0b1f4b', fin: '#0b1f4b', bellyW: 0.33, pin: false,
+    title: {text: 'DELTA', color: '#0b1f4b', at: 0.22, height: 1.2, space: 4, mark: ['#e01933', '#9b0a23']},
+    draw(g, F) {   // the red widget across a navy fin, a navy band down through it
     const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(...pts[0]); pts.slice(1).forEach(q => g.lineTo(...q)); g.closePath(); g.fill(); };
     const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
     const B1 = F(-0.7, 0.86), B2 = F(1.3, 0.62), Ap = F(0.55, -0.45), M = lerp(B1, B2, 0.5);
@@ -778,7 +791,21 @@ const LIVERY = {
     g.fillStyle = '#ffbf27'; g.fillText('SOUTHWEST', 0, 0);
     g.restore();
   }},
-  AS: {body: '#01426a', fin: '#01426a', draw(g, F, L) {   // the face in its hood, rings of blue and lime round it
+  // Alaska (Todd, Dec 15, 2026, its colour sheet): a white body, grey engines, 'Alaska' in dark blue script ahead of
+  // the wing, and bands of grey, green, light blue and medium blue sweeping up the rear body into the dark blue tail
+  AS: {body: '#00416a', fin: '#00416a', engine: '#c7c7c7', belly: false, sweep: false,
+    title: {text: 'Alaska', color: '#00416a', at: 0.24, font: 'italic bold 100px Georgia, "Times New Roman", serif'},
+    rear(g, V, w, h, Ln) {
+      const t0 = Ln * 0.64, t1 = Ln * 0.87;   // the bands' front edge: low on the belly, up to the top further back
+      [[0, '#c7c7c7'], [0.35, '#b3d57e'], [0.85, '#48a9c5'], [1.45, '#2774ae'], [2.2, '#00416a']].forEach(([d, c]) => {
+        g.fillStyle = c;
+        [[0, 0.5], [1, 0.5]].forEach(([top, bot]) => {   // each side: from the top line (u 0 or 1) round to the belly (u 0.5)
+          g.beginPath(); g.moveTo(w * bot, V(t0 + d)); g.quadraticCurveTo(w * (bot + top) / 2, V(t0 + d + (t1 - t0) * 0.25), w * top, V(t1 + d));
+          g.lineTo(w * top, h); g.lineTo(w * bot, h); g.closePath(); g.fill();
+        });
+      });
+    },
+    draw(g, F, L) {   // the face in its hood, rings of blue and lime round it
     const [x, y] = F(0.64, 0.36), r = L * 0.98;
     g.lineWidth = L * 0.05;
     g.strokeStyle = '#a7d462'; g.beginPath(); g.arc(x, y, r * 1.04, 0, 7); g.stroke();
@@ -909,6 +936,7 @@ function makePlane(S, Ln, color, code) {
   const key = [Math.round(S * 2), Math.round(Ln * 2), color, code || ''].join();
   if (planeCache[key]) return planeCache[key].clone();
   const K = planeKind(S, Ln), r = K.f / 2, b = S / 2, g = new THREE.Group(), col = colourMat(color);
+  const eng = LV && LV.engine ? colourMat(LV.engine) : col;   // engines: the body colour unless the airline paints them otherwise
   const cy = K.bottom + r * K.hh;   // middle of the body above the ground
   const z0 = -Ln / 2;
   // body sections: a rounded nose dropping to the radome tip, a parallel middle, a tail cone sweeping up
@@ -979,7 +1007,7 @@ function makePlane(S, Ln, color, code) {
     const x = f * b, wl = leAt(x), c = chordAt(x), e = new THREE.Group();
     const top = yAt(x) - c * 0.06, gap = K.wide ? R * 0.35 : R * 0.12, yc = top - gap - R;
     e.position.set(side * x, yc, wl - nl * (K.wide ? 0.62 : 0.58));
-    e.add(new THREE.Mesh(nac, col));
+    e.add(new THREE.Mesh(nac, eng));
     e.add(new THREE.Mesh(inner, PM.dark));
     const fan = new THREE.Mesh(fanGeo, PM.dark); fan.position.z = nl * 0.2; fan.rotation.y = Math.PI; e.add(fan);
     const sp = new THREE.Mesh(spin, PM.metal); sp.position.z = nl * 0.2 - R * 0.27; e.add(sp);
@@ -1506,7 +1534,7 @@ const MOVES = LIVE0 ? null : (() => {
       if (prev != null && prev !== i) { const w = dist(pos[prev], pos[i]); adj[prev].push([i, w]); adj[i].push([prev, w]); segs.push([prev, i]); }
       prev = i; });
   });
-  function dijkstra(src) {   // src: [[node, start cost]] -> {d, nx} (nx = the next node toward the source)
+  function dijkstra(src, skip) {   // src: [[node, start cost]] -> {d, nx} (nx = the next node toward the source); skip(i): a node not to use
     const d = new Float64Array(pos.length).fill(Infinity), nx = new Int32Array(pos.length).fill(-1), heap = [];
     const push = (c, i) => { heap.push([c, i]); let k = heap.length - 1;
       while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
@@ -1518,7 +1546,7 @@ const MOVES = LIVE0 ? null : (() => {
       return top; };
     src.forEach(([i, c]) => { if (c < d[i]) { d[i] = c; push(c, i); } });
     while (heap.length) { const [c, i] = pop(); if (c > d[i]) continue;
-      adj[i].forEach(([j, w]) => { if (c + w < d[j]) { d[j] = c + w; nx[j] = i; push(c + w, j); } }); }
+      adj[i].forEach(([j, w]) => { if (skip && skip(j)) return; if (c + w < d[j]) { d[j] = c + w; nx[j] = i; push(c + w, j); } }); }
     return {d, nx};
   }
   const walk = (i, nx) => { const out = []; while (i >= 0) { out.push(pos[i]); i = nx[i]; } return out; };
@@ -1538,7 +1566,23 @@ const MOVES = LIVE0 ? null : (() => {
     return ends.find(R => R.name === cfg.flow) || ends[0];
   }
   const side = R => Math.sign(Object.values(stands).reduce((s, st) => s + cross(R, st.nose || [st.x, st.z]), 0)) || 1;
+  // nothing taxis on the far side of the runway from the terminals (Todd, Dec 15, 2026: 'in san diego nobody crosses
+  // the runway to takeoff. They all taxi down the long taxiway that's on the same side of the runway as the terminals')
+  const farSide = R => { const sd = side(R); return i => sd * cross(R, pos[i]) < -(rw.w / 2 + 5); };
+  // which gates see the coming and going (Todd, same day: 'more planes at Terminal 3 where United Delta and Alaska are
+  // moving around since that's what people see and less at Southwest'): a stand is picked by its airline's weight
+  const WEIGHT = {UA: 3, DL: 3, AS: 3, WN: 0.2};
+  const pick = (list, colourOf) => { const br = cfg.brands || {};
+    const wt = list.map(g => WEIGHT[br[String(colourOf(g) || '').toUpperCase()]] || 1);
+    let r = Math.random() * wt.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < list.length; i++) { r -= wt[i]; if (r <= 0) return list[i]; }
+    return list[list.length - 1]; };
   const offRunway = (R, i) => { const c = Math.abs(cross(R, pos[i])); return c > rw.w / 2 + 12 && c < 170; };
+  // where a taxiway meets the runway's centre line (Todd, Dec 15, 2026: a plane 'turned off the runway not even on the
+  // taxiway': exits and line-ups were any taxiway point beside the runway, reached straight across the grass)
+  const onRunway = (R, i) => Math.abs(cross(R, pos[i])) < 8 && along(R, pos[i]) > -30 && along(R, pos[i]) < rw.L + 30;
+  // the first point of a way off the runway that is clear of it (holding short), counted from its runway end
+  const clearOf = (R, way) => { const k = way.findIndex(q => Math.abs(cross(R, q)) > rw.w / 2 + 30); return k < 0 ? way.length - 1 : k; };
 
   // a stand's plane: centre, nose way, length; where it pushes back to (a taxi line behind it) and that line's ends
   function standPlane(st, Ln) {
@@ -1603,11 +1647,26 @@ const MOVES = LIVE0 ? null : (() => {
       for (let i = i0; i < ph.P.length; i += 5) out.push(ph.P[i]); });
     return out;
   }
+  // a trip clashes with one the other way where they would meet head on (with an arrival still in the air, only at about
+  // the same time, CLASH_S): arrivals
+  // and departures share SAN's one long taxiway; going the same way a plane just queues behind (the ahead check in step)
+  const CLASH_S = 180;
+  function timed(phases, from, tau) {   // [point, way, seconds from now] along the ground phases still to come
+    const out = []; let t0 = 0;
+    phases.forEach((ph, k) => { if (k < from) return;
+      const start = k === from ? -tau : t0;
+      if (ph.ground) { const P = [], T = []; for (let i = 0; i < ph.P.length; i += 5) { P.push(ph.P[i]); T.push(start + ph.wait + ph.t[i]); }
+        P.forEach((q, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = dist(a, b) || 1;
+          if (T[i] >= -5) out.push([q, [(b[0] - a[0]) / l, (b[1] - a[1]) / l], T[i]]); }); }
+      t0 = start + ph.wait + ph.T; });
+    return out;
+  }
   function clash(phases, kind) {
-    const mine = []; phases.forEach(ph => { if (ph.ground) for (let i = 0; i < ph.P.length; i += 5) mine.push(ph.P[i]); });
+    const mine = timed(phases, 0, 0);
     return moving.some(v => { if (v.kind === kind) return false;
-      const theirs = groundLeft(v); let n = 0;
-      mine.forEach(q => { if (theirs.some(r => dist(q, r) < 35)) n++; });
+      const theirs = timed(v.phases, v.i, v.tau); let n = 0;
+      const air = v.kind === 'arr' && v.i === 0;   // an arrival still in the air: its taxi time is only an estimate
+      mine.forEach(([q, u, t]) => { if (theirs.some(([r, w, s]) => dist(q, r) < 35 && u[0] * w[0] + u[1] * w[1] < -0.3 && (!air || Math.abs(t - s) < CLASH_S))) n++; });
       return n > 6; });
   }
   function place(m, ph, tau) {
@@ -1651,12 +1710,14 @@ const MOVES = LIVE0 ? null : (() => {
     const R = inUse(), list = Object.keys(stands).filter(g => stands[g].plane);
     if (!list.length) return false;
     // the hold short of the runway's start: the taxiway node beside it nearest the threshold
-    const holds = pos.map((q, i) => i).filter(i => offRunway(R, i) && along(R, pos[i]) > -40 && along(R, pos[i]) < rw.L * 0.4);
+    const sd = side(R), holds = pos.map((q, i) => i).filter(i => onRunway(R, i) && along(R, pos[i]) < rw.L * 0.4 &&
+      adj[i].some(([j]) => Math.sign(cross(R, pos[j])) === sd && !onRunway(R, j)));
     if (!holds.length) return false;
     const H = holds.reduce((m, i) => along(R, pos[i]) < along(R, pos[m]) ? i : m);
-    const {d, nx} = dijkstra([[H, 0]]);
+    const {d, nx} = dijkstra([[H, 0]], farSide(R));
     for (let tries = 0; tries < 6; tries++) {
-      const g = list[Math.floor(Math.random() * list.length)], st = stands[g], p = st.p;
+      const g = pick(list, g => stands[g].p && stands[g].p[5]), st = stands[g], p = st.p;
+      if ((WEIGHT[(cfg.brands || {})[String(p && p[5]).toUpperCase()]] || 1) < Math.random()) continue;   // see arrive()
       const Ln = p ? p[4] : 38, {c, f} = standPlane(st, Ln), pb = pushPoint(c, f, Ln);
       if (!pb) continue;
       const e = d[pb.a] + dist(pb.q, pos[pb.a]) <= d[pb.b] + dist(pb.q, pos[pb.b]) ? pb.a : pb.b;
@@ -1664,9 +1725,10 @@ const MOVES = LIVE0 ? null : (() => {
       const S = pb.q, ne = (() => { const q = pos[e], l = dist(q, S) || 1; return [(q[0] - S[0]) / l, (q[1] - S[1]) / l]; })();
       const k = Math.max(12, dist(c, S) * 0.45);
       const push = bez(c, [c[0] - f[0] * k, c[1] - f[1] * k], [S[0] + ne[0] * k, S[1] + ne[1] * k], S, 40);
-      const route = [S].concat(walk(e, nx));
-      const hq = pos[H], lineUp = at(R, Math.max(0, along(R, hq)), 0), roll = at(R, along(R, hq) + 60, 0);
-      const ground = smooth(route), enter = smooth([hq, lineUp, roll]);
+      const way = [S].concat(walk(e, nx)), back = way.slice().reverse(), k0 = way.length - 1 - clearOf(R, back);
+      const hq = way[k0], lineUp = pos[H], roll = at(R, along(R, lineUp) + 60, 0);
+      // taxi to the hold short on the taxiway itself, then along it onto the runway and turn to line up
+      const ground = smooth(way.slice(0, k0 + 1)), enter = smooth(way.slice(k0).concat([roll]));
       const s0 = Math.max(0, along(R, hq)) + 60, lo = s0 + 1250;   // lift-off ~1,250 m down the runway
       const air = [roll, at(R, rw.L + 6000, 0)];
       const climbY = s => { const x = s - (lo - s0); return x <= 0 ? 0 : 0.11 * x * x / (x + 250); };
@@ -1689,16 +1751,26 @@ const MOVES = LIVE0 ? null : (() => {
   }
   function arrive() {
     const R = inUse(), free = freeStands(); if (!free.length) return false;
-    const g = free[Math.floor(Math.random() * free.length)], st = stands[g];
+    const gcol = g => { const x = D.gates.find(q => String(q.g) === g); return (stands[g].last && stands[g].last[5]) || (x && x.f); };
+    const g = pick(free, gcol), st = stands[g];
+    // a stand of a lightly weighted airline is often left for later: right after a Terminal 2 departure its stand is
+    // held a while, and Southwest's would otherwise take every arrival meanwhile
+    const wg = WEIGHT[(cfg.brands || {})[String(gcol(g) || '').toUpperCase()]] || 1;
+    if (wg < 1 && Math.random() > wg) return false;
     const gate = D.gates.find(x => String(x.g) === g), col = gate && gate.f && gate.f.toLowerCase();
     const like = (A.planes || []).filter(q => col && String(q[5]).toLowerCase() === col);
-    const p = st.last || (like.length ? like : A.planes)[Math.floor(Math.random() * (like.length || A.planes.length))];
+    // the plane last at this stand, else one of the gate's airline, else a narrow-body in the gate's colour (a gate whose
+    // airline had nobody parked at the busiest moment, e.g. Delta at SAN, still sees Delta come in)
+    let p = st.last || (like.length ? like : A.planes)[Math.floor(Math.random() * (like.length || A.planes.length))];
+    if (p && !st.last && !like.length && col && (cfg.brands || {})[col.toUpperCase()]) { p = p.slice(); p[3] = 35.8; p[4] = 39.5; p[5] = col.toUpperCase(); }
     if (!p) return false;
     const Ln = p[4], {c, f} = standPlane(st, Ln), pb = pushPoint(c, f, Ln); if (!pb) return false;
-    const {d, nx} = dijkstra([[pb.a, dist(pb.q, pos[pb.a])], [pb.b, dist(pb.q, pos[pb.b])]]);
+    const {d, nx} = dijkstra([[pb.a, dist(pb.q, pos[pb.a])], [pb.b, dist(pb.q, pos[pb.b])]], farSide(R));
     const TD = 380, sd = side(R), APP = 4500;   // the approach starts 4.5 km out (the area drawn round the airport ends ~1.5 km out)
-    const exits = pos.map((q, i) => i).filter(i => offRunway(R, i) && Math.sign(cross(R, pos[i])) === sd &&
-      along(R, pos[i]) > TD + 1050 && along(R, pos[i]) < rw.L - 60 && isFinite(d[i]));
+    // an exit = a taxiway that leaves the runway's centre line toward the terminal side, not pointing back
+    const exits = pos.map((q, i) => i).filter(i => onRunway(R, i) && along(R, pos[i]) > TD + 1050 && along(R, pos[i]) < rw.L - 60 &&
+      isFinite(d[i]) && nx[i] >= 0 && Math.sign(cross(R, pos[nx[i]])) === sd && !onRunway(R, nx[i]) &&
+      along(R, pos[nx[i]]) > along(R, pos[i]) - 25);
     if (!exits.length) return false;
     const X = exits.reduce((m, i) => along(R, pos[i]) < along(R, pos[m]) ? i : m), sx = along(R, pos[X]);
     const path = walk(X, nx); const S = pb.q, last = path[path.length - 1];
@@ -1708,7 +1780,7 @@ const MOVES = LIVE0 ? null : (() => {
     const air = [at(R, TD - APP, 0), at(R, TD, 0), at(R, sx - 70, 0)];
     const glide = s => { const x = APP - s; return x <= 0 ? 0 : 0.0524 * x * x / (x + 120); };   // 3 degrees, eased into the flare
     const flare = s => { const x = APP - s; return x > 300 ? 0.05 : x > 0 ? 0.05 + 0.04 * (1 - x / 300) : Math.max(0, 0.09 - (-x) / 400); };
-    const taxi = smooth([at(R, sx - 70, 0), at(R, sx - 20, 0), pos[X]].concat(path.slice(1)).concat(into));
+    const taxi = smooth([at(R, sx - 70, 0), at(R, sx - 35, 0), pos[X]].concat(path.slice(1)).concat(into));
     const phases = [phase(smooth(air, 0), {vmax: s => s < APP ? 72 : 70, v0: 72, v1: 13, dec: 2.6, y: glide, pitch: flare}),
       phase(taxi, {vmax: (s, L) => L - s < 45 ? GATE_V : TAXI_V, v0: 13, turns: true, acc: 0.6, dec: 0.8})];
     if (clash(phases, 'arr')) return false;
@@ -1997,16 +2069,17 @@ renderer.shadowMap.autoUpdate = false;
 const setRatio = r => { if (renderer.getPixelRatio() === r) return; renderer.setPixelRatio(r); composer.setPixelRatio(r); blur(); };
 controls.addEventListener('start', () => { dragging = true; setRatio(1); });
 controls.addEventListener('end', () => { dragging = false; setRatio(fullRatio); });
-let lastT = performance.now();
+let lastT = performance.now(), drawn = 0;
 renderer.setAnimationLoop(() => {
   const t = performance.now(), dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
   stepFly(); tick(dt); if (MOVES) MOVES.step(dt); if (LIVE) LIVE.step(); stepFollow(); controls.update();
   if (!dragging || ++shadowN % 3 === 0) renderer.shadowMap.needsUpdate = true;
   composer.render();
   const h = heading(); if (Math.abs(h - lastHdg) > 0.15) { lastHdg = h; drawTape(h); }
+  // the clouds part once a few pictures are on screen (the loading screen in site_3d.py's PAGE): the first frames are slow
+  if (++drawn === 4) box.classList.add('ready');
   frames++; if (t - fpsT > 1000) { $('fps').textContent = `${Math.round(frames * 1000 / (t - fpsT))} FPS`; frames = 0; fpsT = t; }
 });
-box.classList.add('ready');
 window.__scene = {LIVE, lightCounts: {edge: edge.length / 3, centre: centre.length / 3}, scene, camera, controls, planes, MOVES, trees3d, makePlane, finMats, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
   toXZ: p => [E(p), -N(p)], heading, setView, A,
   setTime: m => { W3.play = false; W3.time = m == null ? null : msAtLocal(m); sky(); }};
