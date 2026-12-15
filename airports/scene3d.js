@@ -1460,15 +1460,48 @@ cloudShade.rotation.x = -Math.PI / 2; cloudShade.position.set(cx, 0.6, cz); clou
 shadowTex.repeat.set(AREA / SHADE_M, AREA / SHADE_M); scene.add(cloudShade);
 const cloudGroup = new THREE.Group(); scene.add(cloudGroup);
 const puffMat = new THREE.SpriteMaterial({map: puffTex, transparent: true, depthWrite: false, fog: true});
-const rainGeo = new THREE.BufferGeometry(), RAIN = 9000, rainPos = new Float32Array(RAIN * 6);
-rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({color: '#c9d4de', transparent: true, opacity: 0.4}));
-rain.frustumCulled = false; rain.visible = false; scene.add(rain);
-const rainBox = {w: 1400, h: 700};
-for (let i = 0; i < RAIN; i++) {
-  const x = (Math.random() - 0.5) * rainBox.w, y = Math.random() * rainBox.h, z = (Math.random() - 0.5) * rainBox.w;
-  rainPos.set([x, y, z, x, y + 7, z], i * 6);
+// rain (Todd, Dec 15, 2026, LHR: 'it looks like falling tinsel'): every streak had been the same bright 7 m line,
+// spread over a 1,400 m column round the point looked at, so from the usual height they read as one flat sheet of
+// glitter. Now the drops fill a box round the camera itself (so near ones are big and far ones small), each a soft
+// streak that fades from nothing at its tail to its own brightness at its head, dimmer towards the box's edge,
+// falling 7-11 m/s along the wind, and never drawn under the ground
+// Two layers: near drops in a box round the camera, and a fainter far layer over the airport round the point looked at,
+// whose short streaks read as a haze of rain rather than glitter.
+function rainLayer(n, box, len, glow, near) {
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 6), col = new Float32Array(n * 6);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mesh = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, opacity: 0.5,
+    depthWrite: false, fog: false, blending: THREE.AdditiveBlending}));
+  mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
+  const drop = new Float32Array(n * 3), speed = new Float32Array(n), shine = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    drop[i * 3] = Math.random() * box; drop[i * 3 + 1] = Math.random() * box; drop[i * 3 + 2] = Math.random() * box;
+    speed[i] = 7 + Math.random() * 4; shine[i] = glow[0] + Math.random() * (glow[1] - glow[0]);
+  }
+  const wrap = (v, lo) => lo + ((((v - lo) % box) + box) % box);
+  function step(dt, wx, wz) {
+    const c = near ? camera.position : controls.target, h = box / 2;
+    const x0 = c.x - h, z0 = c.z - h, y0 = near ? Math.max(0, c.y - box * 0.7) : 0;
+    const cy = near ? c.y : box / 2;
+    for (let i = 0; i < n; i++) {
+      const k = i * 3, v = speed[i], o = i * 6;
+      drop[k] += wx * 0.5 * dt; drop[k + 1] -= v * dt; drop[k + 2] += wz * 0.5 * dt;
+      const x = wrap(drop[k], x0), y = wrap(drop[k + 1], y0), z = wrap(drop[k + 2], z0);
+      if (y < 0.2) { pos.fill(0, o, o + 6); continue; }
+      const l = Math.hypot(wx * 0.5, v, wz * 0.5), ln = len * v / 9;
+      pos[o] = x - wx * 0.5 / l * ln; pos[o + 1] = y + v / l * ln; pos[o + 2] = z - wz * 0.5 / l * ln;
+      pos[o + 3] = x; pos[o + 4] = y; pos[o + 5] = z;
+      const d = Math.hypot(x - c.x, y - cy, z - c.z) / h, bb = shine[i] * Math.max(0, 1 - d * d);
+      col[o] = col[o + 1] = col[o + 2] = 0;
+      col[o + 3] = bb * 0.78; col[o + 4] = bb * 0.84; col[o + 5] = bb * 0.9;
+    }
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+  }
+  return {mesh, step};
 }
+const RAIN_LAYERS = [rainLayer(14000, 340, 4.5, [0.4, 1], true), rainLayer(16000, 1600, 9, [0.12, 0.32], false)];
+const rain = {set visible(v) { RAIN_LAYERS.forEach(r => { r.mesh.visible = v; }); }, get visible() { return RAIN_LAYERS[0].mesh.visible; },
+  material: {set opacity(o) { RAIN_LAYERS.forEach(r => { r.mesh.material.opacity = o; }); }}};
 
 const COVER = {FEW: 0.2, SCT: 0.42, BKN: 0.72, OVC: 1, OVX: 1, VV: 1};
 const PRESETS = {   // the weather menu's choices besides the live report
@@ -1540,7 +1573,7 @@ function sky() {
   puffMat.color.copy(lerpC('#2a3346', '#ffffff', day)).lerp(col('#ffc79a'), dusk * 0.5).lerp(col('#a8afb7'), grey * 0.6);
   puffMat.opacity = mix(0.3, 0.5, cov);   // thin enough to see the gates through
   cloudShade.material.opacity = day * low * (cov < 0.9 ? 0.45 + cov * 0.3 : 0);
-  rain.visible = W3.rain > 0; rain.material.opacity = 0.18 + 0.3 * W3.rain;
+  rain.visible = W3.rain > 0; rain.material.opacity = 0.35 + 0.45 * W3.rain;
   label(ms, s);
 }
 function label(ms, s) {
@@ -1588,16 +1621,7 @@ function tick(dt) {
     if (sp.position.z > cz + PA / 2) sp.position.z -= PA; if (sp.position.z < cz - PA / 2) sp.position.z += PA;
   });
   shadowTex.offset.x -= wx * dt * 6 / SHADE_M; shadowTex.offset.y += wz * dt * 6 / SHADE_M;
-  if (rain.visible) {   // drops fall at ~9 m/s round the point the camera looks at, slanted by the wind
-    const t = controls.target, fall = 9 * dt, sx = wx * 0.5, sz = wz * 0.5;
-    rain.position.set(t.x, 0, t.z);
-    for (let i = 0; i < RAIN; i++) {
-      const o = i * 6; let y = rainPos[o + 1] - fall;
-      if (y < 0) y += rainBox.h;
-      rainPos[o + 1] = y; rainPos[o + 4] = y + 7; rainPos[o + 3] = rainPos[o] + sx; rainPos[o + 5] = rainPos[o + 2] + sz;
-    }
-    rainGeo.attributes.position.needsUpdate = true;
-  }
+  if (rain.visible) RAIN_LAYERS.forEach(r => r.step(dt, wx, wz));   // drops fall round the camera, slanted by the wind
 }
 const ui = id => document.getElementById(id);
 if (ui('tod')) ui('tod').addEventListener('input', e => { W3.play = false; W3.time = msAtLocal(+e.target.value); sky(); });
