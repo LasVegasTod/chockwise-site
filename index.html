@@ -321,8 +321,9 @@ footer .wrap{display:grid;gap:8px}
     <form class="find" id="air-form" action="/airports/"><div class="picker"><input id="air-in" autocomplete="off" placeholder="City or airport code" aria-label="Find an airport"><ul id="air-list" role="listbox" hidden></ul></div><button type="submit">Show gates</button></form>
     <p class="try">Try <a href="/airports/san">SAN</a><a href="/airports/las">LAS</a><a href="/airports/ord">ORD</a> or see <a href="/airports/" style="border:0;padding:0;text-decoration:underline">all airports</a></p>
     <a class="twinpic" href="/airports/san-3d.html"><img src="images/twin-san.webp" width="1600" height="840" loading="lazy" alt="San Diego airport modeled in 3D: Terminal 2 with planes parked at their gates, jet bridges, taxiways and the runway."><span>▶ Open San Diego in 3D</span></a>
+    <p class="try" id="try3d" style="margin:16px 0 26px">In 3D: <a href="/airports/bna-3d.html">Nashville</a><a href="/airports/rno-3d.html">Reno</a><a href="/airports/las-3d.html">Las Vegas</a><a href="/airports/ord-3d.html">Chicago O’Hare</a><a href="/airports/dub-3d.html">Dublin</a><a href="/airports/hnd-3d.html">Tokyo Haneda</a> or find yours above and press “See it in 3D”</p>
     <div class="levels">
-      <div><em>The model</em><b>The airport in 3D</b><p>Gates, terminals, jet bridges, taxiways and planes in each airline’s colors. San Diego is open today; more airports are on the way.</p></div>
+      <div><em>The model</em><b>The airport in 3D</b><p>Gates, terminals, jet bridges, taxiways and planes in each airline’s colors, replaying a real day. Open at every airport we map.</p></div>
       <div><em>The real day</em><b>Yesterday at the gates</b><p>Which plane was at which gate, for how long, and what sat empty, replayed on a slider.</p></div>
       <div><em>For partners</em><b>Live</b><p>Planes where they are right now, the gate each arrival is going to, and alerts when yours lands or pushes back.</p></div>
     </div>
@@ -358,6 +359,19 @@ footer .wrap{display:grid;gap:8px}
     <div class="built"><div class="av">✈</div><p><b>Built by a 787 captain at a major U.S. airline.</b> Chockwise needs no cameras and no connection to an airport’s systems: it works from flight data, so it covers your gates and your competitors’ the same way. <a href="/press">About Chockwise</a></p></div>
   </div>
 </section>
+
+<section id="tour" style="padding-bottom:36px">
+  <div class="wrap">
+    <p class="kick">The 45-second tour</p>
+    <h2>Watch it before you call.</h2>
+    <video id="tourvid" controls playsinline muted preload="none" poster="images/tour-poster.jpg" style="display:block;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:14px;background:#14213d;margin-top:18px">
+      <source src="video/tour.mp4" type="video/mp4">
+    </video>
+    <p class="small" style="font-size:14px;color:var(--mute);margin-top:10px">Plays without sound; press the speaker for the narration. The 3D planes replay a real past day, not live data.</p>
+  </div>
+</section>
+<script>(function(){var v=document.getElementById('tourvid');if(!v||!('IntersectionObserver' in window))return;
+new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){v.play().catch(function(){})}else{v.pause()}})},{threshold:.5}).observe(v)})();</script>
 
 <section class="cta" id="contact">
   <div class="wrap">
