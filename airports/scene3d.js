@@ -347,6 +347,10 @@ if (R) {
 
 const apronMat = flatMat({map: TEX.apron}), taxiMat = flatMat({map: TEX.taxi}), rwMat = flatMat({map: TEX.asphalt});
 const white = flatMat({color: '#f2f1ec', roughness: 0.7}), yellow = flatMat({color: '#e2b322', roughness: 0.7});
+// the yellow paint shows up at night (Todd, Dec 15, 2026: 'more visible in night mode'), as it does under the
+// floodlights and taxi lights; sky() turns its glow up with the dark
+yellow.emissive = new THREE.Color('#e2b322'); yellow.emissiveIntensity = 0;
+const groundNumMats = [];
 const darkEdge = flatMat({color: '#a19e95'}), shoulderMat = flatMat({map: TEX.shoulder});
 // shoulders: a lighter paved strip either side of every taxiway and runway, under the aprons
 const rwCentre = r => {   // a runway's outline -> its centre line [[lat, lon], [lat, lon]] and its width in metres
@@ -1114,7 +1118,9 @@ function numberTex(text, sign) {
     if (run >= 14) gp.position.set(nose[0] + ux * run, 0.42, nose[1] + uz * run);
     else gp.position.set(nose[0] + ux * 3 + sx * 8.5, 0.42, nose[1] + uz * 3 + sz * 8.5);
     gp.rotation.y = Math.atan2(ux, uz);   // local -z (the text's top) toward the nose
-    const mat = new THREE.MeshStandardMaterial({map: numberTex(g.g, false), roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2});
+    const nt = numberTex(g.g, false), mat = new THREE.MeshStandardMaterial({map: nt, roughness: 0.8, polygonOffset: true,
+      polygonOffsetFactor: -2, emissive: '#ffffff', emissiveMap: nt, emissiveIntensity: 0});
+    groundNumMats.push(mat);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), mat); pl.rotation.x = -Math.PI / 2; pl.receiveShadow = true;
     gp.add(pl); scene.add(gp);
     // the sign: on the wall above the bridge's root, facing out along the bridge
@@ -1389,6 +1395,7 @@ function sky() {
   nightFill.intensity = night * 0.14;
   wallMat.emissiveIntensity = on * 1.3;
   signMats.forEach(m => { m.emissiveIntensity = on * 0.9; });
+  yellow.emissiveIntensity = on * 0.55; groundNumMats.forEach(m => { m.emissiveIntensity = on * 0.75; });
   lightSets.forEach(p => { p.material.opacity = Math.min(1, on * 1.1); p.visible = on > 0.03; });
   nightOn = on; poolMat.opacity = on * 0.32; pools.visible = on > 0.03;
   puffMat.color.copy(lerpC('#2a3346', '#ffffff', day)).lerp(col('#ffc79a'), dusk * 0.5).lerp(col('#a8afb7'), grey * 0.6);
