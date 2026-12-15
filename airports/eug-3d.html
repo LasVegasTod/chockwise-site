@@ -40,6 +40,10 @@ html,body{margin:0;height:100%;background:#c9d3da;font-family:system-ui,-apple-s
 .top{position:fixed;left:0;right:0;top:0;height:58px;z-index:3;display:flex;align-items:center;gap:12px;padding:0 12px;
   pointer-events:none;background:linear-gradient(rgba(20,33,61,.55),rgba(20,33,61,0))}
 .top>*{pointer-events:auto}
+.back{display:flex;align-items:center;gap:4px;height:34px;padding:0 12px 0 8px;border-radius:999px;background:rgba(20,33,61,.86);
+  border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
+.back:hover{border-color:#f2c94c;color:#f2c94c}.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){.back span{display:none}.back{padding:0 8px}}
 .brand{color:#fff;font-weight:700;font-size:15px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}.brand b{color:#f2c94c}
 .nl{margin-left:10px;padding:2px 8px;border-radius:999px;background:rgba(20,33,61,.86);border:1px solid rgba(255,255,255,.3);
   font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;text-shadow:none}
@@ -64,6 +68,7 @@ html,body{margin:0;height:100%;background:#c9d3da;font-family:system-ui,-apple-s
 @media (max-width:980px){.hdg{top:58px;width:300px}.hdg canvas{width:300px}.bar{top:134px!important}#fps{display:none}.brand,.brand b{font-size:0}
   .brand .nl{font-size:10px;margin:0;position:fixed;left:50%;top:108px;transform:translateX(-50%)}}
 @media (max-width:560px){.find input{width:56px}.tb{min-width:30px;padding:0 5px}}
+@media (max-width:440px){.top{gap:6px;padding:0 8px}.tools{gap:4px}.find input{width:44px;padding:0 6px}.back{height:32px;padding:0 6px}}
 /* loading screen (Todd, Dec 15, 2026: 'clouds slowly clearing and "loading SAN"'): sky and clouds that drift while the
    airport is built, then part to each side as the first picture is drawn (#scene3d gets .ready) */
 .wait{position:fixed;inset:0;z-index:9;overflow:hidden;pointer-events:none;
@@ -100,7 +105,7 @@ html,body{margin:0;height:100%;background:#c9d3da;font-family:system-ui,-apple-s
 </head><body>
 <div id="scene3d" data-cfg='{"map": "/airports/eug-map.json?v=77c250ab", "art": "/airports/eug-map-art.json?v=7bd7a380", "focus": [], "code": "EUG", "day": "/airports/eug-3d-day.json?v=9f722556", "tz": "America/Los_Angeles", "place": "Eugene", "weather": "https://app.chockwise.com/demo/weather/KEUG.json", "area": "/airports/eug-3d-area.json?v=049926c9", "lines": "/airports/eug-3d-lines.json?v=28a16d19", "tails": {"G4": {"url": "/airports/tails/G4.svg?v=0d516b52", "fill": false}, "HA": {"url": "/airports/tails/HA.svg?v=03dd786a", "fill": false}, "UA": {"url": "/airports/tails/UA.svg?v=4c7968a8", "fill": false}}, "brands": {"#0033A0": "UA", "#A9B4BC": "AA", "#C8102E": "DL", "#F7861E": "WN", "#4FB3E8": "AS", "#002244": "B6", "#248168": "F9", "#D4A017": "G4", "#6B2C91": "HA"}}'></div>
 <div class="wait" aria-live="polite"><div class="sky"></div><div class="cl" style="--x:8%;--y:6%;--w:46vmax;--dx:-80vw;--d:0s;--t:15s"><i></i></div><div class="cl" style="--x:82%;--y:4%;--w:40vmax;--dx:80vw;--d:.1s;--t:12s"><i></i></div><div class="cl" style="--x:30%;--y:26%;--w:38vmax;--dx:-75vw;--d:.25s;--t:17s"><i></i></div><div class="cl" style="--x:70%;--y:30%;--w:44vmax;--dx:75vw;--d:.15s;--t:13s"><i></i></div><div class="cl" style="--x:12%;--y:52%;--w:46vmax;--dx:-85vw;--d:.05s;--t:16s"><i></i></div><div class="cl" style="--x:88%;--y:56%;--w:42vmax;--dx:85vw;--d:.3s;--t:14s"><i></i></div><div class="cl" style="--x:45%;--y:70%;--w:50vmax;--dx:-60vw;--d:.2s;--t:18s"><i></i></div><div class="cl" style="--x:60%;--y:82%;--w:46vmax;--dx:70vw;--d:.1s;--t:15s"><i></i></div><div class="cl" style="--x:50%;--y:38%;--w:30vmax;--dx:60vw;--d:.35s;--t:11s"><i></i></div><div class="msg"><div class="co">EUG</div><div class="ld">Loading Eugene in 3D<span>.</span><span>.</span><span>.</span></div><div class="pl"><i></i></div></div></div>
-<div class="top"><div class="brand"><b>EUG</b> in 3D<span class="nl" id="notlive">Not live data</span></div>
+<div class="top"><a class="back" id="back" href="/airports/eug" title="Back to the EUG page" aria-label="Back to the EUG page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg><span>EUG gates</span></a><script>if(window.top!==window)document.getElementById("back").style.display="none"</script><div class="brand"><b>EUG</b> in 3D<span class="nl" id="notlive">Not live data</span></div>
 <div class="hdg" id="hdg" title="Heading you are looking: click to face north"><canvas id="tape" width="880" height="92"></canvas><div class="hbox" id="hbox">000°</div></div>
 <div class="tools"><span id="fps"></span>
 <form class="find" id="find"><input id="findq" list="gatelist" placeholder="Find a gate" aria-label="Find a gate" autocomplete="off"><datalist id="gatelist"></datalist>
