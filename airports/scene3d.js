@@ -1950,7 +1950,11 @@ const MOVES = LIVE0 ? null : (() => {
 
 // --- the live planes: positions from the feed every 5 s, drawn LAG seconds behind it so each plane moves smoothly
 // between real reports (as the LIVE map does); parked planes stand where LIVE puts them (on their gate's line); a
-// flight number over each plane when the camera is near
+// small flight number over a plane on the move when the camera is near (Todd, Dec 15, 2026: 'flight numbers should only
+// be for planes not at the gate. once the transponder comes up we can show the flight number'): an arrival's tag goes
+// once it stands at its gate, a departure's comes on when its transponder does, at the gate; and a plane at its gate
+// stays there when the feed stops hearing it (Todd: 'leave it there until it leaves or another plane takes its place')
+// until another plane is at that gate or a departure leaves from it
 const LIVE = LIVE0 && (() => {
   const LAG = 14, EVERY = 5000, elev = LIVE0.elev_ft || 0, map = new Map();
   let off = LIVE0.now - Date.now() / 1000, fails = 0, staleSince = null;
@@ -1959,12 +1963,12 @@ const LIVE = LIVE0 && (() => {
   if (ml) ml.style.display = 'none';
   function tag(text) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
-    g.font = '700 34px system-ui, Arial, sans-serif'; const w = Math.min(248, g.measureText(text).width + 28);
-    g.fillStyle = 'rgba(20,33,61,.88)'; g.beginPath(); g.roundRect((256 - w) / 2, 8, w, 48, 10); g.fill();
+    g.font = '700 30px system-ui, Arial, sans-serif'; const w = Math.min(248, g.measureText(text).width + 22);
+    g.fillStyle = 'rgba(20,33,61,.82)'; g.beginPath(); g.roundRect((256 - w) / 2, 12, w, 40, 9); g.fill();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 33);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false, transparent: true, sizeAttenuation: false}));
-    sp.scale.set(0.1, 0.025, 1); sp.renderOrder = 10000; scene.add(sp); return sp;
+    sp.scale.set(0.064, 0.016, 1); sp.renderOrder = 10000; scene.add(sp); return sp;
   }
   function say() {
     if (!what) return;
@@ -1984,7 +1988,12 @@ const LIVE = LIVE0 && (() => {
         const m = makePlane(p.S, p.L, p.c, p.b); scene.add(m); planes.push(m);
         v = {m, pts: [], label: tag(p.f || p.b || ''), L: p.L}; map.set(p.k, v);
       }
-      v.st = p.st;
+      v.st = p.st; v.p = p; v.kept = false;
+      if (!v.first) v.first = Date.now();
+      const gate = p.st !== 'air' && p.g ? p.g : null;
+      if (gate !== v.gate) v.gateAt = Date.now();
+      v.gate = gate;
+      v.tagOn = p.w === 'dep' ? p.st !== 'parked' : p.w === 'arr' ? !(p.st === 'parked' || p.g) : p.st !== 'parked' && !p.g;
       let prevH = null;
       const pts = p.p.map((q, i) => {
         const x = E([q[1], q[2]]), z = -N([q[1], q[2]]);
@@ -1997,7 +2006,19 @@ const LIVE = LIVE0 && (() => {
       if (p.st === 'parked' || pts.length === 1 && !v.pts.length) v.pts = pts;
       else { const t0 = pts[0].t; v.pts = v.pts.filter(q => q.t < t0).concat(pts).slice(-80); }
     });
-    for (const [k, v] of map) if (!seen.has(k)) { scene.remove(v.m); scene.remove(v.label); planes.splice(planes.indexOf(v.m), 1); map.delete(k); }
+    // a kept plane goes when another plane is at its gate, or a departure from its gate turns up (transponder on)
+    // after the kept plane got there; a departure already gone when it arrived (still climbing out) doesn't count
+    const others = (j.planes || []).map(p => map.get(p.k)).filter(Boolean);
+    for (const [k, v] of map) {
+      if (seen.has(k)) continue;
+      const gone = v.gate && others.some(o => o.gate === v.gate || o.p.dg === v.gate && o.p.st !== 'air' && o.first >= v.gateAt);
+      if (v.gate && !gone) {      // still at its gate as far as we know: leave it there
+        v.kept = true; v.st = 'parked'; v.tagOn = false;
+        if (v.pts.length > 1) v.pts = [v.pts[v.pts.length - 1]];
+        continue;
+      }
+      scene.remove(v.m); scene.remove(v.label); planes.splice(planes.indexOf(v.m), 1); map.delete(k);
+    }
     say();
   }
   async function poll() {
@@ -2022,7 +2043,8 @@ const LIVE = LIVE0 && (() => {
       const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, z = a.z + (b.z - a.z) * k;
       v.m.position.set(x, y, z); v.m.rotation.y = -lerpA(a.h, b.h, k);
       v.label.position.set(x, y + 14, z);
-      v.label.visible = cam.distanceTo(v.m.position) < 2200;
+      v.label.position.y = y + 11;
+      v.label.visible = v.tagOn && cam.distanceTo(v.m.position) < 2200;
     }
   }
   load(LIVE0); setInterval(poll, EVERY);
@@ -2124,15 +2146,75 @@ $('follow').addEventListener('click', () => {
 const followList = () => MOVES ? MOVES.moving : LIVE ? LIVE.moving() : [];
 if (!MOVES && !LIVE) $('follow').style.display = 'none';
 const followOff = () => mode2d ? new THREE.Vector3(0, 380, 0.01) : new THREE.Vector3(90, 55, 90);
+// every plane that can be clicked and followed (Todd, Dec 15, 2026: 'clicking on a plane follows it as it moves.
+// clicking anywhere else unfollows it'): the live planes, parked ones too, or the made-up ones on the move
+const pickList = () => LIVE ? [...LIVE.map.values()] : MOVES ? MOVES.moving : [];
 function stepFollow() {
   if (!follow) return;
-  if (!followList().includes(follow)) { follow = null; $('follow').classList.remove('on'); return; }
+  if (!pickList().includes(follow)) { follow = null; $('follow').classList.remove('on'); return; }
   const q = follow.m.position;
   if (fly) { lastQ = null; fly.b.copy(q); fly.q.copy(q).add(followOff()); return; }
   if (lastQ) { const dx = q.x - lastQ.x, dy = q.y - lastQ.y, dz = q.z - lastQ.z;
     controls.target.x += dx; controls.target.y += dy; controls.target.z += dz;
     camera.position.x += dx; camera.position.y += dy; camera.position.z += dz; }
   lastQ = q.clone();
+}
+// the plane nearest the pointer on screen, within PICK_PX (a plane far off is only a few pixels across)
+const PICK_PX = 26, pv = new THREE.Vector3();
+function pickAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  let best = null, bd = PICK_PX;
+  for (const v of pickList()) {
+    if (!v.m || !v.m.visible) continue;
+    pv.copy(v.m.position).project(camera);
+    if (pv.z > 1) continue;
+    const d = Math.hypot(r.left + (pv.x + 1) / 2 * r.width - cx, r.top + (1 - pv.y) / 2 * r.height - cy);
+    if (d < bd) { bd = d; best = v; }
+  }
+  return best;
+}
+// a click (not a drag) on a plane follows it, the camera easing over to keep it in the middle; anywhere else stops
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY, t: performance.now(), b: e.button}; });
+renderer.domElement.addEventListener('pointerup', e => {
+  const d = down; down = null;
+  if (!d || d.b !== 0 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 600) return;
+  const v = pickAt(e.clientX, e.clientY);
+  if (v) {
+    follow = v; $('follow').classList.add('on'); lastQ = null;
+    const q = v.m.position.clone(), off = camera.position.clone().sub(controls.target);
+    off.setLength(Math.min(off.length(), 260)); flyTo(q, q.clone().add(off), 700);
+  } else if (follow) { follow = null; $('follow').classList.remove('on'); }
+});
+// the hover box: what the plane is and what it is doing (Todd, Dec 15, 2026: 'a mouseover shows the details')
+const tipEl = document.createElement('div');
+tipEl.style.cssText = 'position:fixed;z-index:30;pointer-events:none;display:none;background:rgba(20,33,61,.94);color:#fff;'
+  + 'font:13px/1.35 system-ui,Arial,sans-serif;padding:7px 10px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.35);max-width:240px';
+document.body.appendChild(tipEl);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+function tipHtml(v) {
+  const p = v.p || {};
+  const head = esc(p.f || p.b || 'Airline flight') + (p.an ? ' <span style="opacity:.75">· ' + esc(p.an) + '</span>' : '');
+  let doing;
+  if (v.kept || p.st === 'parked') doing = v.gate ? 'Parked at gate ' + esc(v.gate) : 'Parked';
+  else if (p.st === 'air') doing = p.w === 'dep' ? 'Climbing out' : p.w === 'arr' ? 'Arriving' : 'In the air';
+  else if (p.g && p.w === 'dep') doing = 'At gate ' + esc(p.g) + ', getting ready to leave';
+  else if (p.g) doing = 'At gate ' + esc(p.g);
+  else if (p.w === 'dep') doing = 'Taxiing out' + (p.dg ? ' from gate ' + esc(p.dg) : '');
+  else if (p.w === 'arr') doing = 'Taxiing in';
+  else doing = 'On the ground';
+  return '<b>' + head + '</b>' + (p.tn ? '<br>' + esc(p.tn) : '') + '<br>' + doing;
+}
+let hoverAt = null;
+renderer.domElement.addEventListener('pointermove', e => { hoverAt = e.buttons ? null : {x: e.clientX, y: e.clientY}; });
+renderer.domElement.addEventListener('pointerleave', () => { hoverAt = null; });
+function stepTip() {
+  const v = LIVE && hoverAt ? pickAt(hoverAt.x, hoverAt.y) : null;
+  if (!v) { tipEl.style.display = 'none'; renderer.domElement.style.cursor = ''; return; }
+  tipEl.innerHTML = tipHtml(v); tipEl.style.display = 'block'; renderer.domElement.style.cursor = 'pointer';
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  tipEl.style.left = Math.min(innerWidth - w - 8, hoverAt.x + 14) + 'px';
+  tipEl.style.top = Math.max(8, hoverAt.y - h - 12) + 'px';
 }
 // a lighter frame while the map is dragged (Todd, Dec 14, 2026: right-drag lagged): the view follows the mouse more
 // closely (damping 0.2, was three.js's 0.05), the picture is drawn at one pixel per screen pixel on high-density
@@ -2146,7 +2228,7 @@ controls.addEventListener('end', () => { dragging = false; setRatio(fullRatio); 
 let lastT = performance.now(), drawn = 0;
 renderer.setAnimationLoop(() => {
   const t = performance.now(), dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
-  stepFly(); tick(dt); if (MOVES) MOVES.step(dt); if (LIVE) LIVE.step(); stepFollow(); controls.update();
+  stepFly(); tick(dt); if (MOVES) MOVES.step(dt); if (LIVE) LIVE.step(); stepFollow(); stepTip(); controls.update();
   if (!dragging || ++shadowN % 3 === 0) renderer.shadowMap.needsUpdate = true;
   composer.render();
   const h = heading(); if (Math.abs(h - lastHdg) > 0.15) { lastHdg = h; drawTape(h); }
