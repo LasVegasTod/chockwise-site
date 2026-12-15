@@ -360,6 +360,19 @@ footer .wrap{display:grid;gap:8px}
   </div>
 </section>
 
+<section id="tour" style="padding-bottom:36px">
+  <div class="wrap">
+    <p class="kick">The 45-second tour</p>
+    <h2>Watch it before you call.</h2>
+    <video id="tourvid" controls playsinline muted preload="none" poster="images/tour-poster.jpg" style="display:block;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:14px;background:#14213d;margin-top:18px">
+      <source src="video/tour.mp4" type="video/mp4">
+    </video>
+    <p class="small" style="font-size:14px;color:var(--mute);margin-top:10px">Plays without sound; press the speaker for the narration. The 3D planes replay a real past day, not live data.</p>
+  </div>
+</section>
+<script>(function(){var v=document.getElementById('tourvid');if(!v||!('IntersectionObserver' in window))return;
+new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){v.play().catch(function(){})}else{v.pause()}})},{threshold:.5}).observe(v)})();</script>
+
 <section class="cta" id="contact">
   <div class="wrap">
     <div><h2>See your own gates. Schedule a call.</h2><p>Five quick questions so we know who you are and which airports to have open. We’ll reply with times.</p><p class="alt">Or email <a href="mailto:info@chockwise.com">info@chockwise.com</a> · follow <a href="https://x.com/chockwise">@chockwise on X</a></p></div>
