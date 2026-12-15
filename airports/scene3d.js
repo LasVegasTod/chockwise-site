@@ -1704,22 +1704,35 @@ const MOVES = LIVE0 ? null : (() => {
   // nose lights (taxi light on the ground at night, landing lights in the air)
   const spr = (c, sz) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: glow, color: c, transparent: true,
     depthWrite: false, blending: THREE.AdditiveBlending})); m.scale.set(sz, sz, 1); m.visible = false; return m; };
-  const beamGeo = new THREE.PlaneGeometry(16, 36), beamMat = new THREE.MeshBasicMaterial({map: poolMat.map, transparent: true,
+  // the light a plane throws on the ground: a fan from its nose, narrow at the plane and widening ahead, fading out
+  // (Dec 15, 2026, Todd: a round glow stretched into an oblong ahead of the nose looked rude, 'lets fix that')
+  const BEAM_W = 28, BEAM_L = 50;
+  const beamTex = canvasTex(128, 128, (g, w, h) => {
+    const im = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const t = (h - 0.5 - y) / h, u = (x + 0.5 - w / 2) / (w / 2), f = Math.abs(u) / Math.max(t, 0.02);
+      const side = f < 1 ? 1 - f * f : 0, along = Math.min(1, t / 0.12) * Math.pow(1 - t, 1.4);
+      const k = (h * y + x) * 4, a = side * along;
+      im.data[k] = 255; im.data[k + 1] = 224; im.data[k + 2] = 170; im.data[k + 3] = Math.round(255 * a);
+    }
+    g.putImageData(im, 0, 0); });
+  // the fan's point is at one end, so each beam sits half its length ahead of where the light is
+  const beamGeo = new THREE.PlaneGeometry(BEAM_W, BEAM_L), beamMat = new THREE.MeshBasicMaterial({map: beamTex, transparent: true,
     opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide});
   function addLights(m, p) {
     const K = planeKind(p[3], p[4]), r = K.f / 2, cy = K.bottom + r * K.hh, Ln = p[4];
     const L = {nose: spr('#fff3d6', 3.2), bea: spr('#ff3030', 5), stl: spr('#ffffff', 6), str: spr('#ffffff', 6)};
     L.nose.position.set(0, K.bottom * 0.7, -Ln / 2 - 1); L.bea.position.set(0, cy + r * K.hh + 0.4, -Ln * 0.05);
     L.stl.position.set(-p[3] / 2, cy, Ln * 0.12); L.str.position.set(p[3] / 2, cy, Ln * 0.12);
-    L.beam = new THREE.Mesh(beamGeo, beamMat); L.beam.rotation.x = -Math.PI / 2; L.beam.position.set(0, 0.6 - 0, -Ln / 2 - 20);
+    L.beam = new THREE.Mesh(beamGeo, beamMat); L.beam.rotation.x = -Math.PI / 2; L.beam.position.set(0, 0.6, -Ln / 2 - BEAM_L / 2);
     L.beam.visible = false; L.beam.renderOrder = 6;
     // landing lights in the wing roots, runway turnoff lights either side of the nose (Todd, Dec 15, 2026: 'there are
     // takeoff lights and runway turnoff lights when they takeoff and land')
     L.ldl = spr('#fff6e0', 7); L.ldr = spr('#fff6e0', 7); L.ldl.position.set(-r * 1.7, K.bottom + 0.3, -Ln * 0.06); L.ldr.position.set(r * 1.7, K.bottom + 0.3, -Ln * 0.06);
     L.tol = spr('#ffffff', 3); L.tor = spr('#ffffff', 3); L.tol.position.set(-1.4, K.bottom * 0.8, -Ln / 2 + 2.5); L.tor.position.set(1.4, K.bottom * 0.8, -Ln / 2 + 2.5);
-    L.land = new THREE.Mesh(beamGeo, beamMat); L.land.rotation.x = -Math.PI / 2; L.land.scale.set(1.6, 2.4, 1); L.land.position.set(0, 0.6, -Ln / 2 - 42);
+    L.land = new THREE.Mesh(beamGeo, beamMat); L.land.rotation.x = -Math.PI / 2; L.land.scale.set(1.6, 2.2, 1); L.land.position.set(0, 0.6, -Ln * 0.06 - BEAM_L * 1.1);
     L.turn = new THREE.Group(); [-1, 1].forEach(sg => { const g = new THREE.Group(), b = new THREE.Mesh(beamGeo, beamMat);
-      b.rotation.x = -Math.PI / 2; b.scale.set(0.8, 0.6, 1); b.position.set(0, 0.6, -12); g.add(b); g.rotation.y = sg * 0.7; g.position.set(sg * 1.4, 0, -Ln / 2); L.turn.add(g); });
+      b.rotation.x = -Math.PI / 2; b.scale.set(0.7, 0.5, 1); b.position.set(0, 0.6, -BEAM_L * 0.25); g.add(b); g.rotation.y = sg * 0.7; g.position.set(sg * 1.4, 0, -Ln / 2); L.turn.add(g); });
     [L.beam, L.land, L.turn].forEach(o => { o.visible = false; o.renderOrder = 6; });
     Object.values(L).forEach(o => m.add(o)); return L;
   }
