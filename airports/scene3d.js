@@ -1221,15 +1221,36 @@ const onRunway = (x, y) => rwRings.some(R => {   // inside a runway's outline, o
   return R.some(([ax, ay], i) => { const [bx, by] = R[(i + 1) % R.length], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
     const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0; return Math.hypot(ax + dx * t - x, ay + dy * t - y) < 8; });
 });
-taxi.forEach(l => {   // blue edge lights either side of each taxiway, ~30 m apart
-  for (let i = 0; i < l.length - 1; i++) {
-    const ax = E(l[i]), ay = N(l[i]), bx = E(l[i + 1]), by = N(l[i + 1]), d = Math.hypot(bx - ax, by - ay); if (!d) continue;
-    const ox = -(by - ay) / d * 12, oy = (bx - ax) / d * 12;
-    for (let s = 0; s < d; s += 30) {
-      const x = ax + (bx - ax) * s / d, y = ay + (by - ay) * s / d;
-      for (const k of [1, -1]) if (!onTaxiway(x + ox * k, y + oy * k) && !onRunway(x + ox * k, y + oy * k)) edge.push(x + ox * k, 0.4, -(y + oy * k));
-    }
+// taxiway lights spaced as the standards say (Todd, Dec 15, 2026: ICAO Annex 14 / FAA EB-92): along each line, one
+// metre at a time, the bend's radius read from the heading change over 30 m; blue edge lights 60 m apart on a
+// straight (radius 900 m+), 30 m on a gentle bend, 15 m on a tight one; green centre line lights 30 m, 15 m (radius
+// 401-899 m), 7.5 m (400 m or less). Walked along the whole line, so no clusters where OpenStreetMap's pieces meet.
+const EDGE_SPACING = r => r >= 900 ? 60 : r > 400 ? 30 : 15, CENTRE_SPACING = r => r >= 900 ? 30 : r > 400 ? 15 : 7.5;
+function walkLights(P, spacing, put) {
+  const Q = [P[0]];
+  for (let i = 1; i < P.length; i++) {
+    const [ax, ay] = P[i - 1], [bx, by] = P[i], d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d);
+    for (let k = 1; k <= n; k++) Q.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]);
   }
+  if (Q.length < 2) return;
+  const head = i => { const a = Q[Math.max(0, i - 6)], b = Q[Math.min(Q.length - 1, i + 6)]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+  const radius = i => { const lo = Math.max(0, i - 15), hi = Math.min(Q.length - 1, i + 15); if (hi - lo < 10) return 1e9;
+    let t = Math.abs(head(hi) - head(lo)); if (t > Math.PI) t = 2 * Math.PI - t; return t < 1e-3 ? 1e9 : (hi - lo) / t; };
+  let due = 1;   // a light at the start, then whenever a full spacing has been covered
+  for (let i = 0; i < Q.length; i++) {
+    if (due >= 1) { due -= 1; const h = head(i); put(Q[i][0], Q[i][1], Math.cos(h), Math.sin(h)); }
+    due += 1 / spacing(radius(i));
+  }
+}
+const centre = [];
+taxi.forEach(l => {
+  walkLights(l.map(p => [E(p), N(p)]), EDGE_SPACING, (x, y, ux, uy) => {   // blue edge lights 12 m either side
+    for (const k of [1, -1]) { const ex = x - uy * 12 * k, ey = y + ux * 12 * k;
+      if (!onTaxiway(ex, ey) && !onRunway(ex, ey)) edge.push(ex, 0.4, -ey); }
+  });
+  walkLights(curvy(l, 24).map(p => [E(p), N(p)]), CENTRE_SPACING, (x, y) => {   // green on the yellow line
+    if (!onRunway(x, y)) centre.push(x, 0.12, -y);
+  });
 });
 A.runways.forEach(r => {   // white edge lights along each runway's long sides, 60 m apart
   const P = r.b.map(p => [E(p), N(p)]);
@@ -1240,11 +1261,11 @@ A.runways.forEach(r => {   // white edge lights along each runway's long sides, 
 });
 // the fixtures themselves, seen by day: white dots along the runways, blue along the taxiways, a few pixels across at
 // any distance (as on Inbound's SFO)
-[[rwy, '#ffffff', 5], [edge, '#8aa6ff', 3]].forEach(([pts, c, sz]) => { if (!pts.length) return;
+[[rwy, '#ffffff', 5], [edge, '#8aa6ff', 3], [centre, '#7fd08a', 2]].forEach(([pts, c, sz]) => { if (!pts.length) return;
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   const p = new THREE.Points(geo, new THREE.PointsMaterial({color: c, size: sz, sizeAttenuation: false, map: glow, transparent: true,
     depthWrite: false})); p.renderOrder = 9998; scene.add(p); });
-lights(nightPts.city, '#ffd9a0', 2.2); lights(nightPts.street, '#ffb35a', 3.2); lights(edge, '#4f7dff', 2.2); lights(rwy, '#fff4d6', 3);
+lights(nightPts.city, '#ffd9a0', 2.2); lights(nightPts.street, '#ffb35a', 3.2); lights(edge, '#4f7dff', 2.2); lights(centre, '#3dff6a', 1.8); lights(rwy, '#fff4d6', 3);
 // floodlit stands at night (Dec 14, 2026): a soft pool of warm light on the ground under every stand, added on
 const poolMat = new THREE.MeshBasicMaterial({map: canvasTex(128, 128, (g, w, h) => {
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -1828,7 +1849,7 @@ renderer.setAnimationLoop(() => {
   frames++; if (t - fpsT > 1000) { $('fps').textContent = `${Math.round(frames * 1000 / (t - fpsT))} FPS`; frames = 0; fpsT = t; }
 });
 box.classList.add('ready');
-window.__scene = {scene, camera, controls, planes, MOVES, trees3d, makePlane, finMats, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
+window.__scene = {lightCounts: {edge: edge.length / 3, centre: centre.length / 3}, scene, camera, controls, planes, MOVES, trees3d, makePlane, finMats, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
   toXZ: p => [E(p), -N(p)], heading, setView, A,
   setTime: m => { W3.play = false; W3.time = m == null ? null : msAtLocal(m); sky(); }};
 
