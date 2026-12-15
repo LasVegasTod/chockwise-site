@@ -378,6 +378,13 @@ const rwCentre = r => {   // a runway's outline -> its centre line [[lat, lon], 
   const d = (a, b) => Math.hypot(E(a) - E(b), N(a) - N(b)), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const [a, b, c, e] = P; return d(a, b) < d(b, c) ? {l: [mid(a, b), mid(c, e)], w: d(a, b)} : {l: [mid(b, c), mid(e, a)], w: d(b, c)};
 };
+// on a runway (scene x, z): within half its width + 5 m of its centre line, between its ends (the live planes' lights)
+const RW_LINES = (A.runways || []).map(rwCentre).filter(Boolean).map(c => ({a: [E(c.l[0]), -N(c.l[0])], b: [E(c.l[1]), -N(c.l[1])], w: c.w}));
+function onRunway3(x, z) {
+  return RW_LINES.some(({a, b, w}) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
+    const t = ((x - a[0]) * dx + (z - a[1]) * dz) / l, c = Math.abs((x - a[0]) * dz - (z - a[1]) * dx) / l;
+    return t > -30 && t < l + 30 && c < w / 2 + 5; });
+}
 // a green rim where the pavement's shoulders meet the grass (SAN from above, Todd, Dec 14, 2026), drawn under them
 const rimMat = flatMat({color: '#4f8a78'});
 A.runways.map(rwCentre).filter(Boolean).forEach(c => ribbon([c.l], c.w + 21, rimMat, 0, 4));
@@ -558,17 +565,30 @@ function tunnel(a, b, cab, y0, y1) {
     c.position.set(0, y1 + 1.6, -l + 1.2); c.castShadow = true; g.add(c);
     const w = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.1, 0.2), glassMat); w.position.set(0, y1 + 2.3, -l - 0.45); g.add(w);
   }
+  return g;
 }
 function rotunda(p, y) {
   const r = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3.6, 24), bridgeMat);
   r.position.set(E(p), y + 1.8, -N(p)); r.castShadow = true; scene.add(r);
   const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, y, 12), legMat); leg.position.set(E(p), y / 2, -N(p)); scene.add(leg);
 }
+// with live planes each bridge's moving part (from its hinge, else from the wall) is kept so it can reach a plane's
+// door at its gate and pull back when it leaves (Todd, Dec 15, 2026: 'when a plane arrives at a gate the jetbridge
+// should attach to it'); BRIDGES[i] = {from, d (pulled-back end), g, cur, y}
+const BRIDGES = [];
 (A.bridges || []).forEach(b => {
-  const a = [b[0], b[1]], d = [b[2], b[3]], doorY = b[4] ? 3.4 : 3.8;
-  if (b.length > 6) { const hg = [b[5], b[6]]; tunnel(a, hg, false, FLOOR, FLOOR); tunnel(hg, d, true, FLOOR, doorY); rotunda(hg, FLOOR); }
-  else tunnel(a, d, true, FLOOR, doorY);
+  const a = [b[0], b[1]], d = [b[2], b[3]], doorY = b[4] ? 3.4 : 3.8, hinged = b.length > 6;
+  let from = a, g;
+  if (hinged) { const hg = [b[5], b[6]]; tunnel(a, hg, false, FLOOR, FLOOR); g = tunnel(hg, d, true, FLOOR, doorY); rotunda(hg, FLOOR); from = hg; }
+  else g = tunnel(a, d, true, FLOOR, doorY);
+  BRIDGES.push({from, d, g, cur: [E(d), -N(d)], y: doorY});
 });
+const GATE_BRIDGE = {};   // gate -> index in BRIDGES (set with the gate numbers below)
+function dropGroup(g) { if (!g) return; scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+function moveBridge(br, x, z, y) {
+  br.cur = [x, z]; br.y = y; dropGroup(br.g);
+  br.g = tunnel(br.from, [lat0 - z / KY, lon0 + x / KX], true, FLOOR, y);
+}
 
 // --- planes: built from scratch in code, sized by wingspan and length, in the airline's colours -------------------
 // One family of shapes for every size: a fuselage with a real nose and an upswept tail cone, swept wings with a kink,
@@ -664,7 +684,7 @@ function liveryTex(color, Ln, r, K, LV) {   // LV: lower (belly colour), line (t
   const w = 512, h = 2048, circ = Math.PI * 2 * r;
   const tex = canvasTex(w, h, (g) => {
     const V = m => m / Ln * h, U = m => m / circ * w;   // metres from the nose, metres round from the top
-    g.fillStyle = '#f6f7f7'; g.fillRect(0, 0, w, h);
+    g.fillStyle = (LV && LV.base) || '#f6f7f7'; g.fillRect(0, 0, w, h);
     // belly in the airline's colour, with a swept cut at the nose and a pinstripe above it on each side
     LV = LV || {}; const low = LV.lower || color, sweep = LV.sweep !== false;
     const b0 = LV.bellyW || 0.27, b1 = 1 - b0, n0 = V(Math.max(2.5, r * 1.1)), n1 = V(r * 3.2), tail = V(Ln * 0.93);
@@ -726,7 +746,8 @@ function liveryTex(color, Ln, r, K, LV) {   // LV: lower (belly colour), line (t
         g.font = T.font || `bold 100px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
         const txt = T.text.split('').join(String.fromCharCode(8202).repeat(T.space || 1));
         g.fillStyle = T.color; g.fillText(txt, 0, 0);
-        if (T.mark) {   // a small mark before the name (Delta's red widget)
+        if (typeof T.mark === 'function') T.mark(g, -g.measureText(txt).width / 2 - 30);   // the airline's own mark
+        else if (T.mark) {   // a small mark before the name (Delta's red widget)
           const x = -g.measureText(txt).width / 2 - 30;
           g.fillStyle = T.mark[0]; g.beginPath(); g.moveTo(x - 80, 34); g.lineTo(x, 34); g.lineTo(x - 40, -36); g.closePath(); g.fill();
           g.fillStyle = T.mark[1]; g.beginPath(); g.moveTo(x - 40, -36); g.lineTo(x, 34); g.lineTo(x - 40, 34); g.closePath(); g.fill();
@@ -760,10 +781,20 @@ const LIVERY = {
     for (const k of [-0.6, -0.2, 0.2, 0.6]) { g.beginPath(); g.moveTo(x - r, y + k * r); g.lineTo(x + r, y + k * r); g.stroke(); }
     g.restore();
   }},
-  AA: {body: '#59656f', fin: '#e8ecef', draw(g, F) {   // swept bands of red, white and blue
-    const band = (a0, a1, col) => { g.fillStyle = col; g.beginPath(); const p = [F(a0, -0.2), F(a1, -0.2), F(a1, 1.2), F(a0, 1.2)];
-      g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); };
-    band(-0.2, 0.22, '#36495a'); band(0.22, 0.46, '#0078d2'); band(0.52, 0.7, '#c30019'); band(0.76, 0.9, '#36495a');
+  // American (Todd, Dec 15, 2026, its side view): a silver body with no belly colour, 'American' in dark grey after its
+  // red and blue flight symbol, grey engines; the fin in red and blue stripes with white between, rising to the back,
+  // blue at the top
+  AA: {body: '#b9c1c8', base: '#d3d8dc', lower: '#c9cfd4', belly: false, sweep: false, pin: false, engine: '#bcc3c9',
+    title: {text: 'American', color: '#3b4a57', at: 0.25, height: 1.05, font: '600 100px Arial, Helvetica, sans-serif', space: 1,
+      mark(g, x) {   // the flight symbol: a blue slash over a red one, leaning forward
+        const bar = (y0, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x - 70, y0 + 22); g.lineTo(x - 52, y0 + 22);
+          g.lineTo(x - 10, y0 - 22); g.lineTo(x - 28, y0 - 22); g.closePath(); g.fill(); };
+        bar(-14, '#0078d2'); bar(22, '#c30019');
+      }},
+    fin: '#f4f6f7', draw(g, F) {
+    const band = (t0, t1, col) => { g.fillStyle = col; const p = [F(-0.3, t0 - 0.1), F(1.3, t0 + 0.16), F(1.3, t1 + 0.16), F(-0.3, t1 - 0.1)];
+      g.beginPath(); g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); };
+    for (let i = 0; i < 12; i++) { const t = 1.05 - i * 0.092; band(t - 0.052, t, i < 5 ? '#0078d2' : '#c30019'); }
   }},
   // Delta (Todd, Dec 15, 2026, its side view): a narrower navy belly with no pinstripe, 'DELTA' in navy with the red
   // widget ahead of the wing
@@ -1138,6 +1169,7 @@ function numberTex(text, sign) {
   const gl = D.gates.filter(g => g.at).map(g => ({g, at: xz(g.at)}));
   const lineOf = pairUp(gl, lines, (x, l) => near(l, x.at), 25);
   const bridgeOf = pairUp(gl, bases, (x, b) => d2(b.d, x.at), 70);
+  bridgeOf.forEach((bi, gi) => { GATE_BRIDGE[String(gl[gi].g.g)] = bi; });
   gl.forEach(({g, at}, gi) => {
     const li = lineOf.has(gi) ? lineOf.get(gi) : -1, br = bridgeOf.has(gi) ? bases[bridgeOf.get(gi)] : null;
     const own = LEAD[String(g.g)];
@@ -1524,6 +1556,42 @@ await chooseWeather('live');
 // not real flights. Now and then a parked plane pushes back, taxis along OpenStreetMap's taxiway lines to the end of
 // the runway in use and takes off; another lands, rolls out, turns off and taxis to an open gate, where its ground
 // kit comes back. The runway in use = cfg.flow unless its tailwind passes cfg.tailwind kt, else into the live wind. At most MOVE_MAX at once.
+// lights on a moving plane: a red beacon flashing while it moves, white strobes at the wingtips in the air, and the
+// nose lights (taxi light on the ground at night, landing lights in the air)
+const spr = (c, sz) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: glow, color: c, transparent: true,
+  depthWrite: false, blending: THREE.AdditiveBlending})); m.scale.set(sz, sz, 1); m.visible = false; return m; };
+// the light a plane throws on the ground: a fan from its nose, narrow at the plane and widening ahead, fading out
+// (Dec 15, 2026, Todd: a round glow stretched into an oblong ahead of the nose looked rude, 'lets fix that')
+const BEAM_W = 28, BEAM_L = 50;
+const beamTex = canvasTex(128, 128, (g, w, h) => {
+  const im = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const t = (h - 0.5 - y) / h, u = (x + 0.5 - w / 2) / (w / 2), f = Math.abs(u) / Math.max(t, 0.02);
+    const side = f < 1 ? 1 - f * f : 0, along = Math.min(1, t / 0.12) * Math.pow(1 - t, 1.4);
+    const k = (h * y + x) * 4, a = side * along;
+    im.data[k] = 255; im.data[k + 1] = 224; im.data[k + 2] = 170; im.data[k + 3] = Math.round(255 * a);
+  }
+  g.putImageData(im, 0, 0); });
+// the fan's point is at one end, so each beam sits half its length ahead of where the light is
+const beamGeo = new THREE.PlaneGeometry(BEAM_W, BEAM_L), beamMat = new THREE.MeshBasicMaterial({map: beamTex, transparent: true,
+  opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide});
+function addLights(m, p) {
+  const K = planeKind(p[3], p[4]), r = K.f / 2, cy = K.bottom + r * K.hh, Ln = p[4];
+  const L = {nose: spr('#fff3d6', 3.2), bea: spr('#ff3030', 5), stl: spr('#ffffff', 6), str: spr('#ffffff', 6)};
+  L.nose.position.set(0, K.bottom * 0.7, -Ln / 2 - 1); L.bea.position.set(0, cy + r * K.hh + 0.4, -Ln * 0.05);
+  L.stl.position.set(-p[3] / 2, cy, Ln * 0.12); L.str.position.set(p[3] / 2, cy, Ln * 0.12);
+  L.beam = new THREE.Mesh(beamGeo, beamMat); L.beam.rotation.x = -Math.PI / 2; L.beam.position.set(0, 0.6, -Ln / 2 - BEAM_L / 2);
+  L.beam.visible = false; L.beam.renderOrder = 6;
+  // landing lights in the wing roots, runway turnoff lights either side of the nose (Todd, Dec 15, 2026: 'there are
+  // takeoff lights and runway turnoff lights when they takeoff and land')
+  L.ldl = spr('#fff6e0', 7); L.ldr = spr('#fff6e0', 7); L.ldl.position.set(-r * 1.7, K.bottom + 0.3, -Ln * 0.06); L.ldr.position.set(r * 1.7, K.bottom + 0.3, -Ln * 0.06);
+  L.tol = spr('#ffffff', 3); L.tor = spr('#ffffff', 3); L.tol.position.set(-1.4, K.bottom * 0.8, -Ln / 2 + 2.5); L.tor.position.set(1.4, K.bottom * 0.8, -Ln / 2 + 2.5);
+  L.land = new THREE.Mesh(beamGeo, beamMat); L.land.rotation.x = -Math.PI / 2; L.land.scale.set(1.6, 2.2, 1); L.land.position.set(0, 0.6, -Ln * 0.06 - BEAM_L * 1.1);
+  L.turn = new THREE.Group(); [-1, 1].forEach(sg => { const g = new THREE.Group(), b = new THREE.Mesh(beamGeo, beamMat);
+    b.rotation.x = -Math.PI / 2; b.scale.set(0.7, 0.5, 1); b.position.set(0, 0.6, -BEAM_L * 0.25); g.add(b); g.rotation.y = sg * 0.7; g.position.set(sg * 1.4, 0, -Ln / 2); L.turn.add(g); });
+  [L.beam, L.land, L.turn].forEach(o => { o.visible = false; o.renderOrder = 6; });
+  Object.values(L).forEach(o => m.add(o)); return L;
+}
 const MOVES = LIVE0 ? null : (() => {
   const MOVE_MAX = 7, TAXI_V = 9, TURN_V = 4.5, GATE_V = 2.2, PUSH_V = 1.4, G = 2;
   const xz = p => [E(p), -N(p)], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -1700,42 +1768,6 @@ const MOVES = LIVE0 ? null : (() => {
   };
   const gapTo = (v, w) => { let g = 1e9; for (const x of body(v.m, v.p)) for (const y of body(w.m, w.p)) g = Math.min(g, segGap(x[0], x[1], y[0], y[1]) - x[2] - y[2]); return g; };
   const tugGeo = new THREE.BoxGeometry(2.2, 1.4, 4);
-  // lights on a moving plane: a red beacon flashing while it moves, white strobes at the wingtips in the air, and the
-  // nose lights (taxi light on the ground at night, landing lights in the air)
-  const spr = (c, sz) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: glow, color: c, transparent: true,
-    depthWrite: false, blending: THREE.AdditiveBlending})); m.scale.set(sz, sz, 1); m.visible = false; return m; };
-  // the light a plane throws on the ground: a fan from its nose, narrow at the plane and widening ahead, fading out
-  // (Dec 15, 2026, Todd: a round glow stretched into an oblong ahead of the nose looked rude, 'lets fix that')
-  const BEAM_W = 28, BEAM_L = 50;
-  const beamTex = canvasTex(128, 128, (g, w, h) => {
-    const im = g.createImageData(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const t = (h - 0.5 - y) / h, u = (x + 0.5 - w / 2) / (w / 2), f = Math.abs(u) / Math.max(t, 0.02);
-      const side = f < 1 ? 1 - f * f : 0, along = Math.min(1, t / 0.12) * Math.pow(1 - t, 1.4);
-      const k = (h * y + x) * 4, a = side * along;
-      im.data[k] = 255; im.data[k + 1] = 224; im.data[k + 2] = 170; im.data[k + 3] = Math.round(255 * a);
-    }
-    g.putImageData(im, 0, 0); });
-  // the fan's point is at one end, so each beam sits half its length ahead of where the light is
-  const beamGeo = new THREE.PlaneGeometry(BEAM_W, BEAM_L), beamMat = new THREE.MeshBasicMaterial({map: beamTex, transparent: true,
-    opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide});
-  function addLights(m, p) {
-    const K = planeKind(p[3], p[4]), r = K.f / 2, cy = K.bottom + r * K.hh, Ln = p[4];
-    const L = {nose: spr('#fff3d6', 3.2), bea: spr('#ff3030', 5), stl: spr('#ffffff', 6), str: spr('#ffffff', 6)};
-    L.nose.position.set(0, K.bottom * 0.7, -Ln / 2 - 1); L.bea.position.set(0, cy + r * K.hh + 0.4, -Ln * 0.05);
-    L.stl.position.set(-p[3] / 2, cy, Ln * 0.12); L.str.position.set(p[3] / 2, cy, Ln * 0.12);
-    L.beam = new THREE.Mesh(beamGeo, beamMat); L.beam.rotation.x = -Math.PI / 2; L.beam.position.set(0, 0.6, -Ln / 2 - BEAM_L / 2);
-    L.beam.visible = false; L.beam.renderOrder = 6;
-    // landing lights in the wing roots, runway turnoff lights either side of the nose (Todd, Dec 15, 2026: 'there are
-    // takeoff lights and runway turnoff lights when they takeoff and land')
-    L.ldl = spr('#fff6e0', 7); L.ldr = spr('#fff6e0', 7); L.ldl.position.set(-r * 1.7, K.bottom + 0.3, -Ln * 0.06); L.ldr.position.set(r * 1.7, K.bottom + 0.3, -Ln * 0.06);
-    L.tol = spr('#ffffff', 3); L.tor = spr('#ffffff', 3); L.tol.position.set(-1.4, K.bottom * 0.8, -Ln / 2 + 2.5); L.tor.position.set(1.4, K.bottom * 0.8, -Ln / 2 + 2.5);
-    L.land = new THREE.Mesh(beamGeo, beamMat); L.land.rotation.x = -Math.PI / 2; L.land.scale.set(1.6, 2.2, 1); L.land.position.set(0, 0.6, -Ln * 0.06 - BEAM_L * 1.1);
-    L.turn = new THREE.Group(); [-1, 1].forEach(sg => { const g = new THREE.Group(), b = new THREE.Mesh(beamGeo, beamMat);
-      b.rotation.x = -Math.PI / 2; b.scale.set(0.7, 0.5, 1); b.position.set(0, 0.6, -BEAM_L * 0.25); g.add(b); g.rotation.y = sg * 0.7; g.position.set(sg * 1.4, 0, -Ln / 2); L.turn.add(g); });
-    [L.beam, L.land, L.turn].forEach(o => { o.visible = false; o.renderOrder = 6; });
-    Object.values(L).forEach(o => m.add(o)); return L;
-  }
   // the taxi light goes off while the plane stands still (holding short, waiting in a queue) and on again when it
   // taxis (Todd, Dec 15, 2026); landing lights on the approach, the landing and takeoff rolls and the climb; runway
   // turnoff lights while it is on the runway
@@ -2045,10 +2077,64 @@ const LIVE = LIVE0 && (() => {
       v.label.position.set(x, y + 14, z);
       v.label.position.y = y + 11;
       v.label.visible = v.tagOn && cam.distanceTo(v.m.position) < 2200;
+      lights(v, y, b === a ? 0 : Math.hypot(b.x - a.x, b.z - a.z) / ((b.t - a.t) || 1) * 1.944);
     }
+    bridges();
+  }
+  // lights on the live planes (Todd, Dec 15, 2026: 'taxiing but no taxi light!'): a flashing beacon on any plane not
+  // parked; on the ground at night the taxi light and its beam while it rolls at taxi speed; every light, strobes
+  // included, on the runway or at 40 kt+ and in the air. A parked or kept
+  // plane has none. Speed from the two positions it is drawn between.
+  function lights(v, y, kt) {
+    const parked = v.kept || v.st === 'parked';
+    if (parked) { if (v.lights) { Object.values(v.lights).forEach(o => v.m.remove(o)); v.lights = null; } return; }
+    if (!v.lights) v.lights = addLights(v.m, [0, 0, 0, v.p.S || 35, v.p.L || 38]);
+    // on the runway (lined up, rolling, landing) every light is on, strobes included (Todd, Dec 15, 2026: 'should have
+    // all lights on including strobes'), as airline crews do once cleared onto it
+    const L = v.lights, up = y > 1, night = nightOn > 0.05, c = performance.now() / 1000, f = c % 1.2;
+    const rw = !up && (kt >= 40 || onRunway3(v.m.position.x, v.m.position.z)), taxi = !up && !rw && kt > 3;
+    const all = up || rw;
+    L.bea.visible = (c * 1.1) % 1 < 0.13;
+    L.nose.visible = all || (taxi && night);
+    L.beam.visible = taxi && night; beamMat.opacity = nightOn * 0.45;
+    L.ldl.visible = L.ldr.visible = all;
+    L.land.visible = rw && night;
+    L.tol.visible = L.tor.visible = rw;
+    L.turn.visible = rw && night;
+    L.stl.visible = L.str.visible = all && (f < 0.06 || (f > 0.14 && f < 0.2));
+  }
+  // jet bridges: a plane standing at its gate gets its gate's bridge on its front left door; the bridge pulls back
+  // once it moves off (Todd, Dec 15, 2026). Driven at BRIDGE_MPS; the planes already parked when the page opens get
+  // theirs at once.
+  const BRIDGE_MPS = 1.6, opened = performance.now();
+  let lastB = performance.now();
+  const door = new THREE.Vector3(), from = new THREE.Vector3();
+  function bridges() {
+    const now = performance.now(), dt = Math.min(1, (now - lastB) / 1000), snap = now - opened < 2500; lastB = now;
+    const want = new Map();
+    for (const v of map.values()) {
+      const p = v.p || {}, last = p.p && p.p[p.p.length - 1];
+      const still = v.kept || v.st === 'parked' || (p.g && !(last && last[4] > 1));
+      if (!v.gate || !still) continue;
+      const bi = GATE_BRIDGE[String(v.gate)]; if (bi == null || want.has(bi)) continue;
+      const br = BRIDGES[bi], K = planeKind(p.S || 35, p.L || 38), Ln = p.L || 38;
+      const back = Math.min(9, Math.max(4.5, Ln * 0.13));
+      door.set(-K.f / 2, 0, -(Ln / 2 - back)); v.m.localToWorld(door);
+      from.set(E(br.from), 0, -N(br.from));
+      const dx = door.x - from.x, dz = door.z - from.z, l = Math.hypot(dx, dz);
+      if (l < 4 || l > 45) continue;   // not this bridge's plane after all
+      want.set(bi, {x: door.x - dx / l * 0.6, z: door.z - dz / l * 0.6, y: K.bottom + K.f * 0.45});
+    }
+    BRIDGES.forEach((br, i) => {
+      const w = want.get(i) || {x: E(br.d), z: -N(br.d), y: 3.8};
+      const dx = w.x - br.cur[0], dz = w.z - br.cur[1], d = Math.hypot(dx, dz), dy = w.y - br.y;
+      if (d < 0.03 && Math.abs(dy) < 0.02) return;
+      const k = snap ? 1 : Math.min(1, BRIDGE_MPS * dt / Math.max(d, 1e-6));
+      moveBridge(br, br.cur[0] + dx * k, br.cur[1] + dz * k, br.y + dy * (snap ? 1 : Math.min(1, dt)));
+    });
   }
   load(LIVE0); setInterval(poll, EVERY);
-  return {step, map, moving: () => [...map.values()].filter(v => v.st !== 'parked')};
+  return {step, map, load, moving: () => [...map.values()].filter(v => v.st !== 'parked'), BRIDGES, GATE_BRIDGE};
 })();
 
 // --- a little tilt-shift: sharp in the middle, soft at the top and bottom --------------------------------------
@@ -2196,14 +2282,20 @@ function tipHtml(v) {
   const p = v.p || {};
   const head = esc(p.f || p.b || 'Airline flight') + (p.an ? ' <span style="opacity:.75">· ' + esc(p.an) + '</span>' : '');
   let doing;
+  // the gate an arrival is heading to (Todd, Dec 15, 2026): FlightAware's (admin page), else the tower's in the feed
+  const to = p.w === 'arr' ? p.ag || p.tg : null, toG = to ? ', to gate ' + esc(to) : '';
   if (v.kept || p.st === 'parked') doing = v.gate ? 'Parked at gate ' + esc(v.gate) : 'Parked';
-  else if (p.st === 'air') doing = p.w === 'dep' ? 'Climbing out' : p.w === 'arr' ? 'Arriving' : 'In the air';
+  else if (p.st === 'air') doing = p.w === 'dep' ? 'Climbing out' : p.w === 'arr' ? 'Arriving' + toG : 'In the air';
   else if (p.g && p.w === 'dep') doing = 'At gate ' + esc(p.g) + ', getting ready to leave';
   else if (p.g) doing = 'At gate ' + esc(p.g);
   else if (p.w === 'dep') doing = 'Taxiing out' + (p.dg ? ' from gate ' + esc(p.dg) : '');
-  else if (p.w === 'arr') doing = 'Taxiing in';
+  else if (p.w === 'arr') doing = 'Taxiing in' + toG;
   else doing = 'On the ground';
-  return '<b>' + head + '</b>' + (p.tn ? '<br>' + esc(p.tn) : '') + '<br>' + doing;
+  // where from / to (Todd, Dec 15, 2026: 'don't we have tail number and its to and from? LAS-SAN?'): the feed's route,
+  // blank when it belongs to another leg; and the tail number
+  const route = p.fr || p.to ? (p.fr || '?') + ' → ' + (p.to || '?') : '';
+  const kind = [p.tn, p.tl].filter(Boolean).map(esc).join(' · ');
+  return '<b>' + head + '</b>' + (route ? '<br>' + esc(route) : '') + (kind ? '<br>' + kind : '') + '<br>' + doing;
 }
 let hoverAt = null;
 renderer.domElement.addEventListener('pointermove', e => { hoverAt = e.buttons ? null : {x: e.clientX, y: e.clientY}; });
