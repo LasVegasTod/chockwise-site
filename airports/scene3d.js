@@ -1194,7 +1194,10 @@ const fx = focus.reduce((s, g) => s + E(g.at), 0) / focus.length, fz = -focus.re
 const fr = Math.max(250, ...focus.map(g => Math.hypot(E(g.at) - fx, -N(g.at) - fz)));
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(fx, 0, fz);
-camera.position.set(fx + fr * 0.55, fr * 1.25, fz + fr * 1.35);
+// opened a little farther out so more shows (Todd, Dec 15, 2026: 'make the zoom on launch a little less ... web and
+// mobile'); a phone held upright sees less across, so it starts farther still
+const OPEN_OUT = innerWidth < innerHeight ? 1.45 : 1.3;
+camera.position.set(fx + fr * 0.55 * OPEN_OUT, fr * 1.25 * OPEN_OUT, fz + fr * 1.35 * OPEN_OUT);
 controls.enableDamping = true; controls.dampingFactor = 0.2; controls.maxPolarAngle = Math.PI * 0.46; controls.minDistance = 60; controls.maxDistance = span * 2.5;
 controls.screenSpacePanning = false;
 controls.update();
@@ -1520,7 +1523,7 @@ await chooseWeather('live');
 // --- planes that move (Todd, Dec 14, 2026: 'keep refining'; Inbound's SFO has planes coming and going): for show,
 // not real flights. Now and then a parked plane pushes back, taxis along OpenStreetMap's taxiway lines to the end of
 // the runway in use and takes off; another lands, rolls out, turns off and taxis to an open gate, where its ground
-// kit comes back. The runway in use = into the live wind when it blows (else cfg.flow). At most MOVE_MAX at once.
+// kit comes back. The runway in use = cfg.flow unless its tailwind passes cfg.tailwind kt, else into the live wind. At most MOVE_MAX at once.
 const MOVES = LIVE0 ? null : (() => {
   const MOVE_MAX = 7, TAXI_V = 9, TURN_V = 4.5, GATE_V = 2.2, PUSH_V = 1.4, G = 2;
   const xz = p => [E(p), -N(p)], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -1560,8 +1563,12 @@ const MOVES = LIVE0 ? null : (() => {
   const along = (R, q) => (q[0] - R.R0[0]) * R.d[0] + (q[1] - R.R0[1]) * R.d[1];
   const cross = (R, q) => (q[0] - R.R0[0]) * -R.d[1] + (q[1] - R.R0[1]) * R.d[0];
   const at = (R, s, c) => [R.R0[0] + R.d[0] * s - R.d[1] * (c || 0), R.R0[1] + R.d[1] * s + R.d[0] * (c || 0)];
+  // an airport with its own flow keeps it until the tailwind on it passes cfg.tailwind kt (Todd, Dec 15, 2026, SAN:
+  // 'lock it to take off west. Its got to be 15 kts tailwind before they switch to east because of buildings')
   function inUse() {
     const [wx, wz] = W3.wind || [0, 0];
+    const F = cfg.flow && ends.find(R => R.name === cfg.flow);
+    if (F) return (F.d[0] * wx + F.d[1] * wz) > (cfg.tailwind || 5) * 0.514 ? ends.find(R => R !== F) : F;
     if (Math.hypot(wx, wz) > 2.5) return ends.reduce((m, R) => (R.d[0] * wx + R.d[1] * wz) < (m.d[0] * wx + m.d[1] * wz) ? R : m);
     return ends.find(R => R.name === cfg.flow) || ends[0];
   }
@@ -1678,6 +1685,20 @@ const MOVES = LIVE0 ? null : (() => {
     m.position.set(a[0] + (b[0] - a[0]) * k, ph.y ? ph.y(s) : 0, a[1] + (b[1] - a[1]) * k);
     m.rotation.order = 'YXZ'; m.rotation.y = -h; m.rotation.x = ph.pitch ? ph.pitch(s) : 0;
   }
+  // a plane's body as two segments (fuselage, wings) with their half thickness, for the safety net in step
+  function body(m, p) {
+    const th = m.rotation.y, F = [-Math.sin(th), -Math.cos(th)], Rg = [-F[1], F[0]], x = m.position.x, z = m.position.z, L = p[4], S = p[3];
+    return [[[x + F[0] * L / 2, z + F[1] * L / 2], [x - F[0] * L / 2, z - F[1] * L / 2], S > 45 ? 3.2 : 2.3],
+      [[x + Rg[0] * S / 2, z + Rg[1] * S / 2], [x - Rg[0] * S / 2, z - Rg[1] * S / 2], 1.8]];
+  }
+  const segGap = (a, b, c, d) => {
+    const pt = (q, u, w) => { const dx = w[0] - u[0], dz = w[1] - u[1], l = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((q[0] - u[0]) * dx + (q[1] - u[1]) * dz) / l)); return Math.hypot(q[0] - u[0] - t * dx, q[1] - u[1] - t * dz); };
+    const cr = (o, q, r) => (q[0] - o[0]) * (r[1] - o[1]) - (q[1] - o[1]) * (r[0] - o[0]);
+    if (cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0) return 0;
+    return Math.min(pt(a, c, d), pt(b, c, d), pt(c, a, b), pt(d, a, b));
+  };
+  const gapTo = (v, w) => { let g = 1e9; for (const x of body(v.m, v.p)) for (const y of body(w.m, w.p)) g = Math.min(g, segGap(x[0], x[1], y[0], y[1]) - x[2] - y[2]); return g; };
   const tugGeo = new THREE.BoxGeometry(2.2, 1.4, 4);
   // lights on a moving plane: a red beacon flashing while it moves, white strobes at the wingtips in the air, and the
   // nose lights (taxi light on the ground at night, landing lights in the air)
@@ -1692,15 +1713,33 @@ const MOVES = LIVE0 ? null : (() => {
     L.stl.position.set(-p[3] / 2, cy, Ln * 0.12); L.str.position.set(p[3] / 2, cy, Ln * 0.12);
     L.beam = new THREE.Mesh(beamGeo, beamMat); L.beam.rotation.x = -Math.PI / 2; L.beam.position.set(0, 0.6 - 0, -Ln / 2 - 20);
     L.beam.visible = false; L.beam.renderOrder = 6;
+    // landing lights in the wing roots, runway turnoff lights either side of the nose (Todd, Dec 15, 2026: 'there are
+    // takeoff lights and runway turnoff lights when they takeoff and land')
+    L.ldl = spr('#fff6e0', 7); L.ldr = spr('#fff6e0', 7); L.ldl.position.set(-r * 1.7, K.bottom + 0.3, -Ln * 0.06); L.ldr.position.set(r * 1.7, K.bottom + 0.3, -Ln * 0.06);
+    L.tol = spr('#ffffff', 3); L.tor = spr('#ffffff', 3); L.tol.position.set(-1.4, K.bottom * 0.8, -Ln / 2 + 2.5); L.tor.position.set(1.4, K.bottom * 0.8, -Ln / 2 + 2.5);
+    L.land = new THREE.Mesh(beamGeo, beamMat); L.land.rotation.x = -Math.PI / 2; L.land.scale.set(1.6, 2.4, 1); L.land.position.set(0, 0.6, -Ln / 2 - 42);
+    L.turn = new THREE.Group(); [-1, 1].forEach(sg => { const g = new THREE.Group(), b = new THREE.Mesh(beamGeo, beamMat);
+      b.rotation.x = -Math.PI / 2; b.scale.set(0.8, 0.6, 1); b.position.set(0, 0.6, -12); g.add(b); g.rotation.y = sg * 0.7; g.position.set(sg * 1.4, 0, -Ln / 2); L.turn.add(g); });
+    [L.beam, L.land, L.turn].forEach(o => { o.visible = false; o.renderOrder = 6; });
     Object.values(L).forEach(o => m.add(o)); return L;
   }
+  // the taxi light goes off while the plane stands still (holding short, waiting in a queue) and on again when it
+  // taxis (Todd, Dec 15, 2026); landing lights on the approach, the landing and takeoff rolls and the climb; runway
+  // turnoff lights while it is on the runway
   function showLights(v, ph) {
     const L = v.lights; if (!L) return;
-    const air = !ph.ground, f = clock % 1.2;
+    const up = v.m.position.y > 1, f = clock % 1.2, night = nightOn > 0.05;
+    const onRw = !up && inStrip([v.m.position.x, v.m.position.z]) && (ph.runway || ph.y || v.kind === 'arr');
+    const go = !v.stopped && !ph.rev;
+    const landing = up || (onRw && go && (ph.y || ph.runway));
     L.bea.visible = (clock * 1.1) % 1 < 0.13;
-    L.nose.visible = air || (!ph.rev && nightOn > 0.05);
-    L.beam.visible = !air && !ph.rev && nightOn > 0.05; beamMat.opacity = nightOn * 0.45;
-    L.stl.visible = L.str.visible = air && (f < 0.06 || (f > 0.14 && f < 0.2));
+    L.nose.visible = up || (go && night);
+    L.beam.visible = !up && go && night && !landing; beamMat.opacity = nightOn * 0.45;
+    L.ldl.visible = L.ldr.visible = landing;
+    L.land.visible = landing && !up && night;
+    L.tol.visible = L.tor.visible = onRw && go;
+    L.turn.visible = onRw && go && night;
+    L.stl.visible = L.str.visible = !ph.ground && (f < 0.06 || (f > 0.14 && f < 0.2));
   }
   const dropLights = v => { if (v.lights) Object.values(v.lights).forEach(o => v.m.remove(o)); v.lights = null; };
   const moving = [];
@@ -1794,6 +1833,13 @@ const MOVES = LIVE0 ? null : (() => {
     return true;
   }
   let next = 3, on = true, clock = 0, lastArr = -1e9;
+  // a plane the safety net has held STUCK_S: an arrival is put at its gate, a departure leaves the picture
+  const STUCK_S = 120; let gaveWay = 0;
+  function giveWay(v, j) {
+    gaveWay++; moving.splice(j, 1); dropLights(v);
+    if (v.kind === 'arr') { const ph = v.phases[v.phases.length - 1]; place(v.m, ph, ph.T); if (v.onDone) v.onDone(); }
+    else scene.remove(v.m);
+  }
   // the runway (Todd, Dec 15, 2026: 'make it so that there are no planes that hit each other'): one plane on it at a
   // time. A departure holds short until no arrival is within RW_ARR_S of touchdown or rolling out, and no other
   // departure is lining up or rolling; a new arrival starts only ARR_GAP_S after the last and with the runway empty
@@ -1831,11 +1877,11 @@ const MOVES = LIVE0 ? null : (() => {
     }
     for (let j = moving.length - 1; j >= 0; j--) {
       const v = moving[j], ph = v.phases[v.i];
-      v.tau += dt;
-      if (v.tau < ph.wait) continue;
+      v.tau += dt; v.stopped = false;
+      if (v.tau < ph.wait) { v.stopped = true; showLights(v, ph); continue; }
       // holding short of the runway until it is ours
       if (ph.runway && v.tau - dt < ph.wait + 1e-6) {
-        if (runwayBusy(v)) { v.tau -= dt; v.rwHold = true; continue; }
+        if (runwayBusy(v)) { v.tau -= dt; v.rwHold = true; v.stopped = true; showLights(v, ph); continue; }
         v.rwHold = false;
       }
       // on the ground, taxiing forward: wait while another plane stands in the way ahead; let go only when the two
@@ -1856,11 +1902,26 @@ const MOVES = LIVE0 ? null : (() => {
             w0 = moving.find(w => w !== v && w.m.position.y < 1 && Math.hypot(w.m.position.x - q[0], w.m.position.z - q[1]) < (w.p[3] + v.p[3]) / 2 + 4);
             if (w0) break;
           }
-          if (w0 && !(w0.blockedBy === v && v.held > w0.held)) { v.tau -= dt; v.held += dt; v.blockedBy = w0; continue; }
+          if (w0 && !(w0.blockedBy === v && v.held > w0.held)) { v.tau -= dt; v.held += dt; v.blockedBy = w0; v.stopped = true; showLights(v, ph); continue; }
           // a taxiway crossing the runway: hold short until it is clear
           const me = [v.m.position.x, v.m.position.z], q = ph.P[Math.min(ph.P.length - 1, i + look)];
-          if (!inStrip(me) && inStrip(q) && runwayBusy(v)) { v.tau -= dt; v.held += dt; continue; }
+          if (!inStrip(me) && inStrip(q) && runwayBusy(v)) { v.tau -= dt; v.held += dt; v.stopped = true; showLights(v, ph); continue; }
         }
+      }
+      // safety net (Todd, Dec 15, 2026, two planes on one spot): on the ground a move that would put the plane's body
+      // into another moving plane's (or deeper into it) is not made; after STUCK_S held so, it gives way for good
+      if (v.m.position.y < 1 && !(ph.y && ph.y(0) > 1)) {
+        const was = [v.m.position.x, v.m.position.z, v.m.rotation.x, v.m.rotation.y];
+        const near = moving.filter(w => w !== v && w.m.position.y < 1 && Math.hypot(w.m.position.x - was[0], w.m.position.z - was[1]) < 90);
+        const before = near.map(w => gapTo(v, w));
+        place(v.m, ph, v.tau - ph.wait);
+        if (near.some((w, k) => { const g = gapTo(v, w); return g < 1 && g < before[k] - 1e-6; })) {
+          v.m.position.set(was[0], v.m.position.y, was[1]); v.m.rotation.x = was[2]; v.m.rotation.y = was[3];
+          v.tau -= dt; v.held += dt; v.netHeld = (v.netHeld || 0) + dt; v.stopped = true; showLights(v, ph);
+          if (v.netHeld > STUCK_S) giveWay(v, j);
+          continue;
+        }
+        v.netHeld = 0;
       }
       if (ph.ground) v.held = Math.max(0, v.held - dt * 0.2);
       place(v.m, ph, v.tau - ph.wait); showLights(v, ph);
@@ -1871,7 +1932,7 @@ const MOVES = LIVE0 ? null : (() => {
     }
   }
   for (let k = 0; k < 900; k++) step(0.5);   // start with the airport already busy (7.5 minutes run on)
-  return {step, moving, depart, arrive, stands, ends, inUse, runwayBusy, nodes: pos.length};
+  return {step, moving, depart, arrive, stands, ends, inUse, runwayBusy, nodes: pos.length, gaveWay: () => gaveWay, gapTo};
 })();
 
 // --- the live planes: positions from the feed every 5 s, drawn LAG seconds behind it so each plane moves smoothly
