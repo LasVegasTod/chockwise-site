@@ -46,7 +46,7 @@
    "applicationSubCategory": "Airport gate management software",
    "operatingSystem": "Web",
    "url": "https://chockwise.com/",
-   "image": "https://chockwise.com/images/app-gate-map.webp",
+   "image": "https://chockwise.com/images/twin-san.webp",
    "description": "Airport gate management software: gate utilization, turn times, tows and idle gaps for every gate from real flight data, with gate allocation what-ifs, competitor scorecards and an AI analyst for airline network and station planners and airport teams. No cameras or hardware to install.",
    "featureList": [
     "Gate-by-gate utilization from flight data",
@@ -89,657 +89,297 @@
 <link rel="apple-touch-icon" href="/brand/app-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="image" href="images/twin-san.webp" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
-  :root {
-    --navy: #14213D;
-    --chock: #F2B705;
-    --ground: #F6F4EE;
-    --ink: #14213D;
-    --muted: #4A5468;
-    --line: #E2DED3;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--ground);
-    color: var(--ink);
-    font-family: 'Archivo', system-ui, sans-serif;
-    line-height: 1.55;
-  }
-  img { display: block; max-width: 100%; height: auto; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  header { padding: 18px 0 14px; }
-  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
-  .brand svg { width: 44px; height: 44px; flex: none; }
-  .brand span { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; }
+:root{--navy:#14213D;--navy2:#0d1730;--chock:#F2B705;--paper:#F6F4EE;--ink:#1b2333;--mute:#5d6676;--line:#dfdbd0;--ok:#157f5b;--bad:#b4232c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:400 17px/1.55 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+a{color:inherit}img{max-width:100%;display:block}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+/* header */
+.hero{position:relative;background:var(--navy2);color:#fff;overflow:hidden}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 55%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,23,48,.94) 0%,rgba(13,23,48,.82) 38%,rgba(13,23,48,.25) 72%,rgba(13,23,48,.1) 100%),linear-gradient(0deg,rgba(13,23,48,.75),rgba(13,23,48,0) 30%)}
+.hero .wrap{position:relative;z-index:2}
+header{display:flex;align-items:center;gap:28px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;text-decoration:none;letter-spacing:-.02em}
+.brand svg{width:34px;height:34px}
+nav{display:flex;gap:22px;margin-left:auto;align-items:center;font-weight:600;font-size:15.5px}
+nav a{text-decoration:none;opacity:.92}nav a:hover{opacity:1;text-decoration:underline;text-decoration-color:var(--chock);text-underline-offset:6px}
+.pill{background:var(--chock);color:var(--navy)!important;padding:10px 18px;border-radius:999px;font-weight:700;opacity:1!important}
+.burger{display:none;margin-left:auto;background:none;border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:7px 11px;font:700 15px Archivo,system-ui,sans-serif}
+.hero-copy{padding:54px 0 46px;max-width:640px}
+.who{display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;margin-bottom:22px}
+.who button{font:700 14.5px Archivo,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 16px;background:none;color:#fff;cursor:pointer}
+.who button[aria-pressed=true]{background:#fff;color:var(--navy)}
+h1{font-size:clamp(36px,5.4vw,64px);line-height:1.02;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
+h1 em{font-style:normal;color:var(--chock)}
+.sub{font-size:19px;color:#dfe5f2;margin:0 0 26px;max-width:560px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;border-radius:999px;padding:14px 24px;font-size:16.5px}
+.btn.y{background:var(--chock);color:var(--navy)}.btn.w{background:#fff;color:var(--navy)}.btn.g{border:2px solid rgba(255,255,255,.75);color:#fff}
+.btn.n{background:var(--navy);color:#fff}
+.livetag{position:absolute;right:24px;bottom:22px;z-index:3;display:flex;align-items:center;gap:9px;background:rgba(13,23,48,.82);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;text-decoration:none;color:#fff}
+.dot{width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 0 rgba(53,208,127,.7);animation:p 1.8s infinite}
+@keyframes p{70%{box-shadow:0 0 0 9px rgba(53,208,127,0)}100%{box-shadow:0 0 0 0 rgba(53,208,127,0)}}
+.proof{background:var(--navy);color:#fff;border-top:1px solid rgba(255,255,255,.12)}
+.proof .wrap{display:flex;flex-wrap:wrap;gap:10px 34px;padding:16px 24px;font-size:15px;color:#c9d2e6;align-items:baseline}
+.proof b{color:#fff;font-size:21px;font-weight:800;margin-right:6px}
+.proof .r{margin-left:auto;color:var(--chock);font-weight:600}
+/* sections */
+section{padding:72px 0}
+.kick{font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#8a6a00;margin:0 0 10px}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;font-weight:800;color:var(--navy);max-width:760px}
+.lead{font-size:18.5px;color:var(--mute);max-width:700px;margin:0 0 30px}
+/* questions */
+.qa{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
+.qs{display:flex;flex-direction:column;gap:10px}
+.qs button{text-align:left;font:700 17px/1.3 Archivo,system-ui,sans-serif;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+.qs button small{display:block;font-weight:500;font-size:13.5px;color:var(--mute);margin-top:4px}
+.qs button[aria-selected=true]{border-color:var(--navy);background:var(--navy);color:#fff}
+.qs button[aria-selected=true] small{color:#c9d2e6}
+.ans{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 14px 40px rgba(20,33,61,.08);min-height:330px}
+.ans .q{font-size:14px;color:var(--mute);margin:0 0 6px}
+.ans .a{font-size:22px;line-height:1.3;font-weight:700;color:var(--navy);margin:0 0 18px}
+.ans .a b{background:linear-gradient(transparent 62%,#ffe58a 62%)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:110px;border-bottom:1.5px solid var(--line);margin-bottom:6px}
+.bars i{flex:1;background:var(--navy);border-radius:3px 3px 0 0;opacity:.85}.bars i.hi{background:var(--chock);opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:8px 0 6px}
+.strip i{height:38px;border-radius:4px;background:#cfe8dc}.strip i.t{background:#f3d27a}.strip i.f{background:#d9575f}
+.moves{list-style:none;margin:0;padding:0;font-size:15.5px}
+.moves li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.moves li span{margin-left:auto;color:var(--ok);font-weight:700}
+.fine{font-size:13px;color:var(--mute);margin-top:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tools span{font-size:13px;font-weight:700;background:#eef0f5;color:var(--navy);border-radius:999px;padding:5px 12px}
+/* features */
+.dark{background:var(--navy);color:#fff}.dark h2{color:#fff}.dark .lead{color:#c9d2e6}.dark .kick{color:var(--chock)}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#1c2b4d;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:#fff;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--chock)}
+.card .pic{aspect-ratio:16/9;background:#0d1730 center/cover;position:relative}
+.card .pic .play{position:absolute;left:12px;bottom:12px;background:var(--chock);color:var(--navy);font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px}
+.card .pic .tag{position:absolute;right:12px;top:12px;background:rgba(13,23,48,.8);font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+.card .b{padding:16px 18px 20px}
+.card h3{margin:0 0 6px;font-size:19px;font-weight:800}
+.card p{margin:0;font-size:15px;color:#c9d2e6}
+.card.big{grid-column:span 2;grid-row:span 2}
+.card.big h3{font-size:26px}.card.big p{font-size:16.5px}
+.gantt{position:absolute;inset:14px;display:grid;grid-template-rows:repeat(6,1fr);gap:5px}
+.gantt div{position:relative;background:rgba(255,255,255,.06);border-radius:3px}
+.gantt i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.sim{position:absolute;inset:0;background:#27324a}
+.sim::before{content:"";position:absolute;left:-10%;right:-10%;top:44%;height:54px;background:#3c4558;transform:rotate(-8deg)}
+.sim::after{content:"";position:absolute;left:-10%;right:-10%;top:calc(44% + 25px);height:3px;background:repeating-linear-gradient(90deg,var(--chock) 0 16px,transparent 16px 30px);transform:rotate(-8deg)}
+.chat{position:absolute;inset:14px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.35}
+.chat div{padding:8px 10px;border-radius:10px;max-width:86%}
+.chat .u{background:var(--chock);color:var(--navy);font-weight:700;align-self:flex-end}
+.chat .c{background:#fff;color:var(--ink)}
+/* twin gallery */
+.find{display:flex;gap:0;max-width:520px;margin:0 0 26px}
+.find input{flex:1;font:500 17px Archivo,system-ui,sans-serif;padding:14px 18px;border:2px solid var(--navy);border-right:0;border-radius:999px 0 0 999px;outline:0;min-width:0}
+.find button{font:700 16px Archivo,system-ui,sans-serif;background:var(--navy);color:#fff;border:0;border-radius:0 999px 999px 0;padding:0 22px;cursor:pointer}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.rail a{flex:0 0 300px;scroll-snap-align:start;border-radius:14px;overflow:hidden;position:relative;text-decoration:none;color:#fff;min-width:0}
+.rail img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.rail span{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(0deg,rgba(13,23,48,.92),transparent);font-weight:800;font-size:17px}
+.rail small{display:block;font-weight:500;font-size:13px;color:#c9d2e6}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.levels div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.levels b{display:block;color:var(--navy);font-size:17px;margin-bottom:4px}
+.levels p{margin:0;font-size:15px;color:var(--mute)}
+.levels em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a6a00}
+/* sides */
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.side{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.side .h{padding:22px 24px;background:var(--navy);color:#fff}.side.apt .h{background:var(--chock);color:var(--navy)}
+.side .h small{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}
+.side .h b{font-size:25px;font-weight:800}
+.side ul{list-style:none;margin:0;padding:8px 24px 6px}
+.side li{padding:13px 0;border-bottom:1px solid var(--line);font-weight:700;color:var(--navy)}
+.side li span{display:block;font-weight:400;font-size:14.5px;color:var(--mute)}
+.side a.more{display:block;padding:16px 24px 22px;font-weight:700}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--chock);color:var(--navy);font-weight:800;margin-bottom:12px}
+.steps b{display:block;font-size:18px;color:var(--navy)}.steps p{margin:6px 0 0;font-size:15.5px;color:var(--mute)}
+.founder{display:flex;gap:22px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:26px}
+.founder .av{flex:0 0 76px;height:76px;border-radius:50%;background:var(--navy);color:var(--chock);display:grid;place-items:center;font-weight:800;font-size:26px}
+.founder p{margin:0;font-size:16.5px}.founder small{color:var(--mute)}
+/* cta */
+.cta{background:var(--chock);color:var(--navy)}
+.cta .wrap{display:grid;grid-template-columns:1fr 420px;gap:34px;align-items:center}
+.cta h2{max-width:none}
+.form{background:#fff;border-radius:18px;padding:22px;display:grid;gap:10px;box-shadow:0 14px 40px rgba(20,33,61,.18)}
+.form input,.form select{font:500 16px Archivo,system-ui,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;width:100%}
+.form button{font:800 16.5px Archivo,system-ui,sans-serif;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:14px;cursor:pointer}
+.form small{color:var(--mute);font-size:13px}
+footer{background:var(--navy2);color:#aeb8cf;font-size:14px;padding:26px 0}
+@media(max-width:900px){
+ nav{display:none;position:absolute;left:0;right:0;top:66px;background:var(--navy2);flex-direction:column;align-items:flex-start;padding:18px 24px;z-index:5;gap:14px}
+ nav.open{display:flex}.burger{display:block}
+ .hero::after{background:linear-gradient(0deg,rgba(13,23,48,.96) 0%,rgba(13,23,48,.86) 55%,rgba(13,23,48,.45) 100%)}
+ .hero-copy{padding:26px 0 76px}.sub{font-size:17px}
+ .qa,.sides,.cta .wrap{grid-template-columns:1fr}.feat{grid-template-columns:1fr}.card.big{grid-column:auto;grid-row:auto}
+ .levels,.steps{grid-template-columns:1fr}.proof .r{margin-left:0}section{padding:52px 0}.founder{flex-direction:column;align-items:flex-start}
+}
 
-  .kicker {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
-    margin: 0 0 14px;
-  }
-  .kicker::before {
-    content: ""; width: 0; height: 0;
-    border-bottom: 11px solid var(--chock); border-right: 13px solid transparent;
-  }
-
-  .hero { padding: 40px 0 56px; }
-  .hero h1 {
-    font-size: clamp(38px, 6.4vw, 72px);
-    line-height: 1.03;
-    letter-spacing: -1.8px;
-    font-weight: 800;
-    margin: 0 0 22px;
-    max-width: 15ch;
-  }
-  .hero p { font-size: clamp(17px, 2.1vw, 20px); color: var(--muted); max-width: 54ch; margin: 0; }
-  .hero p strong { color: var(--ink); font-weight: 700; }
-
-  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-  .button {
-    display: inline-block;
-    background: var(--navy);
-    color: #FFFFFF;
-    text-decoration: none;
-    font-weight: 700;
-    padding: 14px 24px;
-    border-radius: 10px;
-    border: 2px solid var(--navy);
-  }
-  .button:hover { background: #0B1426; }
-  .button.ghost { background: transparent; color: var(--navy); }
-  .button.ghost:hover { background: var(--navy); color: #FFFFFF; }
-  /* Live Demo (Nov 9, 2026, Todd): the client app's public Gate Replay at SAN, first of the hero's three buttons */
-  .button.demo { background: var(--chock); border-color: var(--chock); color: var(--navy); }
-  .button.demo::before { content: "\25B6"; font-size: 0.8em; margin-right: 8px; }
-  .button.demo:hover { background: #FFD23F; border-color: #FFD23F; }
-
-  figure { margin: 0; }
-  .shot {
-    border-radius: 14px;
-    overflow: hidden;
-    background: #FFFFFF;
-    border: 1px solid var(--line);
-    box-shadow: 0 18px 50px rgba(20, 33, 61, 0.16), 0 2px 6px rgba(20, 33, 61, 0.08);
-  }
-  figcaption { margin-top: 14px; font-size: 15px; color: var(--muted); }
-
-  .band { background: var(--navy); color: #FFFFFF; padding: 64px 0; }
-  .rotator { position: relative; min-height: 3.4em; font-size: clamp(24px, 3.6vw, 40px); font-weight: 800; letter-spacing: -0.8px; line-height: 1.15; }
-  .rotator li { list-style: none; position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; max-width: 26ch; }
-  .rotator li.on { opacity: 1; transform: none; }
-  .rotator ul { margin: 0; padding: 0; }
-  .dots { display: flex; gap: 8px; margin-top: 18px; }
-  .dots button { width: 26px; height: 6px; border: 0; padding: 0; border-radius: 3px; background: rgba(255,255,255,0.25); cursor: pointer; }
-  .dots button.on { background: var(--chock); }
-  @media (prefers-reduced-motion: reduce) {
-    .rotator { min-height: 0; }
-    .rotator li { position: static; opacity: 1; transform: none; margin-bottom: 14px; }
-    .dots { display: none; }
-  }
-
-  .feature { padding: 88px 0 0; }
-  .feature-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
-  .feature.flip .feature-grid { grid-template-columns: 7fr 5fr; }
-  .feature.flip .copy { order: 2; }
-  .feature h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; letter-spacing: -1px; margin: 0 0 18px; font-weight: 800; }
-  .feature p { color: var(--muted); font-size: 17px; margin: 0 0 16px; }
-  .feature p.punch { color: var(--ink); font-weight: 700; }
-  .feature.wide .feature-grid { grid-template-columns: 1fr; gap: 36px; }
-  .feature.wide .copy { max-width: 760px; }
-
-  .what { padding: 96px 0 0; }
-  .what h2 { font-size: 28px; letter-spacing: -0.5px; margin: 0 0 28px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
-  .card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
-  .card h3 { margin: 0 0 8px; font-size: 18px; }
-  .card p { margin: 0; color: var(--muted); }
-
-  .contact { margin-top: 96px; background: var(--navy); color: #FFFFFF; padding: 80px 0 88px; }
-  .contact h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -1px; line-height: 1.1; margin: 0 0 16px; max-width: 20ch; }
-  .contact p { color: #C9D0DD; font-size: 18px; margin: 0 0 30px; max-width: 56ch; }
-  .contact .button { background: var(--chock); border-color: var(--chock); color: var(--navy); }
-  .contact .button:hover { background: #FFD23F; border-color: #FFD23F; }
-  .contact .button.ghost { background: transparent; border-color: #FFFFFF; color: #FFFFFF; }
-  .contact .button.ghost:hover { background: #FFFFFF; color: var(--navy); }
-  /* request-access form */
-  .contact-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; }
-  .contact-side .alt { margin-top: 26px; font-size: 15px; color: #C9D0DD; }
-  .contact-side .alt a { color: #FFFFFF; }
-  .req { background: #FFFFFF; color: var(--ink); border-radius: 16px; padding: 26px 26px 22px; }
-  .req .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .req label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 14px; }
-  .req label span.opt { font-weight: 400; }
-  .req input, .req select, .req textarea { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 16px; color: var(--ink);
-    border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px; background: #FFFFFF; font-weight: 400; }
-  .req input::placeholder, .req textarea::placeholder { color: #9AA0AC; }
-  .req input:focus, .req select:focus, .req textarea:focus { outline: none; border-color: var(--navy); }
-  .req textarea { min-height: 96px; resize: vertical; }
-  .req .hp { position: absolute; left: -5000px; }
-  .req button { margin-top: 4px; width: 100%; border: 0; cursor: pointer; font: inherit; font-weight: 800; font-size: 16px;
-    background: var(--chock); color: var(--navy); padding: 14px 20px; border-radius: 10px; }
-  .req button:hover { background: #FFD23F; }
-  .req button[disabled] { opacity: .6; cursor: default; }
-  .req .note { font-size: 12px; color: #8A8F9C; margin: 10px 0 0; }
-  .req .msg { margin: 12px 0 0; font-size: 15px; font-weight: 700; }
-  .req .msg.ok { color: #15803D; } .req .msg.bad { color: #B42318; }
-  @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; gap: 28px; } .req .row2 { grid-template-columns: 1fr; gap: 0; } }
-
-  footer { padding: 24px 0 32px; color: var(--muted); font-size: 14px; }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
-
-
-  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  nav { display: flex; align-items: center; gap: 22px; font-weight: 700; font-size: 15px; }
-  nav a { color: var(--ink); text-decoration: none; }
-  nav a:hover { text-decoration: underline; }
-  nav a.cta { background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 9px; }
-  nav a.cta:hover { text-decoration: none; background: #0B1426; }
-  /* Live Demo (Nov 9, 2026): the client app's public Gate Replay at SAN */
-  nav.top a.live { background: var(--navy); color: #fff; border-radius: 9px; padding: 6px 12px 6px 10px; text-decoration: none; border-bottom: 0; }
-  nav.top a.live::before { content: "\25B6"; color: var(--chock); font-size: 0.8em; margin-right: 6px; }
-  nav.top a.live:hover { background: #0B1426; text-decoration: none; }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 56px; align-items: center; }
-  .hero .buttons { margin-top: 28px; }
-
-  /* The AI question box (a preview: the answer is blurred) */
-  .ask { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px;
-         box-shadow: 0 18px 50px rgba(20, 33, 61, 0.14), 0 2px 6px rgba(20, 33, 61, 0.06); }
-  .ask-top { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--muted);
-             letter-spacing: .4px; margin-bottom: 12px; }
-  .ask-top .spark { width: 18px; height: 18px; flex: none; }
-  .ask-top .tag { margin-left: auto; background: #FFF4C7; color: #7A5B00; border-radius: 99px; padding: 2px 9px; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; }
-  .ask-input { display: flex; align-items: flex-start; gap: 10px; border: 1.5px solid var(--navy); border-radius: 12px; padding: 12px 12px 12px 14px;
-               font-size: 16px; line-height: 1.4; min-height: 74px; }
-  .ask-input .q { flex: 1; }
-  .ask-input .q::after { content: ""; display: inline-block; width: 2px; height: 1.1em; background: var(--navy); margin-left: 1px;
-                         vertical-align: -3px; animation: blink 1s steps(1) infinite; }
-  .ask-input .send { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--chock); display: grid; place-items: center; align-self: flex-end; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .answer { position: relative; margin-top: 14px; }
-  .answer .lines { filter: blur(5px); user-select: none; pointer-events: none; font-size: 14px; color: var(--ink); }
-  .answer .lines p { margin: 0 0 8px; }
-  .answer .lines table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
-  .answer .lines td { border-top: 1px solid var(--line); padding: 4px 0; }
-  .answer .lock { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
-  .answer .lock span { background: var(--navy); color: #fff; font-weight: 700; font-size: 14px; padding: 9px 14px; border-radius: 10px;
-                       box-shadow: 0 6px 20px rgba(20, 33, 61, 0.25); }
-  .answer .lock a { color: var(--chock); }
-  .answer.hidden { visibility: hidden; }
-
-  /* Running counts */
-  .counts { background: var(--navy); color: #fff; padding: 40px 0 36px; }
-  .count-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
-  .count b { display: block; font-size: clamp(28px, 3.3vw, 44px); font-weight: 800; letter-spacing: -1.2px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .count span { display: block; margin-top: 8px; color: #C9D0DD; font-size: 15px; }
-  .count.insight b { color: var(--chock); }
-  .count-sub { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); color: #C9D0DD; font-size: 15px;
-               display: flex; flex-wrap: wrap; gap: 6px 26px; }
-  .count-sub b { color: #fff; font-variant-numeric: tabular-nums; }
-  .count-note { margin-top: 10px; font-size: 13px; color: #8A93A6; }
-
-  /* AI section */
-  /* The gate solver at work (Dec 2, 2026): the demo's watch mode, framed from app.chockwise.com */
-  .solver { padding: 72px 0 0; }
-  .solver h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; letter-spacing: -1px; margin: 0 0 14px; font-weight: 800; max-width: 24ch; }
-  .solver .lead { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0 0 24px; }
-  .solver-frame { border-radius: 14px; overflow: hidden; background: #0a1326; box-shadow: 0 18px 50px rgba(20, 33, 61, .28); height: min(620px, calc(100vh - 120px)); min-height: 420px; }
-  .solver-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-  .solver .note { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
-  @media (max-width: 760px) { .solver-frame { height: min(520px, calc(100vh - 100px)); } }
-  .ai { padding: 88px 0 0; }
-  .ai h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; letter-spacing: -1px; margin: 0 0 14px; font-weight: 800; max-width: 22ch; }
-  .ai .lead { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0 0 32px; }
-  .ai-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; align-items: start; }
-  .ai-list { display: grid; gap: 16px; }
-  .ai-list .card h3 { display: flex; align-items: center; gap: 10px; }
-  .ai-list .card h3 i { width: 26px; height: 26px; border-radius: 7px; background: var(--chock); display: grid; place-items: center; font-style: normal; font-size: 14px; color: var(--navy); }
-
-  .brief { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
-           box-shadow: 0 18px 50px rgba(20, 33, 61, 0.14), 0 2px 6px rgba(20, 33, 61, 0.06); }
-  .brief-head { background: var(--navy); color: #fff; padding: 16px 22px; display: flex; align-items: center; gap: 12px; }
-  .brief-head svg { width: 30px; height: 30px; flex: none; }
-  .brief-head b { display: block; font-size: 16px; }
-  .brief-head span { display: block; font-size: 13px; color: #C9D0DD; }
-  .brief-head .tag { margin-left: auto; background: rgba(242,183,5,.18); color: var(--chock); border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
-  .brief-body { padding: 20px 22px 22px; font-size: 16px; }
-  .brief-body p { margin: 0 0 14px; }
-  .brief-body .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 18px; }
-  .brief-body .stat div { background: var(--ground); border-radius: 10px; padding: 10px 12px; }
-  .brief-body .stat b { display: block; font-size: 22px; letter-spacing: -.5px; }
-  .brief-body .stat span { font-size: 12px; color: var(--muted); }
-  .brief-body .up { color: #B42318; }
-  .brief-body ul { margin: 0 0 16px; padding-left: 20px; color: var(--muted); }
-  .brief-body li { margin-bottom: 6px; }
-  .brief-ask { background: #FFF8DB; border: 1px solid #F5E2A0; border-radius: 12px; padding: 14px 16px; }
-  .brief-ask p { margin: 0 0 12px; font-weight: 700; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips span { border: 1.5px solid var(--navy); border-radius: 99px; padding: 5px 12px; font-size: 14px; font-weight: 700; }
-  .brief-foot { font-size: 12px; color: #8A8F9C; margin-top: 10px; }
-
-  @media (max-width: 860px) {
-    .count-grid { grid-template-columns: repeat(2, 1fr); }
-    .count-grid .insight { grid-column: span 2; }
-    .ai-grid { grid-template-columns: 1fr; }
-    /* phones: brand on top, then Airports and Routes beside the button (the in-page links stay desktop-only) */
-    nav a.wide { display: none; }
-    header .wrap { flex-wrap: wrap; row-gap: 12px; }
-    nav { width: 100%; gap: 18px; }
-    nav a.cta { margin-left: auto; padding: 8px 14px; white-space: nowrap; }
-  }
-
-  @media (max-width: 860px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 36px; }
-    .feature-grid, .feature.flip .feature-grid { grid-template-columns: 1fr; gap: 28px; }
-    .feature.flip .copy { order: 0; }
-    .feature { padding-top: 64px; }
-    .wrap { padding: 0 16px; }
-  }
-  nav.top a { font-size: 18px; font-weight: 800; padding: 6px 2px; border-bottom: 3px solid var(--chock); }
-  nav.top a:hover { text-decoration: none; border-bottom-color: var(--navy); }
-  nav.top { gap: 30px; margin-top: 18px; }
-  @media (min-width: 521px) { header .wrap { flex-wrap: nowrap; } nav.top { width: auto; } }
-  @media (max-width: 520px) { nav.top { gap: 24px; } nav.top a { font-size: 17px; } }
-  @media (max-width: 400px) { nav.top { gap: 14px; } nav.top a { font-size: 15px; } nav.top a.live { padding: 5px 9px 5px 8px; } }
-  /* Home top (Oct 12, 2026): enterprise first (AI box), then a slim "Free to explore" bar for travelers */
-  .hero { padding: 26px 0 52px; }
-  .hero .hero-grid { grid-template-columns: minmax(0, 1fr) 460px; gap: 48px; }
-  .hero h1 { max-width: 16ch; font-size: clamp(32px, 3.9vw, 50px); margin-bottom: 18px; }
-  .hero .hero-grid p:not(.kicker) { font-size: 16px; max-width: 58ch; line-height: 1.65; }
-  .hero .hero-grid p strong { color: var(--ink); }
-  .hero p.kicker { font-size: 13px; margin: 0 0 16px; max-width: none; }
-  .hero .buttons { margin-top: 28px; }
-  /* Free to explore (Nov 9, 2026, Todd: option A): search first on the left, a map on the right cycling SAN, LAS, ORD */
-  .explore { margin-top: 30px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
-             display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 30px; align-items: center; }
-  .explore .kicker { margin: 0 0 8px; }
-  .hero p.explore-say { margin: 0 0 14px; font-size: clamp(19px, 1.8vw, 22px); color: var(--ink); font-weight: 800; line-height: 1.22; letter-spacing: -0.3px; max-width: 34ch; text-wrap: balance; }
-  .explore-say b { background: linear-gradient(transparent 62%, var(--chock) 62%); }
-  .explore-form { display: flex; background: #fff; border: 2px solid var(--navy); border-radius: 12px; overflow: hidden; }
-  .explore-form:focus-within { box-shadow: 0 0 0 4px rgba(242,183,5,.45); }
-  .explore-form .picker { flex: 1; min-width: 0; position: static; }
-  .explore-form .picker input { border: 0; border-radius: 0; padding: 12px 14px; font-size: 17px; }
-  .explore-form .picker input:focus { box-shadow: none; }
-  .explore-form button { border: 0; background: var(--chock); color: var(--navy); font: inherit; font-weight: 800; font-size: 16px; padding: 0 18px; cursor: pointer; white-space: nowrap; }
-  .explore-form button:hover { background: #FFC81F; }
-  .explore-find { position: relative; }
-  .explore-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--muted); }
-  .explore-try .chip { font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 500; font-size: 14px; border: 1.5px solid var(--navy); color: var(--navy); background: #fff; border-radius: 999px; padding: 2px 12px; text-decoration: none; }
-  .explore-try .chip:hover, .explore-try .chip.on { background: var(--navy); color: var(--chock); }
-  .explore-try .all { margin-left: 6px; font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--chock); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  .explore-map { display: block; position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 940 / 342; background: #F4F3EF; max-width: 100%; }
-  .explore-map img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s; }
-  .explore-map img.on { opacity: 1; }
-  .explore-map .cap { position: absolute; left: 10px; bottom: 10px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 8px; line-height: 1.3; }
-  .explore-map .cap em { font-style: normal; color: var(--chock); }
-  @media (prefers-reduced-motion: reduce) { .explore-map img { transition: none; } }
-  @media (max-width: 1100px) { .hero .hero-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; } }
-  @media (max-width: 700px) { .hero .hero-grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 860px) { .explore { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
-  @media (max-width: 420px) { .explore { padding: 16px; } .explore-form button { padding: 0 12px; } }
-  .picker { position: relative; }
-  .picker input { width: 100%; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: #fff;
-                  border: 2px solid var(--navy); border-radius: 11px; padding: 8px 12px; cursor: text; }
-  .picker input::placeholder { color: #9AA0AC; font-weight: 500; }
-  .picker input:focus { outline: none; box-shadow: 0 0 0 4px rgba(242,183,5,.45); }
-  .picker ul { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px;
-               background: #fff; border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 14px 34px rgba(20,33,61,.18); }
-  .picker li { display: flex; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 15px; }
-  .picker li b { font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-weight: 500; width: 36px; flex: none; }
-  .picker li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .picker li.act, .picker li:hover { background: #FFF4C7; }
-  /* Chockwise vs existing platforms (Oct 12, 2026) */
-  .vs { padding: 96px 0 0; }
-  .vs h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; letter-spacing: -1px; margin: 0 0 14px; font-weight: 800; max-width: 24ch; text-wrap: balance; }
-  .vs .lead { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0 0 30px; }
-  .vs-wrap { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
-             box-shadow: 0 18px 50px rgba(20, 33, 61, 0.10), 0 2px 6px rgba(20, 33, 61, 0.05); }
-  .vs-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
-  .vs-table th, .vs-table td { text-align: left; vertical-align: top; padding: 18px 22px; border-top: 1px solid var(--line); }
-  .vs-table thead th { border-top: 0; font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); background: var(--ground); }
-  .vs-table thead th.us { background: var(--navy); color: var(--chock); }
-  .vs-table tbody th { width: 18%; font-weight: 800; color: var(--ink); }
-  .vs-table td { width: 41%; color: var(--muted); }
-  .vs-table td.us { color: var(--ink); font-weight: 600; background: #FFF8DB; border-left: 3px solid var(--chock); }
-  .vs-table .ck-row { display: flex; gap: 10px; align-items: flex-start; }
-  .vs-table .ck { width: 20px; height: 20px; flex: none; margin-top: 2px; }
-  @media (max-width: 760px) {
-    .vs { padding-top: 64px; }
-    .vs-table thead { display: none; }
-    .vs-table, .vs-table tbody, .vs-table tr, .vs-table th, .vs-table td { display: block; width: auto; }
-    .vs-table tr { border-top: 1px solid var(--line); padding: 16px 16px 18px; }
-    .vs-table tr:first-child { border-top: 0; }
-    .vs-table th, .vs-table td { border: 0; padding: 0; }
-    .vs-table tbody th { font-size: 18px; margin-bottom: 10px; width: auto; }
-    .vs-table td, .vs-table td.us { width: auto; }
-    .vs-table td { padding: 10px 12px; border-radius: 10px; }
-    .vs-table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; color: var(--muted); }
-    .vs-table td.us { margin-top: 8px; border-left: 3px solid var(--chock); }
-    .vs-table td.us::before { color: #7A5B00; }
-  }
-
-  /* Home redesign (Nov 11, 2026, Todd): a dark hero over the SAN gate map with a Gate Replay bar that opens the Live
-     Demo, "Both sides of the gate" (links to /for-airlines and /for-airports), the airport search lower down, and a
-     yellow band above the request form. */
-  .top-hero { position: relative; background: var(--navy); color: #fff; overflow: hidden; }
-  .top-hero .top-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
-                      filter: invert(1) hue-rotate(180deg) saturate(1.3); opacity: .55; }
-  .top-hero::after { content: ""; position: absolute; inset: 0; background: rgba(20, 33, 61, .62); }
-  .top-hero .wrap { position: relative; z-index: 1; }
-  .top-hero header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 20px 0 0; }
-  .top-hero .brand { color: #fff; }
-  .top-hero nav.top { margin-top: 0; width: auto; flex-wrap: wrap; gap: 6px 26px; }
-  .top-hero nav.top a { color: #fff; font-weight: 700; border-bottom: 0; padding: 8px 0; }
-  .top-hero nav.top a:hover { text-decoration: underline; text-decoration-color: var(--chock); text-underline-offset: 6px; }
-  .top-hero nav.top a.cta { background: var(--chock); color: var(--navy); padding: 9px 20px; border-radius: 999px; white-space: nowrap; }
-  .top-hero nav.top a.cta:hover { background: #FFD23F; text-decoration: none; }
-  .top-copy { padding: clamp(28px, 4vw, 52px) 0 28px; max-width: 860px; }
-  .top-hero .kicker { color: var(--chock); }
-  .top-hero h1.kicker { line-height: 1.3; }
-  .top-hero .headline { margin: 0; font-size: clamp(40px, 7vw, 88px); line-height: 1.02; letter-spacing: -2.2px; font-weight: 800; text-wrap: balance; }
-  .top-tag { margin: 18px 0 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.25; font-weight: 700; color: var(--chock); letter-spacing: -.3px; }
-  .top-sub { margin: 22px 0 0; font-size: clamp(18px, 2vw, 22px); color: #DCE3F2; max-width: 34em; }
-  .top-hero .buttons { margin-top: 26px; gap: 14px; }
-  .top-hero .button { border-radius: 999px; font-size: 18px; padding: 14px 28px; }
-  .top-hero .button.ghost { color: #fff; border-color: #fff; }
-  .top-hero .button.beat { background: #fff; border-color: #fff; color: var(--navy); }
-  .top-hero .button.beat::before { content: "\1F3C1"; margin-right: 8px; }
-  .top-hero .button.beat:hover { background: #E8EEF9; border-color: #E8EEF9; }
-  .top-hero .button.ghost:hover { background: #fff; color: var(--navy); }
-  /* Free to explore in the hero (Todd, Dec 2, 2026: 'put this above the fold') */
-  .hero-find { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px 32px; align-items: center;
-               background: #fff; color: var(--ink); border-radius: 16px; padding: 16px 22px; margin-bottom: 40px; }
-  .hero-find .hf-say { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; }
-  .hero-find .hf-say b { font-weight: 800; }
-  .hero-find .explore-form { border-radius: 999px; }
-  .hero-find .explore-form .picker input { padding: 11px 18px; border-radius: 999px 0 0 999px; }
-  .hero-find .explore-form button { background: var(--navy); color: #fff; padding: 0 24px; }
-  .hero-find .explore-form button:hover { background: #0B1426; }
-  .hero-find .explore-try { margin-top: 10px; }
-  @media (max-width: 860px) { .hero-find { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
-  .counts { border-top: 1px solid rgba(255, 255, 255, .16); }
-
-  .sides { padding: 96px 0 0; }
-  .sides h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; letter-spacing: -1px; margin: 0 0 32px; font-weight: 800; }
-  .side-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .side { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
-  .side-head { display: block; padding: 24px 30px; text-decoration: none; background: var(--navy); color: #fff; }
-  .side-head.apt { background: var(--chock); color: var(--navy); }
-  .side-head small { display: block; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--chock); }
-  .side-head.apt small { color: var(--navy); }
-  .side-head b { display: block; margin-top: 6px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 800; letter-spacing: -.6px; line-height: 1.15; }
-  .side-body { padding: 6px 30px 26px; }
-  .side-body .q { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .side-body .q b { display: block; font-size: 19px; line-height: 1.3; }
-  .side-body .q span { display: block; font-size: 15px; color: var(--muted); }
-  .side-body .more { display: inline-block; margin-top: 20px; padding: 8px 0; font-size: 17px; font-weight: 700; color: var(--ink);
-                     text-decoration: underline; text-decoration-color: var(--chock); text-decoration-thickness: 3px; text-underline-offset: 5px; }
-  .side-body .more.apt { text-decoration-color: var(--navy); }
-
-  .explore2 { margin-top: 96px; background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 64px 0; }
-  .explore2 .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; align-items: center; }
-  .explore2 h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -.8px; font-weight: 800; }
-  .explore2 .explore-form { border-radius: 999px; }
-  .explore2 .explore-form .picker input { padding: 14px 20px; border-radius: 999px 0 0 999px; }
-  .explore2 .explore-form button { background: var(--navy); color: #fff; padding: 0 26px; }
-  .explore2 .explore-form button:hover { background: #0B1426; }
-  .explore2 .explore-try .chip { padding: 6px 16px; font-size: 15px; }
-
-  .cta-band { background: var(--chock); color: var(--navy); padding: 64px 0; }
-  .cta-band .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; }
-  .cta-band h2 { margin: 0; flex: 1 1 420px; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -1px; font-weight: 800; max-width: 16em; }
-  .cta-band .button { font-size: 19px; padding: 17px 34px; border-radius: 12px; }
-  .cta-band + .contact { margin-top: 0; }
-  @media (max-width: 860px) {
-    .side-grid, .explore2 .wrap { grid-template-columns: minmax(0, 1fr); }
-    .sides { padding-top: 64px; } .explore2 { margin-top: 64px; padding: 48px 0; }
-    .side-head { padding: 20px 20px; } .side-body { padding: 4px 20px 22px; }
-    .top-hero header { padding-top: 16px; } .top-hero nav.top { width: 100%; gap: 4px 20px; }
-    .top-hero nav.top a.cta { margin-left: auto; padding: 8px 16px; }
-  }
-  @media (max-width: 400px) { .top-hero nav.top { gap: 4px 14px; } .top-hero nav.top a.cta { margin-left: 0; } }
+.kicker1{font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--chock);margin:0 0 14px}
+.headline{font-size:clamp(36px,5.4vw,64px);line-height:1.02;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
+.headline em{font-style:normal;color:var(--chock)}
+.picker{position:relative;flex:1;min-width:0;display:flex}
+.picker input{width:100%}
+#air-list{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(20,33,61,.18);z-index:6}
+#air-list li{display:flex;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+#air-list li.act,#air-list li:hover{background:#eef0f5}
+#air-list b{color:var(--navy);min-width:42px}
+.try{font-size:15px;color:var(--mute);margin:-12px 0 26px}
+.try a{display:inline-block;border:1.5px solid var(--navy);border-radius:999px;padding:2px 12px;margin:0 4px;font-weight:700;text-decoration:none;color:var(--navy)}
+.twinpic{display:block;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(20,33,61,.18)}
+.twinpic img{width:100%;aspect-ratio:1600/840;object-fit:cover}
+.twinpic span{position:absolute;left:18px;bottom:18px;background:var(--chock);color:var(--navy);font-weight:800;border-radius:999px;padding:10px 20px}
+.solver-frame{border-radius:16px;overflow:hidden;background:#0d1730;aspect-ratio:16/10;margin-top:8px;border:1px solid rgba(255,255,255,.14)}
+.solver-frame iframe{width:100%;height:100%;border:0;display:block}
+.watch{margin-top:54px}.watch h3{font-size:26px;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}.watch p{color:#c9d2e6;max-width:700px;margin:0 0 14px}
+.watch .small{font-size:14px}
+.built{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-top:26px}
+.built .av{flex:0 0 56px;height:56px;border-radius:50%;background:var(--navy);color:var(--chock);display:grid;place-items:center;font-size:24px}
+.built p{margin:0;font-size:16.5px}
+.form label{font-size:13.5px;font-weight:700;color:var(--navy);display:grid;gap:4px}
+.form .hp{position:absolute;left:-9999px}
+.form .msg{margin:0;font-size:14.5px;font-weight:600}.form .msg.ok{color:var(--ok)}.form .msg.bad{color:var(--bad)}
+.cta p{font-size:18px;margin:0 0 10px}.cta .alt{font-size:15px}
+footer .wrap{display:grid;gap:8px}
+@media(max-width:900px){.solver-frame{aspect-ratio:4/5}.built{align-items:flex-start}}
 </style>
 </head>
 <body>
 <main>
-  <section class="top-hero">
-    <img class="top-bg" src="images/home-las.webp" width="940" height="342" alt="" aria-hidden="true">
-    <div class="wrap">
-      <header>
-        <a class="brand" href="/" aria-label="Chockwise home">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="38" fill="none" stroke="#FFFFFF" stroke-width="12"></circle>
-            <circle cx="60" cy="60" r="12" fill="#FFFFFF"></circle>
-            <path d="M16 104 L37 104 L16 83 Z" fill="#F2B705"></path>
-            <path d="M104 104 L83 104 L104 83 Z" fill="#F2B705"></path>
-            <rect x="6" y="104" width="108" height="8" rx="2" fill="#FFFFFF"></rect>
-          </svg>
-          <span>chockwise</span>
-        </a>
-        <nav class="top" aria-label="Main">
-          <a href="/for-airlines">For Airlines</a>
-          <a href="/for-airports">For Airports</a>
-          <a href="/airports/">Airports</a>
-          <a href="/airlines/">Airlines</a>
-          <a href="/routes">Routes</a>
-          <a href="https://app.chockwise.com/demo">See how it works</a>
-          <a href="https://app.chockwise.com/demo?beat">Beat the solver</a>
-          <a class="cta" href="#contact">Request access</a>
-        </nav>
-      </header>
-      <div class="top-copy">
-        <h1 class="kicker">Airport gate management software for airlines and airports</h1>
-        <p class="headline">Make every minute at every gate count.</p>
-        <p class="top-tag">Maximize the value of every gate, every single day.</p>
-        <p class="top-sub">Every gate at every airport we cover: who uses it, how hard it works, and when it sits empty. Gate utilization, turn times and idle gaps from real flight data, for gate planning and allocation, with no cameras to install.</p>
-        <div class="buttons">
-          <a class="button demo" href="https://app.chockwise.com/demo">See how it works</a>
-          <a class="button beat" href="https://app.chockwise.com/demo?beat">Beat the solver</a>
-          <a class="button ghost" href="#contact">Request access</a>
-        </div>
-      </div>
-      <div class="hero-find" id="explore" aria-label="Find an airport">
-        <p class="hf-say"><b>Free to explore:</b> look up any of <span data-k="airports">269</span> airports and see every gate and the airline that uses it.</p>
-        <div class="hf-box">
-          <div class="explore-find">
-            <form class="explore-form" id="air-form" action="/airports/">
-              <div class="picker"><input id="air-in" autocomplete="off" placeholder="City or airport code" aria-label="Find an airport"><ul id="air-list" role="listbox" hidden></ul></div>
-              <button type="submit">Show gates</button>
-            </form>
-          </div>
-          <div class="explore-try">Try <a class="chip" href="/airports/san">SAN</a><a class="chip" href="/airports/las">LAS</a><a class="chip" href="/airports/ord">ORD</a><a class="all" href="/airports/">All airports →</a></div>
-        </div>
-      </div>
+<div class="hero">
+  <img class="bg" src="images/twin-san.webp" width="1600" height="840" alt="" aria-hidden="true" fetchpriority="high">
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/" aria-label="Chockwise home"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="38" fill="none" stroke="#fff" stroke-width="12"/><circle cx="60" cy="60" r="12" fill="#fff"/><path d="M16 104 L37 104 L16 83 Z" fill="#F2B705"/><path d="M104 104 L83 104 L104 83 Z" fill="#F2B705"/><rect x="6" y="104" width="108" height="8" rx="2" fill="#fff"/></svg><span>chockwise</span></a>
+      <button class="burger" id="burger" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav class="top" id="nav" aria-label="Main"><a href="/for-airlines">For Airlines</a><a href="/for-airports">For Airports</a><a href="/airports/">Airports</a><a href="/airlines/">Airlines</a><a href="/routes">Routes</a><a href="https://app.chockwise.com/demo">Live Demo</a><a class="pill" href="#contact">Request access</a></nav>
+    </header>
+    <div class="hero-copy">
+      <h1 class="kicker1">Airport gate management software for airlines and airports</h1>
+      <div class="who" role="group" aria-label="Who are you with"><button id="w-al" aria-pressed="true">I’m with an airline</button><button id="w-ap" aria-pressed="false">I’m with an airport</button></div>
+      <p class="headline" id="hl">Find the open gate <em>before they do.</em></p>
+      <p class="sub" id="sub">Chockwise is a working digital twin of every gate at <span data-k="airports">269</span> airports: who uses it, how hard it works and when it sits empty. See where your next flight fits and which gate you could win, with no cameras and no integration.</p>
+      <div class="btns"><a class="btn y" href="#contact">Schedule a call</a><a class="btn g" href="/airports/san-3d.html">▶ Explore San Diego live in 3D</a></div>
     </div>
-  </section>
+  </div>
+  <a class="livetag" href="/airports/san-3d.html"><i class="dot"></i>San Diego (SAN) in 3D · open it</a>
+</div>
+<div class="proof" aria-label="Chockwise data so far"><div class="wrap"><span><b data-k="airports">269</b>airports</span><span><b data-k="gates">10,473</b>gates mapped</span><span><b data-k="flights" data-fmt="m">3.3M</b>flights measured</span><span><b data-k="airlines">580</b>airlines</span><span class="r">No cameras. No AODB integration. Live in days.</span></div></div>
 
-  <section class="counts" aria-label="Chockwise data so far">
-    <div class="wrap">
-      <div class="count-grid">
-        <div class="count"><b data-k="airports">269</b><span>Airports</span></div>
-        <div class="count"><b data-k="gates">10,473</b><span>Gates mapped</span></div>
-        <div class="count"><b data-k="airlines">580</b><span>Airlines seen</span></div>
-        <div class="count"><b data-k="flights">3,255,821</b><span>Flights tracked</span></div>
-        <div class="count insight"><b data-k="insights">2,800,310</b><span>Insights derived</span></div>
-      </div>
-      <div class="count-sub">
-        <span><b data-k="turns">675,408</b> turns measured</span>
-        <span><b data-k="tows">38,721</b> tows detected</span>
-        <span><b data-k="gate_hours">2,261,685</b> gate-hours timed</span>
-        <span><b data-k="idle_gaps">601,783</b> idle gaps measured</span>
-        <span><b data-k="seats" data-fmt="m">193.9M</b> seats counted</span>
-      </div>
-      <div class="count-note">Running totals across every airport we cover, updated <span data-k="updated">Dec 15, 2026</span>. Insights = turns, tows, idle gaps between flights, gate-ownership calls and flights with a seat count, all worked out from the raw flights.</div>
+<section id="questions">
+  <div class="wrap">
+    <p class="kick">Start with your question</p>
+    <h2>Three questions every gate meeting turns on.</h2>
+    <p class="lead">Pick one. This is the kind of answer Chockwise gives, from real flights at the gates, not from a schedule file or a lease.</p>
+    <div class="qa">
+      <div class="qs" role="tablist" id="qs"></div>
+      <div class="ans" id="ans" role="tabpanel"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="solver" id="solver" aria-label="The gate solver at work">
-    <div class="wrap">
-      <p class="kicker">Gate optimization</p>
-      <h2>Watch the gate solver fix a broken afternoon.</h2>
-      <p class="lead">Three gates close and 14 planes have nowhere to park. The solver finds every one a gate, one move at a time, and uses the tow spots only where nothing else fits.</p>
+<section class="dark" id="see">
+  <div class="wrap">
+    <p class="kick">See it working</p>
+    <h2>Six things you can try before you talk to anyone.</h2>
+    <p class="lead">Most of Chockwise is open to play with. Nothing to install, no login.</p>
+    <div class="feat">
+      <a class="card big" href="/airports/san-3d.html"><div class="pic" style="background-image:url(images/twin-san-800.webp)"><span class="tag">San Diego</span><span class="play">▶ Open in 3D</span></div><div class="b"><h3>The airport, as a 3D digital twin</h3><p>Every gate, jet bridge and taxiway, with planes arriving, parking and pushing back. Day and night, the local weather, and the gate each plane is at. Click any plane to follow it.</p></div></a>
+      <a class="card" href="https://app.chockwise.com/demo?beat"><div class="pic"><div class="gantt"><div><i style="left:4%;width:22%;background:#3b82f6"></i><i style="left:34%;width:18%;background:#3b82f6"></i><i style="left:64%;width:26%;background:#F2B705"></i></div><div><i style="left:10%;width:30%;background:#ef4444"></i><i style="left:52%;width:20%;background:#ef4444"></i></div><div><i style="left:2%;width:16%;background:#22c55e"></i><i style="left:28%;width:24%;background:#F2B705"></i><i style="left:70%;width:22%;background:#22c55e"></i></div><div><i style="left:18%;width:26%;background:#3b82f6"></i><i style="left:58%;width:30%;background:#3b82f6"></i></div><div><i style="left:6%;width:20%;background:#a855f7"></i><i style="left:40%;width:22%;background:#F2B705"></i></div><div><i style="left:24%;width:34%;background:#ef4444"></i><i style="left:72%;width:18%;background:#22c55e"></i></div></div><span class="play">▶ Play level 1</span></div><div class="b"><h3>Beat the gate solver</h3><p>A gate closes and planes need somewhere to park. Fix the afternoon in fewer moves than the solver.</p></div></a>
+      <a class="card" href="https://app.chockwise.com/demo/replay"><div class="pic" style="background-image:url(images/app-gate-map-640.webp)"><span class="play">▶ Watch a day</span></div><div class="b"><h3>Gate Replay</h3><p>A whole day at the gates on a slider: planes come and go, gates open up, the tight hour shows itself.</p></div></a>
+      <a class="card" href="/for-airlines"><div class="pic"><div class="chat"><div class="u">Could we launch a 787 from LAX at 15:00?</div><div class="c">Probably. A wide-body gate was available 13:30–15:00 on 20 of 20 weekdays, most often 68B…</div></div></div><div class="b"><h3>Ask Chockwise</h3><p>An AI analyst that answers gate questions in plain English, with the flights behind every number.</p></div></a>
+      <a class="card" href="/airports/"><div class="pic" style="background-image:url(images/home-ord.webp)"><span class="tag"><span data-k="airports">269</span> airports</span></div><div class="b"><h3>Live gate map of your airport</h3><p>Every gate colored by the airline that really uses it. Free, for every airport we cover.</p></div></a>
+      <a class="card" href="/taxi/"><div class="pic"><div class="sim"></div><span class="play">▶ Taxi an airliner</span></div><div class="b"><h3>Airplane taxi simulator</h3><p>Steer an airliner from the runway to the gate on real taxiways, with Ground on the radio. Built by a 787 captain.</p></div></a>
+    </div>
+    <div class="watch" id="solver">
+      <h3>Or just watch: the gate solver fixes a broken afternoon.</h3>
+      <p>Three gates close and 14 planes have nowhere to park. The solver finds every one a gate, one move at a time, and uses the tow spots only where nothing else fits.</p>
       <div class="solver-frame"><iframe src="https://app.chockwise.com/demo?watch" title="The Chockwise gate solver placing planes on a simulated afternoon" loading="lazy"></iframe></div>
-      <p class="note">A made-up airport and day. The solver is real: <a href="https://app.chockwise.com/demo?beat">try to beat it</a>.</p>
+      <p class="small" style="margin-top:10px">A made-up airport and day. The solver is real: <a href="https://app.chockwise.com/demo?beat">try to beat it</a>.</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="ai" id="ai">
-    <div class="wrap">
-      <p class="kicker">AI-enabled aviation analytics</p>
-      <h2>Your gates, explained by AI. Every week.</h2>
-      <p class="lead">Gate data is only useful when someone reads it. The Chockwise AI analyst reads all of it: every turn, tow and empty minute at every gate, for you and for the carrier next door. Then it tells you what changed, why, and what to do next.</p>
-      <div class="ai-grid">
-        <div class="ai-list">
-          <div class="card"><h3><i>?</i>Ask in plain English</h3><p>“Which American gates at DFW sat empty more than 4 hours on Tuesdays?” Get the answer as a table, a map and a chart, with the flights behind it.</p></div>
-          <div class="card"><h3><i>✎</i>Written briefings</h3><p>A weekly report for each station and hub: turn times, tows, gate changes and new flying, with the cause and the gates it happened at.</p></div>
-          <div class="card"><h3><i>↻</i>Gate optimization</h3><p>The fewest gates your schedule needs, which gates can take which aircraft, and what-if plans for new flying, before the allocation meeting.</p></div>
-        </div>
-        <article class="brief" aria-label="Example weekly briefing">
-          <div class="brief-head">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="38" fill="none" stroke="#fff" stroke-width="12"/><circle cx="60" cy="60" r="12" fill="#fff"/><path d="M16 104 L37 104 L16 83 Z" fill="#F2B705"/><path d="M104 104 L83 104 L104 83 Z" fill="#F2B705"/><rect x="6" y="104" width="108" height="8" rx="2" fill="#fff"/></svg>
-            <div><b>Weekly gate briefing · O’Hare (ORD)</b><span>For an airline’s station operations · sample week</span></div>
-            <span class="tag">Example</span>
-          </div>
-          <div class="brief-body">
-            <p>Your average turn at ORD grew by <b>6 minutes (+12%)</b> this week. Most of it traces to tows, which rose from <b>159 to 187</b> a week, concentrated on the L concourse during the 15:00–19:00 bank.</p>
-            <div class="stat">
-              <div><b>56 min</b><span>average turn <em class="up">+6</em></span></div>
-              <div><b>187</b><span>tows this week <em class="up">+28</em></span></div>
-              <div><b>91%</b><span>L-gate use, 15:00–19:00</span></div>
-            </div>
-            <ul>
-              <li>New regional flying added 41 departures a week, all assigned to gates L1–L9.</li>
-              <li>K-concourse gates that take the same aircraft sat empty 31% of the same window.</li>
-              <li>Moving 6 of the new departures to K would remove an estimated 20 tows a week.</li>
-            </ul>
-            <div class="brief-ask">
-              <p>Would you like to work on strategies to cut tows at L, or rebalance the new flying across K and L?</p>
-              <div class="chips"><span>Build a tow plan</span><span>Rebalance gates</span><span>Show the flights</span></div>
-            </div>
-            <div class="brief-foot">Example briefing with illustrative numbers.</div>
-          </div>
-        </article>
-      </div>
+<section id="twin">
+  <div class="wrap">
+    <p class="kick">A digital twin of the airport</p>
+    <h2>Your airport is already mapped.</h2>
+    <p class="lead"><span data-k="airports">269</span> airports and <span data-k="gates">10,473</span> gates, each one placed on its real terminal and filled with the airlines that use it. Type yours to see every gate.</p>
+    <form class="find" id="air-form" action="/airports/"><div class="picker"><input id="air-in" autocomplete="off" placeholder="City or airport code" aria-label="Find an airport"><ul id="air-list" role="listbox" hidden></ul></div><button type="submit">Show gates</button></form>
+    <p class="try">Try <a href="/airports/san">SAN</a><a href="/airports/las">LAS</a><a href="/airports/ord">ORD</a> or see <a href="/airports/" style="border:0;padding:0;text-decoration:underline">all airports</a></p>
+    <a class="twinpic" href="/airports/san-3d.html"><img src="images/twin-san.webp" width="1600" height="840" loading="lazy" alt="San Diego airport modeled in 3D: Terminal 2 with planes parked at their gates, jet bridges, taxiways and the runway."><span>▶ Open San Diego in 3D</span></a>
+    <div class="levels">
+      <div><em>The model</em><b>The airport in 3D</b><p>Gates, terminals, jet bridges, taxiways and planes in each airline’s colors. San Diego is open today; more airports are on the way.</p></div>
+      <div><em>The real day</em><b>Yesterday at the gates</b><p>Which plane was at which gate, for how long, and what sat empty, replayed on a slider.</p></div>
+      <div><em>For partners</em><b>Live</b><p>Planes where they are right now, the gate each arrival is going to, and alerts when yours lands or pushes back.</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="feature wide" id="planning">
-    <div class="wrap feature-grid">
-      <div class="copy">
-        <p class="kicker">Gate map</p>
-        <h2>Every gate, scored and ranked.</h2>
-        <p>Point at any gate to see the airline that uses it, the airline mix, planes turned and seats out a day, where it ranks at the airport, the average turn, overnight stays and the largest aircraft it has handled. One click opens that gate’s day, minute by minute, for the last 14 days.</p>
-        <p class="punch">Know which gates carry the airport, and which exclusive gates are quietly sitting idle.</p>
-      </div>
-      <figure>
-        <a href="images/app-gate-map.webp" aria-label="Open full-size image"><img class="shot" src="images/app-gate-map.webp" width="1720" height="850" loading="lazy"
-             alt="The Chockwise gate map at San Diego: Terminal 2 gates colored by the airline that uses each one, with gate 38's card showing Delta exclusive, 5.8 planes turned a day (25th of 52), 682 seats out a day, a 66-minute average turn and 41.7 percent time at the gate."></a>
-        <figcaption>San Diego, Terminal 2: gate 38 turns 5.8 planes a day and ranks 25th of 52.</figcaption>
-      </figure>
+<section style="padding-top:0" id="who">
+  <div class="wrap">
+    <p class="kick">Who it is for</p>
+    <h2>Both sides of the gate.</h2>
+    <div class="sides" style="margin-top:22px">
+      <div class="side"><a class="h" href="/for-airlines" style="display:block;text-decoration:none"><small>Win the gates you need</small><b>Chockwise for Airlines</b></a><ul>
+        <li>Add flights without adding gates<span>See how many more turns fit on the gates you already have, hour by hour.</span></li>
+        <li>Walk in with the evidence<span>A printable negotiation pack: the gates to ask for, with idle-time proof.</span></li>
+        <li>Know when a gate changes hands<span>Alerts within days, at every station you fly to.</span></li></ul><a class="more" href="/for-airlines">See everything for airlines →</a></div>
+      <div class="side apt"><a class="h" href="/for-airports" style="display:block;text-decoration:none"><small>Fill the gates you have</small><b>Chockwise for Airports</b></a><ul>
+        <li>See which airline works its gates hardest<span>Every carrier side by side, from actual use, not the lease.</span></li>
+        <li>Decide who gets the next gate<span>Gate Offer ranks each airline by the flights it could add there.</span></li>
+        <li>Check the lease rule<span>Turns per gate tested against your minimum-use clause. Pilot.</span></li></ul><a class="more" href="/for-airports">See everything for airports →</a></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="sides" id="who" aria-label="Chockwise for airlines and for airports">
-    <div class="wrap">
-      <p class="kicker">Who it is for</p>
-      <h2>Both sides of the gate.</h2>
-      <div class="side-grid">
-        <div class="side">
-          <a class="side-head" href="/for-airlines"><small>Win the gates you need</small><b>Chockwise for Airlines</b></a>
-          <div class="side-body">
-            <div class="q"><b>Can we add a 787 at 15:00?</b><span>New Flight</span></div>
-            <div class="q"><b>Which shared gate could become ours?</b><span>Free a Gate</span></div>
-            <div class="q"><b>How do our gates compare with theirs?</b><span>Competitor Scorecard</span></div>
-            <a class="more" href="/for-airlines">See everything for airlines</a>
-          </div>
-        </div>
-        <div class="side">
-          <a class="side-head apt" href="/for-airports"><small>Fill the gates you have</small><b>Chockwise for Airports</b></a>
-          <div class="side-body">
-            <div class="q"><b>Which airline uses its gates hardest?</b><span>Airline Scorecard</span></div>
-            <div class="q"><b>Who should we offer this gate to?</b><span>Gate Offer</span></div>
-            <div class="q"><b>Where do we run out of gates when flights run late?</b><span>Delay Risk</span></div>
-            <a class="more apt" href="/for-airports">See everything for airports</a>
-          </div>
-        </div>
-      </div>
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kick">How it starts</p>
+    <h2>Useful on day one. Nothing to install.</h2>
+    <div class="steps" style="margin-top:22px">
+      <div><b>Tell us your airports</b><p>Most are already mapped and measured. A new one takes days, not a project.</p></div>
+      <div><b>Log in and ask</b><p>Your gates, your competitors’ gates, four weeks of history and the AI analyst.</p></div>
+      <div><b>Get the weekly briefing</b><p>What changed at the gates, why, and what to do about it, for each station.</p></div>
     </div>
-  </section>
+    <div class="built"><div class="av">✈</div><p><b>Built by a 787 captain at a major U.S. airline.</b> Chockwise needs no cameras and no connection to an airport’s systems: it works from flight data, so it covers your gates and your competitors’ the same way. <a href="/press">About Chockwise</a></p></div>
+  </div>
+</section>
 
-  <section class="vs" id="compare" aria-label="Chockwise compared with existing platforms">
-    <div class="wrap">
-      <p class="kicker">How Chockwise is different</p>
-      <h2>Planning intelligence across airports, not another ops system at one.</h2>
-      <p class="lead">Existing airport and airline platforms run the day at a single airport. Chockwise shows how every gate is used across the airports you fly to, yours and your competitors’, with no hardware to install: gate utilization and gate and stand allocation planning, not another system to run the day.</p>
-      <div class="vs-wrap">
-        <table class="vs-table">
-          <thead><tr><th scope="col">Capability</th><th scope="col">Existing airport and airline platforms</th><th scope="col" class="us">Chockwise</th></tr></thead>
-          <tbody>
-          <tr><th scope="row">Deployment</th><td data-label="Existing platforms">Camera installs, AODB/RMS integrations, on-site or heavy IT work, built airport by airport</td><td class="us" data-label="Chockwise"><span class="ck-row"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#15803D"/><path d="M5.6 10.4l2.9 2.9 5.9-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A software and data product only: no cameras or hardware, so it rolls out across many airports quickly</span></span></td></tr>
-          <tr><th scope="row">Scope</th><td data-label="Existing platforms">Deep real-time execution at one airport, or a few, for the operator</td><td class="us" data-label="Chockwise"><span class="ck-row"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#15803D"/><path d="M5.6 10.4l2.9 2.9 5.9-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Competitive intelligence across many airports, with a network and station planning view of you and your competitors</span></span></td></tr>
-          <tr><th scope="row">Primary users</th><td data-label="Existing platforms">Ops control, ground handlers and day-of-operations teams</td><td class="us" data-label="Chockwise"><span class="ck-row"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#15803D"/><path d="M5.6 10.4l2.9 2.9 5.9-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Network planners, station managers, airport commercial and strategy teams, and ground ops</span></span></td></tr>
-          <tr><th scope="row">Core outputs</th><td data-label="Existing platforms">Live timestamps, alerts, predicted off-block times, safety and emissions monitoring</td><td class="us" data-label="Chockwise"><span class="ck-row"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#15803D"/><path d="M5.6 10.4l2.9 2.9 5.9-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A plain-English AI analyst, weekly briefings with recommendations, what-if gate optimization, idle-gap and tow analysis</span></span></td></tr>
-          <tr><th scope="row">Cost and rollout</th><td data-label="Existing platforms">Enterprise contracts with high setup costs, often six figures per airport per year, and rollouts that take months at each airport</td><td class="us" data-label="Chockwise"><span class="ck-row"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#15803D"/><path d="M5.6 10.4l2.9 2.9 5.9-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fast rollout, in days to weeks, with competitive, value-added pricing</span></span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta-band" aria-label="Request access">
-    <div class="wrap">
-      <h2>Walk into the gate meeting already knowing the answer.</h2>
-      <a class="button" href="#contact">Request access</a>
-    </div>
-  </section>
-
-  <section class="contact" id="contact">
-    <div class="wrap">
-      <div class="contact-grid">
-        <div class="contact-side">
-          <h2>Ask what your competitor’s gates are really doing.</h2>
-          <p>We’re adding airports every week and opening the AI analyst to enterprise partners. If you plan the network, run the station, or handle the ground, request access and we’ll be in touch.</p>
-          <p class="alt">Or email <a href="mailto:info@chockwise.com">info@chockwise.com</a> · follow <a href="https://x.com/chockwise">@chockwise on X</a></p>
-        </div>
-        <form class="req" id="req" novalidate>
-          <div class="row2">
-            <label>Name<input name="name" autocomplete="name" required></label>
-            <label>Work email<input name="email" type="email" autocomplete="email" required></label>
-          </div>
-          <div class="row2">
-            <label>Company<input name="company" autocomplete="organization" required placeholder="Airline, airport…"></label>
-            <label>Title <span class="opt">(optional)</span><input name="title" autocomplete="organization-title"></label>
-          </div>
-          <label>What do you work on?
-            <select name="role" required>
-              <option value="">Choose one</option>
-              <option>Network planning</option>
-              <option>Station / airport operations</option>
-              <option>Ground handling</option>
-              <option>Airport authority or properties</option>
-              <option>Analytics / strategy</option>
-              <option>Investor</option>
-              <option>Media</option>
-              <option>Other</option>
-            </select></label>
-          <label>Airports you care about <span class="opt">(optional)</span><input name="airports" placeholder="e.g. ORD, DFW, LAX"></label>
-          <label>Anything else? <span class="opt">(optional)</span><textarea name="message"></textarea></label>
-          <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="submit">Request access</button>
-          <p class="msg" id="req-msg" role="status" aria-live="polite"></p>
-          <p class="note">We use your details only to reply to you. <a href="/privacy" style="color:inherit">Privacy policy</a></p>
-        </form>
-      </div>
-    </div>
-  </section>
+<section class="cta" id="contact">
+  <div class="wrap">
+    <div><h2>See your own gates. Schedule a call.</h2><p>Five quick questions so we know who you are and which airports to have open. We’ll reply with times.</p><p class="alt">Or email <a href="mailto:info@chockwise.com">info@chockwise.com</a> · follow <a href="https://x.com/chockwise">@chockwise on X</a></p></div>
+    <form class="form" id="req" novalidate>
+      <label>Your name<input name="name" autocomplete="name" required></label>
+      <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Airline or airport<input name="company" autocomplete="organization" required></label>
+      <label>What do you work on?<select name="role" required><option value="">Choose one</option><option>Network planning</option><option>Station / airport operations</option><option>Airport authority or properties</option><option>Ground handling</option><option>Analytics / strategy</option><option>Investor</option><option>Media</option><option>Other</option></select></label>
+      <label>Which airports matter most to you?<input name="airports" placeholder="e.g. ORD, DFW, LAX"></label>
+      <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit">Schedule a call</button>
+      <p class="msg" id="req-msg" role="status" aria-live="polite"></p>
+      <small>We use your details only to reply to you. <a href="/privacy" style="color:inherit">Privacy policy</a></small>
+    </form>
+  </div>
+</section>
 </main>
-
 <footer>
   <div class="wrap">
     <span>© <span id="year">2026</span> Chockwise LLC · <a href="/for-airlines" style="color:inherit">For Airlines</a> · <a href="/for-airports" style="color:inherit">For Airports</a> · <a href="https://app.chockwise.com/demo" style="color:inherit">See how it works</a> · <a href="/taxi/" style="color:inherit">Airplane taxi simulator</a> · <a href="/press" style="color:inherit">Press</a> · <a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a></span>
-    <span>Screens and the example briefing show illustrative data. Flight data: FlightAware. Building outlines © OpenStreetMap contributors.</span>
+    <span>Example answers show figures from Los Angeles in November 2026 or, where marked, made-up figures. Flight data: FlightAware. Building outlines © OpenStreetMap contributors.</span>
   </div>
 </footer>
 <script>
@@ -755,16 +395,16 @@
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var f = form.elements, missing = ['name', 'email', 'company', 'role'].filter(function (k) { return !f[k].value.trim(); });
-      if (missing.length) { say('Please fill in your name, work email, company and what you work on.', false); f[missing[0]].focus(); return; }
+      if (missing.length) { say('Please fill in your name, work email, airline or airport, and what you work on.', false); f[missing[0]].focus(); return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())) { say('Please check your email address.', false); f.email.focus(); return; }
       if (f.botcheck.checked) return;   // a bot filled the hidden box
       var d = {};
-      ['name', 'email', 'company', 'title', 'role', 'airports', 'message'].forEach(function (k) { d[k] = f[k].value.trim(); });
-      var subject = 'Chockwise access request: ' + d.company + ' (' + d.role + ')';
-      if (window.gtag) gtag('event', 'generate_lead', { form: 'request_access', role: d.role });
+      ['name', 'email', 'company', 'role', 'airports'].forEach(function (k) { d[k] = f[k].value.trim(); });
+      var subject = 'Chockwise call request: ' + d.company + ' (' + d.role + ')';
+      if (window.gtag) gtag('event', 'generate_lead', { form: 'schedule_call', role: d.role });
       if (!WEB3FORMS_KEY) {
-        var body = ['Name: ' + d.name, 'Email: ' + d.email, 'Company: ' + d.company, 'Title: ' + d.title, 'Works on: ' + d.role,
-                    'Airports: ' + d.airports, '', d.message].join('\n');
+        var body = ['Name: ' + d.name, 'Email: ' + d.email, 'Company: ' + d.company, 'Works on: ' + d.role,
+                    'Airports: ' + d.airports].join('\n');
         location.href = 'mailto:info@chockwise.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
         say('Your email app should open with your request filled in; just press send.', true);
         return;
@@ -779,7 +419,7 @@
         else throw new Error((j && j.message) || 'failed');
       }).catch(function () {
         say('That didn’t go through. Please email info@chockwise.com instead.', false);
-      }).finally(function () { btn.disabled = false; btn.textContent = 'Request access'; });
+      }).finally(function () { btn.disabled = false; btn.textContent = 'Schedule a call'; });
     });
   })();
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -852,13 +492,38 @@
     });
     list.addEventListener('mousedown', function (e) { var li = e.target.closest('li'); if (li) { e.preventDefault(); go(li.dataset.c); } });
     input.addEventListener('blur', function () { setTimeout(function () { items = []; draw(); }, 100); });
+    var asked = false;
+    function load() { if (asked) return; asked = true;
     fetch('airports/manifest.json').then(function (r) { return r.ok ? r.json() : null; })
       .then(function (m) {
         if (!m) return;
         A = {}; Object.keys(m).forEach(function (c) { if (m[c] && m[c].published && !m[c].moved) A[c] = m[c]; });
                 if (input.value) { items = search(input.value); draw(); }
-      }).catch(function () {});
+      }).catch(function () {}); }
+    input.addEventListener('focus', load); input.addEventListener('input', load);
   })();
+</script>
+<script>
+const Q={al:[
+ {q:"Can we add a 787 at 15:00?",s:"New Flight",h:`<p class="q">United · 787 · leaves LAX 15:00 · weekdays</p><p class="a"><b>Probably.</b> A wide-body gate is available 13:30–15:00 on 20 of 20 weekdays: open as flown on 12, after towing or re-parking on 8. Most often gate 68B.</p><div class="bars">${[2,3,5,8,6,4,3,5,9,12,10,7,5,6,8,11,9,6,4,3].map((v,i)=>`<i class="${i==9?'hi':''}" style="height:${v*8}%"></i>`).join('')}</div><div class="axis"><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><p class="fine">Extra turns that fit on its own gates, by arrival hour (illustration).</p><div class="tools"><span>New Flight</span><span>Capacity Headroom</span><span>Scenario Builder</span></div>`},
+ {q:"Which shared gate could become ours?",s:"Free a Gate",h:`<p class="q">Los Angeles · gates within reach of your own</p><p class="a"><b>7 gates</b> at LAX could be emptied by moving their flights to other gates. The nearest to yours: 21B in Terminal 2.</p><ul class="moves"><li>Gate 21B · Terminal 2<span>479 m from your nearest gate</span></li><li>Its flights move to other gates<span>20 min between planes</span></li><li>Next step<span>open the moves in the Gate Timeline</span></li></ul><p class="fine">Then print it as a negotiation pack: the gate to ask for, with the idle-time evidence.</p><div class="tools"><span>Free a Gate</span><span>Gate Negotiation Pack</span><span>Gate Timeline</span></div>`},
+ {q:"Where do we run out of gates when flights run late?",s:"Delay Risk",h:`<p class="q">One airline’s own gates · LAX · typical weekday</p><p class="a"><b>No spare gate</b> at the tightest hour on most weekdays. Wide-body gates run out first.</p><div class="strip">${"oooooottoottffttttffttoo".split('').map(c=>`<i class="${c=='o'?'':c}"></i>`).join('')}</div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><p class="fine">Green: room to spare · yellow: one or two · red: none (illustration).</p><div class="tools"><span>Delay Risk</span><span>Gate Replay</span><span>Alerts</span></div>`}],
+ap:[
+ {q:"Which airline uses its gates hardest?",s:"Airline Scorecard",h:`<p class="q">Every airline at the airport · actual use</p><p class="a">The busiest carrier turns <b>8.1 planes a gate a day</b>; the quietest with its own gates, 4.2.</p><ul class="moves"><li>Airline A · 23 gates<span>8.1 a day</span></li><li>Airline B · 19 gates<span>7.4 a day</span></li><li>Airline C · 40 gates<span>6.0 a day</span></li><li>Airline D · 5 gates<span style="color:#b4232c">4.2 a day</span></li></ul><p class="fine">Made-up airport and figures, to show the layout.</p><div class="tools"><span>Airline Scorecard</span><span>Common-Use Report</span><span>Lease check · pilot</span></div>`},
+ {q:"Who should we offer this gate to?",s:"Gate Offer",h:`<p class="q">One common-use gate · ranked by flights each airline could add</p><p class="a">Offered to <b>Airline B</b>, this gate adds 6 turns on a busy day, beside gates it already uses.</p><div class="bars">${[6,5,3,2,1].map((v,i)=>`<i class="${i==0?'hi':''}" style="height:${v*15}%"></i>`).join('')}</div><div class="axis"><span>Airline B</span><span>A</span><span>C</span><span>E</span><span>D</span></div><p class="fine">Made-up figures, to show the layout.</p><div class="tools"><span>Gate Offer</span><span>Capacity Headroom</span><span>Scenario Builder</span></div>`},
+ {q:"Where do we run out of gates when flights run late?",s:"Delay Risk",h:`<p class="q">Whole airport · typical weekday</p><p class="a"><b>4 of 45</b> wide-body gates spare at the tightest hour; three terminals have none.</p><div class="strip">${"oooooottoottffttttffttoo".split('').map(c=>`<i class="${c=='o'?'':c}"></i>`).join('')}</div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="tools"><span>Delay Risk</span><span>Gate Replay</span><span>Typical Days</span></div>`}]};
+const N=(document.querySelector('[data-k=airports]')||{}).textContent||'269';
+const T={al:["Find the open gate <em>before they do.</em>",`Chockwise is a working digital twin of every gate at ${N} airports: who uses it, how hard it works and when it sits empty. See where your next flight fits and which gate you could win, with no cameras and no integration.`],
+ ap:["Know what every gate <em>really does.</em>","Chockwise is a working digital twin of your airport’s gates, built from real flights: which airline uses each one, how hard, and where the next flight fits. Decide who gets a gate with evidence, with no cameras and no integration."]};
+let who='al',pick=0;
+function draw(){const L=Q[who];qs.innerHTML=L.map((x,i)=>`<button role="tab" aria-selected="${i==pick}" data-i="${i}">${x.q}<small>${x.s}</small></button>`).join('');ans.innerHTML=L[pick].h;
+ document.getElementById('hl').innerHTML=T[who][0];document.getElementById('sub').innerHTML=T[who][1];
+ document.getElementById('w-al').setAttribute('aria-pressed',who=='al');document.getElementById('w-ap').setAttribute('aria-pressed',who=='ap');}
+const qs=document.getElementById('qs'),ans=document.getElementById('ans');
+qs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.i;draw();}});
+document.getElementById('w-al').onclick=()=>{who='al';pick=0;draw();};document.getElementById('w-ap').onclick=()=>{who='ap';pick=0;draw();};
+document.getElementById('burger').onclick=e=>{const n=document.getElementById('nav');n.classList.toggle('open');e.target.setAttribute('aria-expanded',n.classList.contains('open'));};
+draw();
 </script>
 </body>
 </html>
