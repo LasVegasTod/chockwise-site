@@ -13,9 +13,10 @@ import {VerticalTiltShiftShader} from 'three/addons/shaders/VerticalTiltShiftSha
 
 const box = document.getElementById('scene3d');
 const cfg = JSON.parse(box.dataset.cfg);
-const [D, A, R, OURS] = await Promise.all([fetch(cfg.map).then(r => r.json()), fetch(cfg.art).then(r => r.json()),
+const [D, A, R, OURS, DAY0] = await Promise.all([fetch(cfg.map).then(r => r.json()), fetch(cfg.art).then(r => r.json()),
   cfg.area ? fetch(cfg.area).then(r => r.json()).catch(() => null) : null,   // R: the area round it (site_3d_area.py)
-  cfg.lines ? fetch(cfg.lines).then(r => r.json()).catch(() => ({})) : {}]);   // our lead-in lines: gate -> nose, tail
+  cfg.lines ? fetch(cfg.lines).then(r => r.json()).catch(() => ({})) : {},   // our lead-in lines: gate -> nose, tail
+  cfg.day ? fetch(cfg.day).then(r => r.json()).catch(() => null) : null]);   // one real past day to replay (site_3d_day.py)
 
 // live planes (Todd, Dec 15, 2026: '3D SAN public', and the admin LIVE page at LAS in 3D): cfg.live = the app's feed
 // (live3d.py, from the FAA's SWIM feed); answering and not stale = the real planes replace the made-up ones, every jet
@@ -28,7 +29,12 @@ if (cfg.live) {
     if (j && Array.isArray(j.planes) && !j.stale) LIVE0 = j;
   } catch (e) { LIVE0 = null; }
 }
-if (LIVE0) {
+// a real past day replayed (Todd, Dec 15, 2026: every airport in 3D, 'simulate flights based on some past day ...
+// like an advanced gate replay but it looks like a working airport'): the planes at the gates and the order they come
+// and go are that day's (site_3d_day.py: gate, in, out, airline, size), played sped up by MOVES below; the drawing's
+// own parked planes are not used. Live planes, where the page has them, come first.
+const DAY = !LIVE0 && DAY0 && Array.isArray(DAY0.stays) && DAY0.stays.length ? DAY0 : null;
+if (LIVE0 || DAY) {
   A.planes = [];
   (A.bridges || []).forEach(b => {
     if (!b[4]) return;
@@ -740,7 +746,10 @@ function liveryTex(color, Ln, r, K, LV) {   // LV: lower (belly colour), line (t
     g.fillStyle = 'rgba(150,158,166,0.35)'; g.fillRect(0, 0, w, V(0.9));
     g.fillStyle = sweep ? color : low; g.fillRect(0, tail, w, h - tail);
     if (LV.title) {   // the airline's name along the front of the body on each side, reading nose to tail
-      const T = LV.title, hm = T.height || r * 0.95, mid = (T.at || 0.25) * Ln, kv = h / Ln, ku = w / circ;
+      const T = LV.title, mid = (T.at || 0.25) * Ln, kv = h / Ln, ku = w / circ;
+      let hm = T.height || r * 0.95;
+      if (T.fit) { g.font = T.font || `bold 100px Arial, Helvetica, sans-serif`;   // a long name is painted smaller
+        hm = Math.min(hm, Ln * 0.34 * 100 / Math.max(1, g.measureText(T.text).width * 1.12)); }
       [[0.205, 1], [0.795, -1]].forEach(([uc, sd]) => {
         g.setTransform(0, -sd * kv * hm / 100, sd * ku * hm / 100, 0, w * uc, V(mid));
         g.font = T.font || `bold 100px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -885,6 +894,22 @@ const LIVERY = {
     g.fillStyle = '#ffd34e'; g.beginPath(); g.arc(x, y, r * 0.35, 0, 7); g.fill();
   }},
 };
+// a simple shape in a second colour on the fin, in the spirit of the airline's own (airline_liveries.csv `mark`):
+// a disc, a band rising to the back, the fin's tip, or a cross. F(a, t) = chord share a, height share t; L = mid chord
+const FIN_MARKS = {
+  disc(g, F, L) { const [x, y] = F(0.52, 0.5); g.beginPath(); g.arc(x, y, L * 0.3, 0, 7); g.fill(); },
+  band(g, F) { const p = [F(-0.3, 0.3), F(1.3, 0.52), F(1.3, 0.74), F(-0.3, 0.52)]; g.beginPath(); g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); },
+  tip(g, F) { const p = [F(-0.4, 0.68), F(1.4, 0.68), F(1.4, 1.3), F(-0.4, 1.3)]; g.beginPath(); g.moveTo(...p[0]); p.slice(1).forEach(q => g.lineTo(...q)); g.fill(); },
+  cross(g, F, L) { const [x, y] = F(0.52, 0.5), a = L * 0.3, w = L * 0.1; g.fillRect(x - a, y - w, 2 * a, 2 * w); g.fillRect(x - w, y - a, 2 * w, 2 * a); },
+};
+// many more airlines (Todd, Dec 15, 2026: 'liveries of a lot more airlines'): airline_liveries.csv rows that come
+// with the day's file = a white body, the fin and engines in the airline's colours and its name along the body
+Object.entries((DAY0 && DAY0.air) || cfg.liveries || {}).forEach(([c, v]) => {
+  if (LIVERY[c] || !v || !v[0]) return;
+  LIVERY[c] = {body: v[2] || v[0], fin: v[0], engine: v[1] || '#d5d9dd', belly: !!v[2], pin: !!v[2], sweep: false,
+    title: v[3] ? {text: v[3], color: v[4] || v[0], at: 0.27, fit: true} : null};
+  const mark = FIN_MARKS[v[6]]; if (mark && v[5]) LIVERY[c].draw = (g, F, L) => { g.fillStyle = v[5]; mark(g, F, L); };
+});
 // the fin's picture, in metres: z (along the body, nose first) across, height up; secs = the fin's sections
 // an airline's own tail picture (site_3d.py TAILS: site_3d_assets/tails/<CODE>.png = its logo, centred on the fin's
 // ground; <CODE>-fin.png = the whole fin's artwork, stretched over the fin), else the drawn design
@@ -1127,10 +1152,11 @@ function gear(p) {
   scene.add(grp); return grp;
 }
 const planes = [];
+const codeOf = p => (p && p[7]) || (cfg.brands || {})[String(p && p[5]).toUpperCase()];   // a plane row's airline
 // stands: gate -> where a plane parks there and what is parked now (moving planes, below, use them)
 const stands = {};
 (A.planes || []).forEach(p => {
-  const m = makePlane(p[3], p[4], p[5], (cfg.brands || {})[String(p[5]).toUpperCase()]); planes.push(m);
+  const m = makePlane(p[3], p[4], p[5], codeOf(p)); planes.push(m);
   m.position.set(E(p), 0, -N(p)); m.rotation.y = -p[2] * Math.PI / 180; scene.add(m);
   const kit = gear(p);
   if (p[6] != null) stands[String(p[6])] = {x: E(p), z: -N(p), h: p[2], p, plane: m, kit};
@@ -1220,8 +1246,36 @@ function numberTex(text, sign) {
   });
 }
 
+// a gate with no lead-in line at all still gets a place to park when a real day is replayed: the middle of its shape,
+// nose toward the nearest terminal wall
+if (DAY) {
+  const walls = [];
+  T.forEach(t => { const r = t[1].map(q => [E(q), -N(q)]); for (let i = 0; i < r.length - 1; i++) walls.push([r[i], r[i + 1]]); });
+  D.gates.forEach(g => {
+    if (!g.at || stands[String(g.g)] || !walls.length) return;
+    const at = [E(g.at), -N(g.at)]; let best = null;
+    walls.forEach(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1e-9;
+      const k = Math.max(0, Math.min(1, ((at[0] - a[0]) * dx + (at[1] - a[1]) * dz) / l2)), q = [a[0] + dx * k, a[1] + dz * k];
+      const d = Math.hypot(q[0] - at[0], q[1] - at[1]); if (!best || d < best.d) best = {d, q}; });
+    if (!best || best.d < 3 || best.d > 160) return;
+    const ux = (at[0] - best.q[0]) / best.d, uz = (at[1] - best.q[1]) / best.d;   // nose -> tail: away from the wall
+    stands[String(g.g)] = {nose: [at[0] - ux * 19, at[1] - uz * 19], u: [ux, uz], wheel: false, h: (Math.atan2(-ux, uz) * 180 / Math.PI + 360) % 360};
+  });
+}
+
 // --- camera: start over the gates named in the page (else all of them), tilted like a tower view ---------------
-const focus = (cfg.focus && cfg.focus.length ? D.gates.filter(g => cfg.focus.includes(g.g)) : D.gates).filter(g => g.at);
+// a big airport opens over its busiest stretch of gates, not so far out that every gate fits (Todd's review, Dec 15,
+// 2026: hubs opened as a speck): the gate with the most gates within CLUSTER_M of it, and those gates
+const CLUSTER_M = 330;
+const focus = (() => {
+  const all = D.gates.filter(g => g.at);
+  if (cfg.focus && cfg.focus.length) { const f = all.filter(g => cfg.focus.includes(g.g)); if (f.length) return f; }
+  const P = all.map(g => [E(g.at), -N(g.at)]), mx = P.reduce((t, q) => t + q[0], 0) / P.length, mz = P.reduce((t, q) => t + q[1], 0) / P.length;
+  if (Math.max(...P.map(q => Math.hypot(q[0] - mx, q[1] - mz))) <= CLUSTER_M * 1.4) return all;
+  let best = -1, bi = 0;
+  P.forEach((q, i) => { const n = P.filter(r => Math.hypot(r[0] - q[0], r[1] - q[1]) < CLUSTER_M).length; if (n > best) { best = n; bi = i; } });
+  return all.filter((g, i) => Math.hypot(P[i][0] - P[bi][0], P[i][1] - P[bi][1]) < CLUSTER_M);
+})();
 const fx = focus.reduce((s, g) => s + E(g.at), 0) / focus.length, fz = -focus.reduce((s, g) => s + N(g.at), 0) / focus.length;
 const fr = Math.max(250, ...focus.map(g => Math.hypot(E(g.at) - fx, -N(g.at) - fz)));
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -1357,11 +1411,13 @@ A.runways.forEach(r => {   // white edge lights along each runway's long sides, 
 lights(nightPts.city, '#ffd9a0', 2.2); lights(nightPts.street, '#ffb35a', 3.2); lights(edge, '#4f7dff', 2.2); lights(centre, '#3dff6a', 1.8); lights(rwy, '#fff4d6', 3);
 // floodlit stands at night (Dec 14, 2026): a soft pool of warm light on the ground under every stand, added on
 const poolMat = new THREE.MeshBasicMaterial({map: canvasTex(128, 128, (g, w, h) => {
+  // a gentle fall-off (Todd, Dec 15, 2026: 'too abrupt ... a hair too bright ... the shape is too discrete'): a bell curve
+  // reaching nothing at the edge, so neighbouring pools melt into one another instead of showing their rims
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(255,222,165,1)'); gr.addColorStop(0.5, 'rgba(255,205,140,0.4)'); gr.addColorStop(1, 'rgba(255,190,120,0)');
+  for (let i = 0; i <= 10; i++) { const r = i / 10, a = Math.pow(1 - r * r, 3); gr.addColorStop(r, `rgba(255,214,155,${a.toFixed(3)})`); }
   g.fillStyle = gr; g.fillRect(0, 0, w, h); }), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide});
 const pools = (() => {
-  const v = [], uv = [], ix = [], R = 46;
+  const v = [], uv = [], ix = [], R = 72;
   Object.values(stands).forEach(st => {
     const c = st.nose ? [st.nose[0] + st.u[0] * 18, st.nose[1] + st.u[1] * 18] : [st.x, st.z], k = v.length / 3;
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { v.push(c[0] + a * R, 0.55, c[1] + b * R); uv.push((a + 1) / 2, (b + 1) / 2); });
@@ -1480,7 +1536,7 @@ function sky() {
   signMats.forEach(m => { m.emissiveIntensity = on * 0.9; });
   yellow.emissiveIntensity = on * 0.55; groundNumMats.forEach(m => { m.emissiveIntensity = on * 0.75; });
   lightSets.forEach(p => { p.material.opacity = Math.min(1, on * 1.1); p.visible = on > 0.03; });
-  nightOn = on; poolMat.opacity = on * 0.32; pools.visible = on > 0.03;
+  nightOn = on; poolMat.opacity = on * 0.13; pools.visible = on > 0.03;
   puffMat.color.copy(lerpC('#2a3346', '#ffffff', day)).lerp(col('#ffc79a'), dusk * 0.5).lerp(col('#a8afb7'), grey * 0.6);
   puffMat.opacity = mix(0.3, 0.5, cov);   // thin enough to see the gates through
   cloudShade.material.opacity = day * low * (cov < 0.9 ? 0.45 + cov * 0.3 : 0);
@@ -1593,7 +1649,11 @@ function addLights(m, p) {
   Object.values(L).forEach(o => m.add(o)); return L;
 }
 const MOVES = LIVE0 ? null : (() => {
-  const MOVE_MAX = 7, TAXI_V = 9, TURN_V = 4.5, GATE_V = 2.2, PUSH_V = 1.4, G = 2;
+  // how much is moving at once follows the airport's size when a day is replayed (Todd, Dec 15, 2026: 'some range for how
+  // many gates are occupied based on the size of the airport and how many are taxiing around'): 2 at a handful of
+  // gates (1 under 5 gates) up to 7 at 50 and more, for the made-up traffic too
+  const NST = Object.keys(stands).length;
+  const MOVE_MAX = NST < 5 ? 1 : Math.max(2, Math.min(7, Math.round(1 + NST / 8.5))), TAXI_V = 9, TURN_V = 4.5, GATE_V = 2.2, PUSH_V = 1.4, G = 2;
   const xz = p => [E(p), -N(p)], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   // the taxiway network: OpenStreetMap's lines, joined where they meet (2 m grid)
   const key = new Map(), pos = [], adj = [], segs = [];
@@ -1624,13 +1684,34 @@ const MOVES = LIVE0 ? null : (() => {
   // the runway in use: its centre line, landing threshold R0, way d, length, width
   const rws = (A.runways || []).map(r => { const c = rwCentre(r); if (!c) return null;
     const a = xz(c.l[0]), b = xz(c.l[1]); return {r, a, b, w: c.w, L: dist(a, b)}; }).filter(Boolean);
-  if (!rws.length || !segs.length) return null;
-  const rw = rws.reduce((m, x) => x.L > m.L ? x : m);
-  const endName = q => { let best = null; (rw.r.n || []).forEach(n => { const d = dist(xz([n[1], n[2]]), q); if (!best || d < best[0]) best = [d, n[0]]; }); return best ? best[1] : ''; };
-  const ends = [[rw.a, rw.b], [rw.b, rw.a]].map(([s, e]) => ({R0: s, d: [(e[0] - s[0]) / rw.L, (e[1] - s[1]) / rw.L], name: endName(s)}));
+  if (!rws.length || !segs.length) {   // no runway or taxiway lines to move on: the day's planes just stand at their gates
+    if (DAY) { const S = DAY.stays.filter(r => stands[String(r[0])]), occ = m => S.filter(r => r[1] < m && (r[2] < 0 || r[2] > m));
+      let best = []; for (let m = 0; m < 1440; m += 30) { const o = occ(m); if (o.length > best.length) best = o; }
+      let most = best.length, pick = best;
+      for (let m = 360; m < 1320; m += 30) { const o = occ(m); if (o.length <= most * 0.85 && o.length >= pick.length * 0 && Math.abs(o.length - most * 0.7) < Math.abs(pick.length - most * 0.7)) pick = o; }
+      pick.forEach(r => { const st = stands[String(r[0])]; if (st.plane) return;
+        const p = [0, 0, 0, r[5], r[6], r[4], String(r[0]), r[3]], Ln = p[4], {c, f} = standPlane(st, Ln), hd = Math.atan2(f[0], -f[1]);
+        const m = makePlane(p[3], Ln, p[5], codeOf(p)); m.position.set(c[0], 0, c[1]); m.rotation.y = -hd; scene.add(m);
+        st.plane = m; st.p = p; st.kit = gear([lat0 - c[1] / KY, lon0 + c[0] / KX, (hd * 180 / Math.PI + 360) % 360, p[3], Ln]); }); }
+    return null;
+  }
   const along = (R, q) => (q[0] - R.R0[0]) * R.d[0] + (q[1] - R.R0[1]) * R.d[1];
   const cross = (R, q) => (q[0] - R.R0[0]) * -R.d[1] + (q[1] - R.R0[1]) * R.d[0];
   const at = (R, s, c) => [R.R0[0] + R.d[0] * s - R.d[1] * (c || 0), R.R0[1] + R.d[1] * s + R.d[0] * (c || 0)];
+  const side = R => Math.sign(Object.values(stands).reduce((s, st) => s + cross(R, st.nose || [st.x, st.z]), 0)) || 1;
+  const endsOf = r => { const nm = q => { let best = null; (r.r.n || []).forEach(n => { const d = dist(xz([n[1], n[2]]), q); if (!best || d < best[0]) best = [d, n[0]]; }); return best ? best[1] : ''; };
+    return [[r.a, r.b], [r.b, r.a]].map(([s, e]) => ({R0: s, d: [(e[0] - s[0]) / r.L, (e[1] - s[1]) / r.L], name: nm(s)})); };
+  // the runway the planes use: the longest one a taxiway reaches on the terminal side near its start (every airport
+  // in 3D, Dec 15, 2026: at El Paso the longest outline was a 7.5 km oddity with no way on, and at Charlottesville the
+  // taxiway lines stop at the runway's edge, not its centre line). First with taxiway points within RW_TOL 8 m of the
+  // centre line, as SAN was tuned; where no runway has that, within its half width + 8 m
+  const holdsOn = (r, tol) => endsOf(r).reduce((n, R) => { const sd = side(R);
+    return n + pos.filter((q, i) => Math.abs(cross(R, q)) < tol && along(R, q) > -30 && along(R, q) < r.L * 0.4 &&
+      adj[i].some(([j]) => Math.sign(cross(R, pos[j])) === sd && Math.abs(cross(R, pos[j])) >= tol)).length; }, 0);
+  const cands = (rws.some(x => x.L <= 5600) ? rws.filter(x => x.L <= 5600) : rws).slice().sort((a, b) => b.L - a.L);
+  let rw = cands[0], RW_TOL = 8;
+  pick: for (const wide of [false, true]) for (const r of cands) { const tol = wide ? r.w / 2 + 8 : 8; if (holdsOn(r, tol)) { rw = r; RW_TOL = tol; break pick; } }
+  const ends = endsOf(rw);
   // an airport with its own flow keeps it until the tailwind on it passes cfg.tailwind kt (Todd, Dec 15, 2026, SAN:
   // 'lock it to take off west. Its got to be 15 kts tailwind before they switch to east because of buildings')
   function inUse() {
@@ -1640,7 +1721,6 @@ const MOVES = LIVE0 ? null : (() => {
     if (Math.hypot(wx, wz) > 2.5) return ends.reduce((m, R) => (R.d[0] * wx + R.d[1] * wz) < (m.d[0] * wx + m.d[1] * wz) ? R : m);
     return ends.find(R => R.name === cfg.flow) || ends[0];
   }
-  const side = R => Math.sign(Object.values(stands).reduce((s, st) => s + cross(R, st.nose || [st.x, st.z]), 0)) || 1;
   // nothing taxis on the far side of the runway from the terminals (Todd, Dec 15, 2026: 'in san diego nobody crosses
   // the runway to takeoff. They all taxi down the long taxiway that's on the same side of the runway as the terminals')
   const farSide = R => { const sd = side(R); return i => sd * cross(R, pos[i]) < -(rw.w / 2 + 5); };
@@ -1655,7 +1735,7 @@ const MOVES = LIVE0 ? null : (() => {
   const offRunway = (R, i) => { const c = Math.abs(cross(R, pos[i])); return c > rw.w / 2 + 12 && c < 170; };
   // where a taxiway meets the runway's centre line (Todd, Dec 15, 2026: a plane 'turned off the runway not even on the
   // taxiway': exits and line-ups were any taxiway point beside the runway, reached straight across the grass)
-  const onRunway = (R, i) => Math.abs(cross(R, pos[i])) < 8 && along(R, pos[i]) > -30 && along(R, pos[i]) < rw.L + 30;
+  const onRunway = (R, i) => Math.abs(cross(R, pos[i])) < RW_TOL && along(R, pos[i]) > -30 && along(R, pos[i]) < rw.L + 30;
   // the first point of a way off the runway that is clear of it (holding short), counted from its runway end
   const clearOf = (R, way) => { const k = way.findIndex(q => Math.abs(cross(R, q)) > rw.w / 2 + 30); return k < 0 ? way.length - 1 : k; };
 
@@ -1790,8 +1870,8 @@ const MOVES = LIVE0 ? null : (() => {
   const moving = [];
   const freeStands = () => Object.keys(stands).filter(g => !stands[g].plane && !stands[g].booked && clock > (stands[g].freeAt || 0));
 
-  function depart() {
-    const R = inUse(), list = Object.keys(stands).filter(g => stands[g].plane);
+  function depart(force) {   // force: this gate's plane (a replayed day), else one picked for show
+    const R = inUse(), list = force ? (stands[force] && stands[force].plane ? [force] : []) : Object.keys(stands).filter(g => stands[g].plane);
     if (!list.length) return false;
     // the hold short of the runway's start: the taxiway node beside it nearest the threshold
     const sd = side(R), holds = pos.map((q, i) => i).filter(i => onRunway(R, i) && along(R, pos[i]) < rw.L * 0.4 &&
@@ -1799,9 +1879,9 @@ const MOVES = LIVE0 ? null : (() => {
     if (!holds.length) return false;
     const H = holds.reduce((m, i) => along(R, pos[i]) < along(R, pos[m]) ? i : m);
     const {d, nx} = dijkstra([[H, 0]], farSide(R));
-    for (let tries = 0; tries < 6; tries++) {
-      const g = pick(list, g => stands[g].p && stands[g].p[5]), st = stands[g], p = st.p;
-      if ((WEIGHT[(cfg.brands || {})[String(p && p[5]).toUpperCase()]] || 1) < Math.random()) continue;   // see arrive()
+    for (let tries = 0; tries < (force ? 1 : 6); tries++) {
+      const g = force || pick(list, g => stands[g].p && stands[g].p[5]), st = stands[g], p = st.p;
+      if (!force && (WEIGHT[(cfg.brands || {})[String(p && p[5]).toUpperCase()]] || 1) < Math.random()) continue;   // see arrive()
       const Ln = p ? p[4] : 38, {c, f} = standPlane(st, Ln), pb = pushPoint(c, f, Ln);
       if (!pb) continue;
       const e = d[pb.a] + dist(pb.q, pos[pb.a]) <= d[pb.b] + dist(pb.q, pos[pb.b]) ? pb.a : pb.b;
@@ -1824,7 +1904,7 @@ const MOVES = LIVE0 ? null : (() => {
       if (clash(phases, 'dep')) continue;
       // nobody taxiing past the spot it pushes back into
       if (moving.some(v => v.m.position.y < 1 && (dist([v.m.position.x, v.m.position.z], S) < 90 || dist([v.m.position.x, v.m.position.z], c) < 60))) continue;
-      const m = st.plane; st.plane = null; st.last = p; st.freeAt = clock + 150;
+      const m = st.plane; st.plane = null; st.last = p; st.freeAt = clock + (DAY ? 45 : 150);
       if (st.kit) { scene.remove(st.kit); st.kit = null; }
       const tug = new THREE.Mesh(tugGeo, gse.tug); tug.castShadow = true; m.add(tug); tug.position.set(0, 0.7, -Ln / 2 - 3);
       moving.push({m, p, phases, kind: 'dep', held: 0, lights: addLights(m, p),
@@ -1833,30 +1913,32 @@ const MOVES = LIVE0 ? null : (() => {
     }
     return false;
   }
-  function arrive() {
-    const R = inUse(), free = freeStands(); if (!free.length) return false;
+  function arrive(force, fp) {   // force, fp: this gate and this plane (a replayed day), else picked for show
+    const R = inUse(), free = force ? (stands[force] && freeStands().includes(force) ? [force] : []) : freeStands(); if (!free.length) return false;
     const gcol = g => { const x = D.gates.find(q => String(q.g) === g); return (stands[g].last && stands[g].last[5]) || (x && x.f); };
-    const g = pick(free, gcol), st = stands[g];
+    const g = force || pick(free, gcol), st = stands[g];
     // a stand of a lightly weighted airline is often left for later: right after a Terminal 2 departure its stand is
     // held a while, and Southwest's would otherwise take every arrival meanwhile
     const wg = WEIGHT[(cfg.brands || {})[String(gcol(g) || '').toUpperCase()]] || 1;
-    if (wg < 1 && Math.random() > wg) return false;
+    if (!force && wg < 1 && Math.random() > wg) return false;
     const gate = D.gates.find(x => String(x.g) === g), col = gate && gate.f && gate.f.toLowerCase();
     const like = (A.planes || []).filter(q => col && String(q[5]).toLowerCase() === col);
     // the plane last at this stand, else one of the gate's airline, else a narrow-body in the gate's colour (a gate whose
     // airline had nobody parked at the busiest moment, e.g. Delta at SAN, still sees Delta come in)
-    let p = st.last || (like.length ? like : A.planes)[Math.floor(Math.random() * (like.length || A.planes.length))];
-    if (p && !st.last && !like.length && col && (cfg.brands || {})[col.toUpperCase()]) { p = p.slice(); p[3] = 35.8; p[4] = 39.5; p[5] = col.toUpperCase(); }
+    let p = fp || st.last || (like.length ? like : A.planes)[Math.floor(Math.random() * (like.length || A.planes.length))];
+    if (p && !fp && !st.last && !like.length && col && (cfg.brands || {})[col.toUpperCase()]) { p = p.slice(); p[3] = 35.8; p[4] = 39.5; p[5] = col.toUpperCase(); }
     if (!p) return false;
     const Ln = p[4], {c, f} = standPlane(st, Ln), pb = pushPoint(c, f, Ln); if (!pb) return false;
     const {d, nx} = dijkstra([[pb.a, dist(pb.q, pos[pb.a])], [pb.b, dist(pb.q, pos[pb.b])]], farSide(R));
     const TD = 380, sd = side(R), APP = 4500;   // the approach starts 4.5 km out (the area drawn round the airport ends ~1.5 km out)
     // an exit = a taxiway that leaves the runway's centre line toward the terminal side, not pointing back
-    const exits = pos.map((q, i) => i).filter(i => onRunway(R, i) && along(R, pos[i]) > TD + 1050 && along(R, pos[i]) < rw.L - 60 &&
+    const exitsFrom = (lo, hi) => pos.map((q, i) => i).filter(i => onRunway(R, i) && along(R, pos[i]) > lo && along(R, pos[i]) < hi &&
       isFinite(d[i]) && nx[i] >= 0 && Math.sign(cross(R, pos[nx[i]])) === sd && !onRunway(R, nx[i]) &&
       along(R, pos[nx[i]]) > along(R, pos[i]) - 25);
+    let exits = exitsFrom(TD + 1050, rw.L - 60), far = false;
+    if (!exits.length) { exits = exitsFrom(TD + 250, rw.L + 30); far = true; }   // a short runway: its last way off
     if (!exits.length) return false;
-    const X = exits.reduce((m, i) => along(R, pos[i]) < along(R, pos[m]) ? i : m), sx = along(R, pos[X]);
+    const X = exits.reduce((m, i) => (along(R, pos[i]) < along(R, pos[m])) !== far ? i : m), sx = along(R, pos[X]);
     const path = walk(X, nx); const S = pb.q, last = path[path.length - 1];
     const din = (() => { const l = dist(S, last) || 1; return dist(S, last) < 1 ? [f[0], f[1]] : [(S[0] - last[0]) / l, (S[1] - last[1]) / l]; })();
     const k = Math.max(12, dist(c, S) * 0.45);
@@ -1870,10 +1952,11 @@ const MOVES = LIVE0 ? null : (() => {
     if (clash(phases, 'arr')) return false;
     phases[0].tTD = phases[0].t[phases[0].s.findIndex(x => x >= APP)] || phases[0].T;
     lastArr = clock;
-    const m = makePlane(p[3], p[4], p[5], (cfg.brands || {})[String(p[5]).toUpperCase()]); scene.add(m);
+    const m = makePlane(p[3], p[4], p[5], codeOf(p)); scene.add(m);
     st.booked = true;
     moving.push({m, p, phases, kind: 'arr', held: 0, lights: addLights(m, p),
       i: 0, tau: 0, st, onDone: () => { st.booked = false; st.plane = m; st.p = p;
+        if (st.stay && st.stay.state === 1) { st.stay.state = 2; st.stay.since = clock; }
         st.kit = gear([lat0 - c[1] / KY, lon0 + c[0] / KX, (Math.atan2(f[0], -f[1]) * 180 / Math.PI + 360) % 360, p[3], Ln]); }});
     return true;
   }
@@ -1903,16 +1986,122 @@ const MOVES = LIVE0 ? null : (() => {
   }
   // a departure waiting at the runway goes before the next arrival is started
   const arrOk = () => clock - lastArr >= ARR_GAP_S && !moving.some(w => w.kind === 'dep' && (w.phases[w.i].runway || w.i === 3 && w.m.position.y < 40));
+  // --- a real past day replayed (Todd, Dec 15, 2026; site_3d_day.py): the planes at the gates when the page opens and
+  // every arrival and departure after are that day's, gate by gate and airline by airline, in the day's own order but
+  // sped up (the next one starts as soon as there is room for it), so something is always landing, leaving or taxiing.
+  // It starts at the airport's own time of day, moved to the nearest time when between LOW and HIGH of the day's most
+  // planes on the ground are at the gates (some gates taken, some open), and goes round the day for ever: at the end,
+  // planes still parked stay for the day's start, and the gates that differ are filled or emptied by one more trip.
+  const REPLAY = DAY && (() => {
+    const LOW = 0.5, HIGH = 0.85, DWELL_S = 50, GIVE_UP = 60, WAITING = Math.max(3, MOVE_MAX + 1);   // WAITING: how far ahead of the day's order a trip may start
+    const S = DAY.stays.map(r => ({g: String(r[0]), a: r[1], d: r[2], state: 0, since: -1e9,
+      p: [0, 0, 0, r[5], r[6], r[4], String(r[0]), r[3]]})).filter(x => stands[x.g]);
+    if (!S.length) return null;
+    const occAt = m => S.reduce((n, x) => n + (x.a < m && (x.d < 0 || x.d > m) ? 1 : 0), 0);
+    let peak = 0; for (let m = 0; m < 1440; m += 15) peak = Math.max(peak, occAt(m));
+    const lo = Math.max(1, Math.floor(peak * LOW)), hi = Math.max(lo, Math.ceil(peak * HIGH));
+    const lp = localParts(Date.now()), nowM = lp[3] * 60 + lp[4];
+    let m0 = nowM;
+    for (let k = 0; k < 1440; k += 15) {   // the next such time from now on (a night full of parked planes opens on the morning)
+      const m = (nowM + k) % 1440, o = occAt(m);
+      if (o >= lo && o <= hi) { m0 = m; break; }
+    }
+    const ev = [];
+    S.forEach(x => { if (x.a >= 0) ev.push({t: x.a, k: 'a', s: x, n: 0}); if (x.d >= 0) ev.push({t: x.d, k: 'd', s: x, n: 0}); });
+    ev.sort((x, y) => x.t - y.t || (x.k === 'd' ? -1 : 1));
+    let Q = ev, ptr = ev.findIndex(e => e.t >= m0); if (ptr < 0) ptr = ev.length;
+    const pend = []; let simT = m0, loops = 0;
+    function park(x) {   // a plane standing at its gate, with its ground kit
+      const st = stands[x.g]; if (st.plane || st.booked) return false;
+      const p = x.p, Ln = p[4], {c, f} = standPlane(st, Ln), hd = Math.atan2(f[0], -f[1]);
+      const m = makePlane(p[3], Ln, p[5], codeOf(p)); m.position.set(c[0], 0, c[1]); m.rotation.y = -hd; scene.add(m); m.updateMatrixWorld(true);
+      st.plane = m; st.p = p; st.stay = x; x.state = 2;
+      st.kit = gear([lat0 - c[1] / KY, lon0 + c[0] / KX, (hd * 180 / Math.PI + 360) % 360, p[3], Ln]);
+      return true;
+    }
+    function lift(x) {   // a plane that can't get out by itself leaves the picture
+      const st = stands[x.g]; if (st.plane) scene.remove(st.plane); if (st.kit) scene.remove(st.kit);
+      st.plane = null; st.kit = null; x.state = 3;
+    }
+    S.forEach(x => { if (x.a < m0 && (x.d < 0 || x.d > m0)) park(x); });
+    function attempt(e) {   // true = dealt with, 'go' = a plane set off, false = not yet
+      const x = e.s, st = stands[x.g];
+      if (e.k === 'a') {
+        if (x.state === 1 || x.state === 2) return true;
+        x.state = 0; e.rw = false;
+        if (!st.plane && !st.booked) { if (!arrOk()) e.rw = true; else if (arrive(x.g, x.p)) { x.state = 1; st.stay = x; return 'go'; } }
+        if (++e.n > GIVE_UP) { if (!park(x)) x.state = 3; return true; }   // no way in found: it is simply there
+        return false;
+      }
+      if (x.state === 3) return true;
+      if (x.state === 2 && st.stay === x && clock - x.since >= DWELL_S && depart(x.g)) { x.state = 3; return 'go'; }
+      if (++e.n > GIVE_UP) { if (x.state === 2 && st.stay === x) lift(x); else if (x.state !== 1) x.state = 3; else return false; return true; }
+      return false;
+    }
+    function wrap() {   // the day starts again: the planes parked now are its overnight planes
+      loops++;
+      const first = new Map(S.filter(x => x.a < 0).map(x => [x.g, x])), here = S.filter(x => x.state === 2), extra = [];
+      S.forEach(x => { if (x.state !== 2) x.state = 0; });
+      here.forEach(x => { const t = first.get(x.g);
+        if (t) { if (t !== x) { x.state = 0; t.state = 2; t.since = x.since; stands[x.g].stay = t; } first.delete(x.g); return; }
+        // parked where the day's start had no plane: it leaves a little before the day's first arrival at that gate
+        const a = ev.find(e => e.k === 'a' && e.s.g === x.g);
+        extra.push({t: Math.max(300, (a ? a.t : 660) - 40), k: 'd', s: x, n: 0}); });
+      first.forEach(t => { t.state = 3; });   // a gate the day started with a plane at, empty now: it stays empty
+      ev.forEach(e => { e.n = 0; });
+      Q = ev.concat(extra).sort((x, y) => x.t - y.t || (x.k === 'd' ? -1 : 1)); ptr = 0;
+    }
+    function next() {
+      if (ptr >= Q.length && !pend.length) wrap();
+      if (pend.length < WAITING && ptr < Q.length) pend.push(Q[ptr++]);
+      for (let i = 0; i < pend.length; i++) {
+        const e = pend[i], r = attempt(e);
+        if (r) { if (e.t) simT = e.t; pend.splice(i, 1); i--; if (r === 'go') return true; }
+        else if (e.k === 'a' && e.rw) return false;   // an arrival kept waiting for the runway goes before later departures
+      }
+      return false;
+    }
+    const hhmm = m => `${Math.floor(m / 60) % 24}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
+    return {next, S, ev, peak, start: m0, parked: () => S.filter(x => x.state === 2).length, time: () => hhmm(simT), loops: () => loops, pend};
+  })();
+  // jet bridges while a day is replayed: a plane standing at its gate gets the gate's bridge on its front left door,
+  // and the bridge pulls back when it leaves (as on the live page)
+  const BRIDGE_MPS = 1.6, doorV = new THREE.Vector3(), fromV = new THREE.Vector3();
+  let wantB = new Map(), wantAt = -1e9;
+  function dayBridges(dt, snap) {
+    if (clock - wantAt > 0.5) {
+      wantAt = clock; wantB = new Map();
+      Object.keys(stands).forEach(g => { const st = stands[g]; if (!st.plane || !st.p) return;
+        const bi = GATE_BRIDGE[g]; if (bi == null || wantB.has(bi)) return;
+        const br = BRIDGES[bi], Ln = st.p[4], K = planeKind(st.p[3], Ln), back = Math.min(9, Math.max(4.5, Ln * 0.13));
+        st.plane.updateMatrixWorld(); doorV.set(-K.f / 2, 0, -(Ln / 2 - back)); st.plane.localToWorld(doorV);
+        fromV.set(E(br.from), 0, -N(br.from));
+        const dx = doorV.x - fromV.x, dz = doorV.z - fromV.z, l = Math.hypot(dx, dz);
+        if (l < 4 || l > 45) return;
+        wantB.set(bi, {x: doorV.x - dx / l * 0.6, z: doorV.z - dz / l * 0.6, y: K.bottom + K.f * 0.45}); });
+    }
+    BRIDGES.forEach((br, i) => {
+      const w = wantB.get(i) || {x: E(br.d), z: -N(br.d), y: 3.8};
+      const dx = w.x - br.cur[0], dz = w.z - br.cur[1], d = Math.hypot(dx, dz), dy = w.y - br.y;
+      if (d < 0.03 && Math.abs(dy) < 0.02) return;
+      if (snap) { br.cur = [w.x, w.z]; br.y = w.y; br.dirty = true; return; }
+      const k = Math.min(1, BRIDGE_MPS * dt / Math.max(d, 1e-6));
+      moveBridge(br, br.cur[0] + dx * k, br.cur[1] + dz * k, br.y + dy * Math.min(1, dt));
+    });
+  }
   const full = Object.values(stands).filter(st => st.plane).length;   // keep about as many planes parked as at the start
   function stop() {   // the 'Planes coming and going' box unticked: moving planes go; stands they were heading for open up
-    moving.splice(0).forEach(v => { scene.remove(v.m); if (v.st) v.st.booked = false; });
+    moving.splice(0).forEach(v => { scene.remove(v.m); if (v.st) { v.st.booked = false; if (v.kind === 'arr' && v.st.stay) v.st.stay.state = 3; } });
   }
   const mvBox = document.getElementById('moves');
   if (mvBox) mvBox.addEventListener('change', e => { on = e.target.checked; if (!on) stop(); else next = 2; });
   function step(dt) {
     if (!on) return;
     clock += dt; next -= dt;
-    if (next <= 0 && moving.length < MOVE_MAX) {
+    if (REPLAY) {
+      dayBridges(dt, warm);
+      if (next <= 0 && moving.length < MOVE_MAX) next = REPLAY.next() ? (5 + Math.random() * 7) * Math.sqrt(7 / MOVE_MAX) : 2.5;
+    } else if (next <= 0 && moving.length < MOVE_MAX) {
       // 6 or 7 planes coming and going at once (Todd, Dec 15, 2026), about as many parked as at the start
       const parked = Object.values(stands).filter(st => st.plane || st.booked).length;
       let ok = false;
@@ -1976,8 +2165,17 @@ const MOVES = LIVE0 ? null : (() => {
       }
     }
   }
+  let warm = true;
   for (let k = 0; k < 900; k++) step(0.5);   // start with the airport already busy (7.5 minutes run on)
-  return {step, moving, depart, arrive, stands, ends, inUse, runwayBusy, nodes: pos.length, gaveWay: () => gaveWay, gapTo};
+  warm = false;
+  BRIDGES.forEach(br => { if (br.dirty) { br.dirty = false; moveBridge(br, br.cur[0], br.cur[1], br.y); } });
+  const why = () => { const R = inUse(), sd = side(R);
+    const on = pos.map((q, i) => i).filter(i => onRunway(R, i));
+    const holds = on.filter(i => along(R, pos[i]) < rw.L * 0.4 && adj[i].some(([j]) => Math.sign(cross(R, pos[j])) === sd && !onRunway(R, j)));
+    const push = Object.keys(stands).filter(g => { const st = stands[g], q = standPlane(st, 38); return pushPoint(q.c, q.f, 38); }).length;
+    return {runways: rws.length, len: Math.round(rw.L), w: Math.round(rw.w), end: R.name, side: sd, nodes: pos.length, onRunway: on.length, holds: holds.length,
+      near: pos.filter(q => Math.abs(cross(R, q)) < 60).length, stands: Object.keys(stands).length, push}; };
+  return {step, moving, depart, arrive, stands, ends, inUse, runwayBusy, nodes: pos.length, gaveWay: () => gaveWay, gapTo, replay: REPLAY, max: MOVE_MAX, why};
 })();
 
 // --- the live planes: positions from the feed every 5 s, drawn LAG seconds behind it so each plane moves smoothly
@@ -2000,7 +2198,7 @@ const LIVE = LIVE0 && (() => {
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 33);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false, transparent: true, sizeAttenuation: false}));
-    sp.scale.set(0.064, 0.016, 1); sp.renderOrder = 10000; scene.add(sp); return sp;
+    sp.scale.set(0.044, 0.011, 1); sp.renderOrder = 10000; scene.add(sp); return sp;
   }
   function say() {
     if (!what) return;
@@ -2138,6 +2336,18 @@ const LIVE = LIVE0 && (() => {
 })();
 
 // --- a little tilt-shift: sharp in the middle, soft at the top and bottom --------------------------------------
+// what the page says it shows (Todd, Dec 15, 2026: 'We have a disclaimer that says "not live data"')
+{
+  const what = document.getElementById('what'), nl = document.getElementById('notlive'), ml = document.getElementById('movesl');
+  if (LIVE) { if (nl) nl.style.display = 'none'; }
+  else {
+    const rp = MOVES && MOVES.replay;
+    if (what) what.textContent = DAY
+      ? `Not live data. A real past day (${DAY.label}) replayed and sped up: each plane's gate, airline and size as flown that day.`
+      : 'Not live data. Parked planes as at the busiest moment of a recent day; the planes coming and going are for show.';
+    if (ml && DAY) { ml.lastChild.textContent = rp ? ' Planes coming and going' : ' Planes coming and going (none here: no taxiway lines)'; if (!rp) ml.style.display = 'none'; }
+  }
+}
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const hts = new ShaderPass(HorizontalTiltShiftShader), vts = new ShaderPass(VerticalTiltShiftShader);
@@ -2295,7 +2505,11 @@ function tipHtml(v) {
   // blank when it belongs to another leg; and the tail number
   const route = p.fr || p.to ? (p.fr || '?') + ' → ' + (p.to || '?') : '';
   const kind = [p.tn, p.tl].filter(Boolean).map(esc).join(' · ');
-  return '<b>' + head + '</b>' + (route ? '<br>' + esc(route) : '') + (kind ? '<br>' + kind : '') + '<br>' + doing;
+  // a plane at its gate: its next departure (live_map.next_out, admin pages), Todd, Dec 15, 2026
+  const x = p.nx, at = v.kept || p.st === 'parked' || (p.g && p.st !== 'air');
+  const next = at && x && x.f ? '<br>Next out: <b>' + esc(x.f) + '</b>' + (x.to ? ' to ' + esc(x.to) : '')
+    + (x.t ? ', departs ' + new Date(x.t * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ}) : '') : '';
+  return '<b>' + head + '</b>' + (route ? '<br>' + esc(route) : '') + (kind ? '<br>' + kind : '') + '<br>' + doing + next;
 }
 let hoverAt = null;
 renderer.domElement.addEventListener('pointermove', e => { hoverAt = e.buttons ? null : {x: e.clientX, y: e.clientY}; });
@@ -2318,8 +2532,10 @@ const setRatio = r => { if (renderer.getPixelRatio() === r) return; renderer.set
 controls.addEventListener('start', () => { dragging = true; setRatio(1); });
 controls.addEventListener('end', () => { dragging = false; setRatio(fullRatio); });
 let lastT = performance.now(), drawn = 0;
-renderer.setAnimationLoop(() => {
-  const t = performance.now(), dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
+// one picture: the usual loop calls it with the time since the last; a film is made by stopping the loop and calling
+// it with a fixed step per picture (window.__scene.film, tools/make_tour_video.js), so slow computers film smoothly
+const frame = fixed => {
+  const t = performance.now(), dt = fixed != null ? fixed : Math.min(0.1, (t - lastT) / 1000); lastT = t;
   stepFly(); tick(dt); if (MOVES) MOVES.step(dt); if (LIVE) LIVE.step(); stepFollow(); stepTip(); controls.update();
   if (!dragging || ++shadowN % 3 === 0) renderer.shadowMap.needsUpdate = true;
   composer.render();
@@ -2327,8 +2543,11 @@ renderer.setAnimationLoop(() => {
   // the clouds part once a few pictures are on screen (the loading screen in site_3d.py's PAGE): the first frames are slow
   if (++drawn === 4) box.classList.add('ready');
   frames++; if (t - fpsT > 1000) { $('fps').textContent = `${Math.round(frames * 1000 / (t - fpsT))} FPS`; frames = 0; fpsT = t; }
-});
-window.__scene = {LIVE, lightCounts: {edge: edge.length / 3, centre: centre.length / 3}, scene, camera, controls, planes, MOVES, trees3d, makePlane, finMats, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
+};
+renderer.setAnimationLoop(() => frame());
+const film = {start() { renderer.setAnimationLoop(null); controls.enableDamping = false; }, step(dt) { frame(dt); },
+  stop() { controls.enableDamping = true; renderer.setAnimationLoop(() => frame()); }};
+window.__scene = {film, LIVE, DAY, D, cfg, lightCounts: {edge: edge.length / 3, centre: centre.length / 3}, scene, camera, controls, planes, MOVES, trees3d, makePlane, finMats, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
   toXZ: p => [E(p), -N(p)], heading, setView, A,
   setTime: m => { W3.play = false; W3.time = m == null ? null : msAtLocal(m); sky(); }};
 
