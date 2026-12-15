@@ -67,13 +67,13 @@ html,body{margin:0;height:100%;background:#c9d3da;font-family:system-ui,-apple-s
 <button type="button" class="tb" id="fs" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 </div></div>
 <div class="bar"><b>SAN in 3D</b> · test page<br>
-Parked planes as at the busiest moment of a recent day (airline and size only).
+<span id="what">Parked planes as at the busiest moment of a recent day (airline and size only).</span>
 <label>Time <button id="now" type="button">Now</button><button id="play" type="button">▶ Play the day</button>
 <input type="range" id="tod" min="0" max="1435" step="5" aria-label="Time of day"></label><span id="todtxt"></span>
 <label>Weather <select id="wx"><option value="live">Live report</option><option value="clear">Clear</option>
 <option value="few">A few clouds</option><option value="bkn">Cloudy</option><option value="ovc">Overcast</option>
 <option value="rain">Rain</option><option value="fog">Fog</option></select></label><span id="wxtxt"></span>
-<label><input type="checkbox" id="moves" checked> Planes coming and going (for show, not live flights)</label>
+<label id="movesl"><input type="checkbox" id="moves" checked> Planes coming and going (for show, not live flights)</label>
 <label><input type="checkbox" id="tilt" checked> Soft edges</label>
 <a href="/airports/san">Back to the SAN page</a><span id="credit"></span></div>
 <div id="guide" class="guide"><button type="button" class="gx" aria-label="Close">✕</button>
@@ -89,5 +89,5 @@ Parked planes as at the busiest moment of a recent day (airline and size only).
 <p class="g-pad"><b>Touchpad:</b> drag to look around, hold Shift and drag to move, two fingers up or down to zoom.</p>
 <div class="g-touch"><p><b>One finger:</b> look around</p><p><b>Two fingers:</b> move</p>
 <p><b>Pinch:</b> zoom</p></div></div>
-<script type="module" src="/airports/scene3d.js?v=052d3c83"></script>
+<script type="module" src="/airports/scene3d.js?v=6f6103c2"></script>
 </body></html>

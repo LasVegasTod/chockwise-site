@@ -17,6 +17,26 @@ const [D, A, R, OURS] = await Promise.all([fetch(cfg.map).then(r => r.json()), f
   cfg.area ? fetch(cfg.area).then(r => r.json()).catch(() => null) : null,   // R: the area round it (site_3d_area.py)
   cfg.lines ? fetch(cfg.lines).then(r => r.json()).catch(() => ({})) : {}]);   // our lead-in lines: gate -> nose, tail
 
+// live planes (Todd, Dec 15, 2026: '3D SAN public', and the admin LIVE page at LAS in 3D): cfg.live = the app's feed
+// (live3d.py, from the FAA's SWIM feed); answering and not stale = the real planes replace the made-up ones, every jet
+// bridge pulled back (the drawing's bridges were laid out for its own planes). Not answering = the made-up planes.
+let LIVE0 = null;
+if (cfg.live) {
+  try {
+    const r = await fetch(cfg.live, {cache: 'no-store', credentials: 'same-origin'});
+    const j = r.ok ? await r.json() : null;
+    if (j && Array.isArray(j.planes) && !j.stale) LIVE0 = j;
+  } catch (e) { LIVE0 = null; }
+}
+if (LIVE0) {
+  A.planes = [];
+  (A.bridges || []).forEach(b => {
+    if (!b[4]) return;
+    const hinged = b.length > 6, fx = hinged ? b[5] : b[0], fy = hinged ? b[6] : b[1];
+    b[2] = fx + (b[2] - fx) * 0.55; b[3] = fy + (b[3] - fy) * 0.55; b[4] = 0;
+  });
+}
+
 // --- a flat frame in metres: x east, z south (three.js: y up) ---------------------------------------------------
 const gl = D.gates.filter(g => g.at).map(g => g.at);
 const lat0 = gl.reduce((s, p) => s + p[0], 0) / gl.length, lon0 = gl.reduce((s, p) => s + p[1], 0) / gl.length;
@@ -1473,8 +1493,8 @@ await chooseWeather('live');
 // not real flights. Now and then a parked plane pushes back, taxis along OpenStreetMap's taxiway lines to the end of
 // the runway in use and takes off; another lands, rolls out, turns off and taxis to an open gate, where its ground
 // kit comes back. The runway in use = into the live wind when it blows (else cfg.flow). At most MOVE_MAX at once.
-const MOVES = (() => {
-  const MOVE_MAX = 3, TAXI_V = 9, TURN_V = 4.5, GATE_V = 2.2, PUSH_V = 1.4, G = 2;
+const MOVES = LIVE0 ? null : (() => {
+  const MOVE_MAX = 7, TAXI_V = 9, TURN_V = 4.5, GATE_V = 2.2, PUSH_V = 1.4, G = 2;
   const xz = p => [E(p), -N(p)], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   // the taxiway network: OpenStreetMap's lines, joined where they meet (2 m grid)
   const key = new Map(), pos = [], adj = [], segs = [];
@@ -1646,15 +1666,18 @@ const MOVES = (() => {
       const push = bez(c, [c[0] - f[0] * k, c[1] - f[1] * k], [S[0] + ne[0] * k, S[1] + ne[1] * k], S, 40);
       const route = [S].concat(walk(e, nx));
       const hq = pos[H], lineUp = at(R, Math.max(0, along(R, hq)), 0), roll = at(R, along(R, hq) + 60, 0);
-      const ground = smooth(route.concat([lineUp, roll]));
+      const ground = smooth(route), enter = smooth([hq, lineUp, roll]);
       const s0 = Math.max(0, along(R, hq)) + 60, lo = s0 + 1250;   // lift-off ~1,250 m down the runway
       const air = [roll, at(R, rw.L + 6000, 0)];
       const climbY = s => { const x = s - (lo - s0); return x <= 0 ? 0 : 0.11 * x * x / (x + 250); };
       const climbP = s => { const x = s - (lo - s0); return x < -180 ? 0 : x < 0 ? 0.2 * (x + 180) / 180 : 0.2 - 0.05 * Math.min(1, x / 1500); };
       const phases = [phase(push, {vmax: PUSH_V, acc: 0.25, dec: 0.3, rev: true}),
         phase(ground, {vmax: TAXI_V, turns: true, acc: 0.6, dec: 0.9, wait: 12}),
+        Object.assign(phase(enter, {vmax: TURN_V, acc: 0.6, dec: 0.9}), {runway: true}),
         phase(smooth(air, 0), {vmax: 82, v0: 0.3, v1: 82, acc: 2.1, y: climbY, pitch: climbP, wait: 8})];
       if (clash(phases, 'dep')) continue;
+      // nobody taxiing past the spot it pushes back into
+      if (moving.some(v => v.m.position.y < 1 && (dist([v.m.position.x, v.m.position.z], S) < 90 || dist([v.m.position.x, v.m.position.z], c) < 60))) continue;
       const m = st.plane; st.plane = null; st.last = p; st.freeAt = clock + 150;
       if (st.kit) { scene.remove(st.kit); st.kit = null; }
       const tug = new THREE.Mesh(tugGeo, gse.tug); tug.castShadow = true; m.add(tug); tug.position.set(0, 0.7, -Ln / 2 - 3);
@@ -1689,6 +1712,8 @@ const MOVES = (() => {
     const phases = [phase(smooth(air, 0), {vmax: s => s < APP ? 72 : 70, v0: 72, v1: 13, dec: 2.6, y: glide, pitch: flare}),
       phase(taxi, {vmax: (s, L) => L - s < 45 ? GATE_V : TAXI_V, v0: 13, turns: true, acc: 0.6, dec: 0.8})];
     if (clash(phases, 'arr')) return false;
+    phases[0].tTD = phases[0].t[phases[0].s.findIndex(x => x >= APP)] || phases[0].T;
+    lastArr = clock;
     const m = makePlane(p[3], p[4], p[5], (cfg.brands || {})[String(p[5]).toUpperCase()]); scene.add(m);
     st.booked = true;
     moving.push({m, p, phases, kind: 'arr', held: 0, lights: addLights(m, p),
@@ -1696,7 +1721,25 @@ const MOVES = (() => {
         st.kit = gear([lat0 - c[1] / KY, lon0 + c[0] / KX, (Math.atan2(f[0], -f[1]) * 180 / Math.PI + 360) % 360, p[3], Ln]); }});
     return true;
   }
-  let next = 3, on = true, clock = 0;
+  let next = 3, on = true, clock = 0, lastArr = -1e9;
+  // the runway (Todd, Dec 15, 2026: 'make it so that there are no planes that hit each other'): one plane on it at a
+  // time. A departure holds short until no arrival is within RW_ARR_S of touchdown or rolling out, and no other
+  // departure is lining up or rolling; a new arrival starts only ARR_GAP_S after the last and with the runway empty
+  const RW_ARR_S = 60, ARR_GAP_S = 90;
+  const inStrip = q => { const R = ends[0], c = Math.abs(cross(R, q)), a = along(R, q);
+    return c < rw.w / 2 + 25 && a > -150 && a < rw.L + 150; };
+  const onStrip = w => w.m.position.y < 1 && inStrip([w.m.position.x, w.m.position.z]) && !w.phases[w.i].runway && w.kind !== 'arr';
+  function runwayBusy(me) {
+    return moving.some(w => {
+      if (w === me) return false;
+      if (onStrip(w) && !(w.kind === 'dep' && w.i === 3)) return true;   // crossing it on a taxiway
+      if (w.kind === 'arr' && w.i === 0) return w.phases[0].tTD - Math.max(0, w.tau - w.phases[0].wait) < RW_ARR_S || w.tau - w.phases[0].wait >= w.phases[0].tTD;
+      if (w.kind === 'dep') { const ph = w.phases[w.i]; return (ph.runway && w.tau >= ph.wait && !w.rwHold) || (w.i === 3 && w.m.position.y < 40); }
+      return false;
+    });
+  }
+  // a departure waiting at the runway goes before the next arrival is started
+  const arrOk = () => clock - lastArr >= ARR_GAP_S && !moving.some(w => w.kind === 'dep' && (w.phases[w.i].runway || w.i === 3 && w.m.position.y < 40));
   const full = Object.values(stands).filter(st => st.plane).length;   // keep about as many planes parked as at the start
   function stop() {   // the 'Planes coming and going' box unticked: moving planes go; stands they were heading for open up
     moving.splice(0).forEach(v => { scene.remove(v.m); if (v.st) v.st.booked = false; });
@@ -1707,19 +1750,44 @@ const MOVES = (() => {
     if (!on) return;
     clock += dt; next -= dt;
     if (next <= 0 && moving.length < MOVE_MAX) {
+      // 6 or 7 planes coming and going at once (Todd, Dec 15, 2026), about as many parked as at the start
       const parked = Object.values(stands).filter(st => st.plane || st.booked).length;
-      const ok = parked < full ? arrive() : parked > full ? depart() : (Math.random() < 0.5 ? arrive() : depart());
-      next = ok ? 35 + Math.random() * 40 : 15;
+      let ok = false;
+      if (parked <= full && arrOk()) ok = arrive();
+      if (!ok && parked >= full - 3) ok = depart();
+      next = ok ? 6 + Math.random() * 8 : 3;
     }
     for (let j = moving.length - 1; j >= 0; j--) {
       const v = moving[j], ph = v.phases[v.i];
       v.tau += dt;
       if (v.tau < ph.wait) continue;
-      // on the ground, taxiing forward: wait while another plane stands in the way ahead (at most 45 s)
-      if (ph.ground && !ph.rev && v.held < 45) {
-        const i = idxAt(ph, v.tau - ph.wait), q = ph.P[Math.min(ph.P.length - 1, i + Math.round((v.p[4] / 2 + 28) / 2))];
-        if (i < ph.P.length - 3 && moving.some(w => w !== v && w.m.position.y < 1 && Math.hypot(w.m.position.x - q[0], w.m.position.z - q[1]) < 30)) {
-          v.tau -= dt; v.held += dt; continue;
+      // holding short of the runway until it is ours
+      if (ph.runway && v.tau - dt < ph.wait + 1e-6) {
+        if (runwayBusy(v)) { v.tau -= dt; v.rwHold = true; continue; }
+        v.rwHold = false;
+      }
+      // on the ground, taxiing forward: wait while another plane stands in the way ahead; let go only when the two
+      // wait for each other (nose to nose), the one that has waited longest first
+      v.blockedBy = null;
+      if (ph.ground && !ph.rev) {
+        const i = idxAt(ph, v.tau - ph.wait), look = Math.round((v.p[4] / 2 + 45) / 2);
+        {
+          // the points ahead, on into the next leg when this one is about to end (the queue at the runway)
+          const nx = v.phases[v.i + 1], ahead = [];
+          for (let k = 2; k <= look; k += 2) {
+            const j = i + k;
+            if (j < ph.P.length) ahead.push(ph.P[j]);
+            else if (nx && nx.ground && j - ph.P.length < nx.P.length) ahead.push(nx.P[j - ph.P.length]);
+          }
+          let w0 = null;
+          for (const q of ahead) {
+            w0 = moving.find(w => w !== v && w.m.position.y < 1 && Math.hypot(w.m.position.x - q[0], w.m.position.z - q[1]) < (w.p[3] + v.p[3]) / 2 + 4);
+            if (w0) break;
+          }
+          if (w0 && !(w0.blockedBy === v && v.held > w0.held)) { v.tau -= dt; v.held += dt; v.blockedBy = w0; continue; }
+          // a taxiway crossing the runway: hold short until it is clear
+          const me = [v.m.position.x, v.m.position.z], q = ph.P[Math.min(ph.P.length - 1, i + look)];
+          if (!inStrip(me) && inStrip(q) && runwayBusy(v)) { v.tau -= dt; v.held += dt; continue; }
         }
       }
       if (ph.ground) v.held = Math.max(0, v.held - dt * 0.2);
@@ -1730,7 +1798,89 @@ const MOVES = (() => {
       }
     }
   }
-  return {step, moving, depart, arrive, stands, ends, inUse, nodes: pos.length};
+  for (let k = 0; k < 900; k++) step(0.5);   // start with the airport already busy (7.5 minutes run on)
+  return {step, moving, depart, arrive, stands, ends, inUse, runwayBusy, nodes: pos.length};
+})();
+
+// --- the live planes: positions from the feed every 5 s, drawn LAG seconds behind it so each plane moves smoothly
+// between real reports (as the LIVE map does); parked planes stand where LIVE puts them (on their gate's line); a
+// flight number over each plane when the camera is near
+const LIVE = LIVE0 && (() => {
+  const LAG = 14, EVERY = 5000, elev = LIVE0.elev_ft || 0, map = new Map();
+  let off = LIVE0.now - Date.now() / 1000, fails = 0, staleSince = null;
+  const lerpA = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
+  const what = document.getElementById('what'), ml = document.getElementById('movesl');
+  if (ml) ml.style.display = 'none';
+  function tag(text) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+    g.font = '700 34px system-ui, Arial, sans-serif'; const w = Math.min(248, g.measureText(text).width + 28);
+    g.fillStyle = 'rgba(20,33,61,.88)'; g.beginPath(); g.roundRect((256 - w) / 2, 8, w, 48, 10); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 33);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false, transparent: true, sizeAttenuation: false}));
+    sp.scale.set(0.1, 0.025, 1); sp.renderOrder = 10000; scene.add(sp); return sp;
+  }
+  function say() {
+    if (!what) return;
+    const n = map.size, air = [...map.values()].filter(v => v.st === 'air').length;
+    what.textContent = staleSince ? `Live feed paused since ${new Date(staleSince).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}: planes as last heard.`
+      : `LIVE: ${n} airline plane${n === 1 ? '' : 's'} on and over the airport (${air} in the air), from the FAA's surface surveillance, about ${LAG} s behind. Airline and size only.`;
+  }
+  function load(j) {
+    off = j.now - Date.now() / 1000;
+    staleSince = j.stale ? (staleSince || Date.now()) : null;
+    const seen = new Set();
+    (j.planes || []).forEach(p => {
+      if (!p.p || !p.p.length) return;
+      seen.add(p.k);
+      let v = map.get(p.k);
+      if (!v) {
+        const m = makePlane(p.S, p.L, p.c, p.b); scene.add(m); planes.push(m);
+        v = {m, pts: [], label: tag(p.f || p.b || ''), L: p.L}; map.set(p.k, v);
+      }
+      v.st = p.st;
+      let prevH = null;
+      const pts = p.p.map((q, i) => {
+        const x = E([q[1], q[2]]), z = -N([q[1], q[2]]);
+        let h = q[3] != null ? q[3] * Math.PI / 180 : null;
+        if (h == null && i) { const a = p.p[i - 1]; h = Math.atan2(E([q[1], q[2]]) - E([a[1], a[2]]), N([q[1], q[2]]) - N([a[1], a[2]])); }
+        if (h == null) h = prevH != null ? prevH : 0; prevH = h;
+        const y = p.st === 'air' && q[5] != null ? Math.max(0, (q[5] - elev) * 0.3048) : 0;
+        return {t: q[0], x, z, h, y};
+      });
+      if (p.st === 'parked' || pts.length === 1 && !v.pts.length) v.pts = pts;
+      else { const t0 = pts[0].t; v.pts = v.pts.filter(q => q.t < t0).concat(pts).slice(-80); }
+    });
+    for (const [k, v] of map) if (!seen.has(k)) { scene.remove(v.m); scene.remove(v.label); planes.splice(planes.indexOf(v.m), 1); map.delete(k); }
+    say();
+  }
+  async function poll() {
+    try {
+      const r = await fetch(cfg.live, {cache: 'no-store', credentials: 'same-origin'});
+      if (!r.ok) throw new Error(r.status);
+      load(await r.json()); fails = 0;
+    } catch (e) { if (++fails >= 3 && !staleSince) { staleSince = Date.now(); say(); } }
+  }
+  const cam = new THREE.Vector3();
+  function step() {
+    const t = Date.now() / 1000 + off - LAG;
+    camera.getWorldPosition(cam);
+    for (const v of map.values()) {
+      const P = v.pts; if (!P.length) continue;
+      let a = P[0], b = P[0], k = 0;
+      if (t >= P[P.length - 1].t) a = b = P[P.length - 1];
+      else if (t > P[0].t) {
+        let i = 0; while (i < P.length - 2 && P[i + 1].t <= t) i++;
+        a = P[i]; b = P[i + 1]; k = (t - a.t) / ((b.t - a.t) || 1);
+      }
+      const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, z = a.z + (b.z - a.z) * k;
+      v.m.position.set(x, y, z); v.m.rotation.y = -lerpA(a.h, b.h, k);
+      v.label.position.set(x, y + 14, z);
+      v.label.visible = cam.distanceTo(v.m.position) < 2200;
+    }
+  }
+  load(LIVE0); setInterval(poll, EVERY);
+  return {step, map, moving: () => [...map.values()].filter(v => v.st !== 'parked')};
 })();
 
 // --- a little tilt-shift: sharp in the middle, soft at the top and bottom --------------------------------------
@@ -1821,15 +1971,16 @@ let frames = 0, fpsT = performance.now();
 // gate or leaves the scene, or the button is pressed with none left
 let follow = null, lastQ = null;
 $('follow').addEventListener('click', () => {
-  const list = MOVES ? MOVES.moving : [], k = follow ? list.indexOf(follow) : -1, nx = list[k + 1] || (k < 0 ? list[0] : null);
+  const list = followList(), k = follow ? list.indexOf(follow) : -1, nx = list[k + 1] || (k < 0 ? list[0] : null);
   follow = nx || null; $('follow').classList.toggle('on', !!follow);
   if (follow) { const q = follow.m.position; lastQ = null; flyTo(q.clone(), q.clone().add(followOff()), 900); }
 });
-if (!MOVES) $('follow').style.display = 'none';
+const followList = () => MOVES ? MOVES.moving : LIVE ? LIVE.moving() : [];
+if (!MOVES && !LIVE) $('follow').style.display = 'none';
 const followOff = () => mode2d ? new THREE.Vector3(0, 380, 0.01) : new THREE.Vector3(90, 55, 90);
 function stepFollow() {
   if (!follow) return;
-  if (!MOVES.moving.includes(follow)) { follow = null; $('follow').classList.remove('on'); return; }
+  if (!followList().includes(follow)) { follow = null; $('follow').classList.remove('on'); return; }
   const q = follow.m.position;
   if (fly) { lastQ = null; fly.b.copy(q); fly.q.copy(q).add(followOff()); return; }
   if (lastQ) { const dx = q.x - lastQ.x, dy = q.y - lastQ.y, dz = q.z - lastQ.z;
@@ -1849,14 +2000,14 @@ controls.addEventListener('end', () => { dragging = false; setRatio(fullRatio); 
 let lastT = performance.now();
 renderer.setAnimationLoop(() => {
   const t = performance.now(), dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
-  stepFly(); tick(dt); if (MOVES) MOVES.step(dt); stepFollow(); controls.update();
+  stepFly(); tick(dt); if (MOVES) MOVES.step(dt); if (LIVE) LIVE.step(); stepFollow(); controls.update();
   if (!dragging || ++shadowN % 3 === 0) renderer.shadowMap.needsUpdate = true;
   composer.render();
   const h = heading(); if (Math.abs(h - lastHdg) > 0.15) { lastHdg = h; drawTape(h); }
   frames++; if (t - fpsT > 1000) { $('fps').textContent = `${Math.round(frames * 1000 / (t - fpsT))} FPS`; frames = 0; fpsT = t; }
 });
 box.classList.add('ready');
-window.__scene = {lightCounts: {edge: edge.length / 3, centre: centre.length / 3}, scene, camera, controls, planes, MOVES, trees3d, makePlane, finMats, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
+window.__scene = {LIVE, lightCounts: {edge: edge.length / 3, centre: centre.length / 3}, scene, camera, controls, planes, MOVES, trees3d, makePlane, finMats, W3, sky, useWeather, chooseWeather, PRESETS, msAtLocal, sunAt,
   toXZ: p => [E(p), -N(p)], heading, setView, A,
   setTime: m => { W3.play = false; W3.time = m == null ? null : msAtLocal(m); sky(); }};
 
