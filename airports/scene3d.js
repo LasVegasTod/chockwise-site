@@ -1276,8 +1276,22 @@ const focus = (() => {
   P.forEach((q, i) => { const n = P.filter(r => Math.hypot(r[0] - q[0], r[1] - q[1]) < CLUSTER_M).length; if (n > best) { best = n; bi = i; } });
   return all.filter((g, i) => Math.hypot(P[i][0] - P[bi][0], P[i][1] - P[bi][1]) < CLUSTER_M);
 })();
-const fx = focus.reduce((s, g) => s + E(g.at), 0) / focus.length, fz = -focus.reduce((s, g) => s + N(g.at), 0) / focus.length;
-const fr = Math.max(250, ...focus.map(g => Math.hypot(E(g.at) - fx, -N(g.at) - fz)));
+let fx = focus.reduce((s, g) => s + E(g.at), 0) / focus.length, fz = -focus.reduce((s, g) => s + N(g.at), 0) / focus.length;
+let fr = Math.max(250, ...focus.map(g => Math.hypot(E(g.at) - fx, -N(g.at) - fz)));
+// a big airport (WIDE_GATES gates or more, no gates named by the page) opens wider than its busiest stretch (Todd,
+// Dec 16, 2026: 'make the opening view wider at big airports'; Denver opened on one end of one concourse, with the
+// planes moving out of view): over the middle of all its gates (the median, so a few remote stands don't pull it),
+// out to the distance that holds WIDE_SHARE of them, WIDE_MAX_M at most so a hub is still not a speck
+const WIDE_GATES = 60, WIDE_SHARE = 0.8, WIDE_MAX_M = 900;
+(() => {
+  const all = D.gates.filter(g => g.at);
+  if ((cfg.focus && cfg.focus.length) || all.length < WIDE_GATES || focus.length === all.length) return;
+  const mid = a => { const v = a.slice().sort((p, q) => p - q); return v[v.length >> 1]; };
+  const P = all.map(g => [E(g.at), -N(g.at)]), mx = mid(P.map(q => q[0])), mz = mid(P.map(q => q[1]));
+  const r = P.map(q => Math.hypot(q[0] - mx, q[1] - mz)).sort((p, q) => p - q)[Math.floor((P.length - 1) * WIDE_SHARE)];
+  if (r <= fr) return;
+  fx = mx; fz = mz; fr = Math.min(WIDE_MAX_M, r);
+})();
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(fx, 0, fz);
 // opened a little farther out so more shows (Todd, Dec 15, 2026: 'make the zoom on launch a little less ... web and
