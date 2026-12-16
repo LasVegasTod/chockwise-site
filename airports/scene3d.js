@@ -1677,7 +1677,7 @@ const MOVES = LIVE0 ? null : (() => {
   // many gates are occupied based on the size of the airport and how many are taxiing around'): 2 at a handful of
   // gates (1 under 5 gates) up to 7 at 50 and more, for the made-up traffic too
   const NST = Object.keys(stands).length;
-  const MOVE_MAX = NST < 5 ? 1 : Math.max(2, Math.min(7, Math.round(1 + NST / 8.5))), TAXI_V = 9, TURN_V = 4.5, GATE_V = 2.2, PUSH_V = 1.4, G = 2;
+  let TAXI_V = 9; const TURN_V = 4.5, GATE_V = 2.2, PUSH_V = 1.4, G = 2;
   const xz = p => [E(p), -N(p)], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   // the taxiway network: OpenStreetMap's lines, joined where they meet (2 m grid)
   const key = new Map(), pos = [], adj = [], segs = [];
@@ -1735,19 +1735,12 @@ const MOVES = LIVE0 ? null : (() => {
   const cands = (rws.some(x => x.L <= 5600) ? rws.filter(x => x.L <= 5600) : rws).slice().sort((a, b) => b.L - a.L);
   let rw = cands[0], RW_TOL = 8;
   pick: for (const wide of [false, true]) for (const r of cands) { const tol = wide ? r.w / 2 + 8 : 8; if (holdsOn(r, tol)) { rw = r; RW_TOL = tol; break pick; } }
-  const ends = endsOf(rw);
-  // an airport with its own flow keeps it until the tailwind on it passes cfg.tailwind kt (Todd, Dec 15, 2026, SAN:
-  // 'lock it to take off west. Its got to be 15 kts tailwind before they switch to east because of buildings')
-  function inUse() {
-    const [wx, wz] = W3.wind || [0, 0];
-    const F = cfg.flow && ends.find(R => R.name === cfg.flow);
-    if (F) return (F.d[0] * wx + F.d[1] * wz) > (cfg.tailwind || 5) * 0.514 ? ends.find(R => R !== F) : F;
-    if (Math.hypot(wx, wz) > 2.5) return ends.reduce((m, R) => (R.d[0] * wx + R.d[1] * wz) < (m.d[0] * wx + m.d[1] * wz) ? R : m);
-    return ends.find(R => R.name === cfg.flow) || ends[0];
-  }
-  // nothing taxis on the far side of the runway from the terminals (Todd, Dec 15, 2026: 'in san diego nobody crosses
-  // the runway to takeoff. They all taxi down the long taxiway that's on the same side of the runway as the terminals')
-  const farSide = R => { const sd = side(R); return i => sd * cross(R, pos[i]) < -(rw.w / 2 + 5); };
+  // each runway that may be used knows its two ends; an end knows its runway (R.rw), length, width and how near the
+  // centre line a taxiway point counts as on it
+  const strip = (r, tol) => { if (r.ends) return r; r.tol = tol; r.lastArr = -1e9; r.ends = endsOf(r);
+    r.ends.forEach(R => { R.rw = r; R.L = r.L; R.w = r.w; }); return r; };
+  strip(rw, RW_TOL);
+  const ends = rw.ends;
   // which gates see the coming and going (Todd, same day: 'more planes at Terminal 3 where United Delta and Alaska are
   // moving around since that's what people see and less at Southwest'): a stand is picked by its airline's weight
   const WEIGHT = {UA: 3, DL: 3, AS: 3, WN: 0.2};
@@ -1756,26 +1749,53 @@ const MOVES = LIVE0 ? null : (() => {
     let r = Math.random() * wt.reduce((a, b) => a + b, 0);
     for (let i = 0; i < list.length; i++) { r -= wt[i]; if (r <= 0) return list[i]; }
     return list[list.length - 1]; };
-  const offRunway = (R, i) => { const c = Math.abs(cross(R, pos[i])); return c > rw.w / 2 + 12 && c < 170; };
+  const offRunway = (R, i) => { const c = Math.abs(cross(R, pos[i])); return c > R.w / 2 + 12 && c < 170; };
   // where a taxiway meets the runway's centre line (Todd, Dec 15, 2026: a plane 'turned off the runway not even on the
   // taxiway': exits and line-ups were any taxiway point beside the runway, reached straight across the grass)
-  const onRunway = (R, i) => Math.abs(cross(R, pos[i])) < RW_TOL && along(R, pos[i]) > -30 && along(R, pos[i]) < rw.L + 30;
+  const onRunway = (R, i) => Math.abs(cross(R, pos[i])) < R.rw.tol && along(R, pos[i]) > -30 && along(R, pos[i]) < R.L + 30;
   // the first point of a way off the runway that is clear of it (holding short), counted from its runway end
-  const clearOf = (R, way) => { const k = way.findIndex(q => Math.abs(cross(R, q)) > rw.w / 2 + 30); return k < 0 ? way.length - 1 : k; };
+  const clearOf = (R, way) => { const k = way.findIndex(q => Math.abs(cross(R, q)) > R.w / 2 + 30); return k < 0 ? way.length - 1 : k; };
 
   // a stand's plane: centre, nose way, length; where it pushes back to (a taxi line behind it) and that line's ends
   function standPlane(st, Ln) {
     if (st.nose) { const k = st.wheel ? 0.4 : 0.5; return {c: [st.nose[0] + st.u[0] * Ln * k, st.nose[1] + st.u[1] * Ln * k], f: [-st.u[0], -st.u[1]]}; }
     const h = st.h * Math.PI / 180; return {c: [st.x, st.z], f: [Math.sin(h), -Math.cos(h)]};
   }
+  // A stand deep in an alley with no taxi line drawn near it (OpenStreetMap's lane is missing; Dec 16, 2026: at
+  // Charlotte and JFK such planes could only appear and vanish at their gates) takes the nearest line behind it up to
+  // PUSH_FAR_M away that it can be pushed to without crossing a terminal's wall
+  const PUSH_FAR_M = 500, walls = [];
+  T.forEach(t => { const P = t[1].map(xz); P.forEach((q, i) => { const r = P[(i + 1) % P.length]; if (dist(q, r) > 0.5) walls.push([q, r]); }); });
+  const crossing = (a, b, c, d) => { const cr = (o, q, r) => (q[0] - o[0]) * (r[1] - o[1]) - (q[1] - o[1]) * (r[0] - o[0]);
+    return cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0; };
+  // only lines joined to the main taxiway network count (a stray piece of lane leads nowhere)
+  // (the main network = the joined-up piece with the most taxiway points on the runways times stands within 300 m of
+  // it, then the most points; El Paso's biggest piece is the army airfield next door, Hilo's runways have pieces of
+  // their own with no stands)
+  const comp = new Int32Array(pos.length).fill(-1), compN = [];
+  for (let i = 0, c = 0; i < pos.length; i++) { if (comp[i] >= 0) continue; let n = 0; const todo = [i]; comp[i] = c;
+    while (todo.length) { const j = todo.pop(); n++; adj[j].forEach(([k]) => { if (comp[k] < 0) { comp[k] = c; todo.push(k); } }); }
+    compN.push([0, 0, n]); c++; }
+  pos.forEach((q, i) => { if (cands.some(r => { const dx = (r.b[0] - r.a[0]) / r.L, dz = (r.b[1] - r.a[1]) / r.L, a = (q[0] - r.a[0]) * dx + (q[1] - r.a[1]) * dz;
+    return a > -30 && a < r.L + 30 && Math.abs((q[0] - r.a[0]) * -dz + (q[1] - r.a[1]) * dx) < r.w / 2 + 8; })) compN[comp[i]][0]++; });
+  Object.values(stands).forEach(st => { const at0 = st.nose || [st.x, st.z], seen = new Set();
+    pos.forEach((q, i) => { if (!seen.has(comp[i]) && dist(q, at0) < 300) seen.add(comp[i]); });
+    seen.forEach(c => { compN[c][1]++; }); });
+  const mainComp = compN.reduce((m, x, c) => { const y = compN[m]; return (x[0] * x[1] - y[0] * y[1] || x[2] - y[2]) > 0 ? c : m; }, 0);
+  const pushMemo = new Map();
   function pushPoint(c, f, Ln) {
-    const t = [c[0] - f[0] * (Ln / 2 + 35), c[1] - f[1] * (Ln / 2 + 35)]; let best = null;
+    const key = c[0].toFixed(1) + ',' + c[1].toFixed(1) + ',' + f[0].toFixed(2) + ',' + Ln;
+    if (pushMemo.has(key)) return pushMemo.get(key);
+    const t = [c[0] - f[0] * (Ln / 2 + 35), c[1] - f[1] * (Ln / 2 + 35)]; let best = null; const far = [];
     segs.forEach(([a, b]) => {
+      if (comp[a] !== mainComp) return;
       const A0 = pos[a], B0 = pos[b], dx = B0[0] - A0[0], dz = B0[1] - A0[1], L2 = dx * dx + dz * dz || 1e-9;
       const k = Math.max(0, Math.min(1, ((t[0] - A0[0]) * dx + (t[1] - A0[1]) * dz) / L2)), q = [A0[0] + dx * k, A0[1] + dz * k];
       if ((q[0] - c[0]) * -f[0] + (q[1] - c[1]) * -f[1] < Ln / 2 + 8) return;
-      const d = dist(q, t); if (d < 220 && (!best || d < best.d)) best = {d, q, a, b};
+      const d = dist(q, t); if (d < 220 && (!best || d < best.d)) best = {d, q, a, b}; else if (d < PUSH_FAR_M) far.push({d, q, a, b});
     });
+    if (!best) best = far.sort((x, y) => x.d - y.d).slice(0, 40).find(x => !walls.some(w => crossing(c, x.q, w[0], w[1]))) || null;
+    pushMemo.set(key, best);
     return best;
   }
   // a path drawn as a smooth curve: Chaikin twice, then points every 2 m
@@ -1840,12 +1860,17 @@ const MOVES = LIVE0 ? null : (() => {
       t0 = start + ph.wait + ph.T; });
     return out;
   }
-  function clash(phases, kind) {
-    const mine = timed(phases, 0, 0);
-    return moving.some(v => { if (v.kind === kind) return false;
+  // With several runways in use (a big airport) trips of one kind can meet head on too (arrivals from two runways on
+  // one taxiway), and a trip refused wherever its way overlaps another's would leave little moving: there a trip is
+  // refused only where the two would be on the same stretch within CLASH_GROUND_S of each other
+  const CLASH_GROUND_S = 150;
+  function clash(phases, kind, R) {
+    const mine = timed(phases, 0, 0), many = ACTIVE.length > 1;
+    return moving.some(v => { if (v.kind === kind && v.R.rw === R.rw) return false;
       const theirs = timed(v.phases, v.i, v.tau); let n = 0;
       const air = v.kind === 'arr' && v.i === 0;   // an arrival still in the air: its taxi time is only an estimate
-      mine.forEach(([q, u, t]) => { if (theirs.some(([r, w, s]) => dist(q, r) < 35 && u[0] * w[0] + u[1] * w[1] < -0.3 && (!air || Math.abs(t - s) < CLASH_S))) n++; });
+      const within = air ? CLASH_S : many ? CLASH_GROUND_S : Infinity;
+      mine.forEach(([q, u, t]) => { if (theirs.some(([r, w, s]) => dist(q, r) < 35 && u[0] * w[0] + u[1] * w[1] < -0.3 && Math.abs(t - s) < within)) n++; });
       return n > 6; });
   }
   function place(m, ph, tau) {
@@ -1871,6 +1896,103 @@ const MOVES = LIVE0 ? null : (() => {
     return Math.min(pt(a, c, d), pt(b, c, d), pt(c, a, b), pt(d, a, b));
   };
   const gapTo = (v, w) => { let g = 1e9; for (const x of body(v.m, v.p)) for (const y of body(w.m, w.p)) g = Math.min(g, segGap(x[0], x[1], y[0], y[1]) - x[2] - y[2]); return g; };
+  // --- the runways in use (Todd, Dec 16, 2026, Denver: 'most of the 3d airports show no activity of planes ... just
+  // enough where it looks like an airport'). One runway carried everything, and at a big airport it was the longest,
+  // often kilometres from the gates, so the few planes allowed to move at once were all on a long taxi. Now an airport
+  // uses one runway per 45 stands (4 at most): the first as before, then the ones that serve the stands with the
+  // shortest taxi, never two that cross, never one reached only across another. With two or more, the one nearest for
+  // leaving takes the departures and the next the arrivals (then turn about); each trip takes the runway of its kind
+  // with the shortest taxi (a departure counts 400 m for each plane already queued for it). With little wind each
+  // runway is used from the end that gives the shortest taxi, parallel runways the same way. A taxi route never uses
+  // the far side of its own runway or the pavement of another runway in use.
+  const coreOf = (r, q) => { const R = r.ends[0], a = along(R, q); return Math.abs(cross(R, q)) < r.w / 2 + 5 && a > -30 && a < r.L + 30; };
+  const inStripR = (r, q) => { const R = r.ends[0], a = along(R, q); return Math.abs(cross(R, q)) < r.w / 2 + 25 && a > -150 && a < r.L + 150; };
+  let ACTIVE = [rw], ACTIVE_N = 0;
+  const skipFor = R => { const sd = side(R), others = ACTIVE.filter(r => r !== R.rw);
+    return i => sd * cross(R, pos[i]) < -(R.w / 2 + 5) || others.some(r => coreOf(r, pos[i])); };
+  const TD = 380;   // touchdown, metres past the runway's start
+  function endData(R) {   // an end's hold short of its start, its taxiway points past touchdown, and the ways worked out so far
+    if (R.data && R.data.n === ACTIVE_N) return R.data;
+    const sd = side(R), on = pos.map((q, i) => i).filter(i => onRunway(R, i));
+    const holds = on.filter(i => along(R, pos[i]) < R.L * 0.4 && adj[i].some(([j]) => Math.sign(cross(R, pos[j])) === sd && !onRunway(R, j)));
+    const H = holds.length ? holds.reduce((m, i) => along(R, pos[i]) < along(R, pos[m]) ? i : m) : -1;
+    const by = (lo, hi) => on.filter(i => along(R, pos[i]) > lo && along(R, pos[i]) < hi).sort((a, b) => along(R, pos[a]) - along(R, pos[b]));
+    return R.data = {n: ACTIVE_N, sd, H, skip: skipFor(R), dep: null, rate: null, near: by(TD + 1050, R.L - 60), far: by(TD + 250, R.L + 30).reverse(), from: new Map()};
+  }
+  const depWays = R => { const D = endData(R); return D.H < 0 ? null : D.dep || (D.dep = dijkstra([[D.H, 0]], D.skip)); };
+  const via = (w, pb) => { const a = w.d[pb.a] + dist(pb.q, pos[pb.a]), b = w.d[pb.b] + dist(pb.q, pos[pb.b]); return a <= b ? [pb.a, a] : [pb.b, b]; };
+  // the way in from a runway end to a stand's taxi line: off at the first exit well past touchdown (a short runway:
+  // its last way off) whose shortest way to the stand leaves the runway toward the terminals, not pointing back
+  function exitWay(R, pb) {
+    const D = endData(R);
+    for (const list of [D.near, D.far]) for (const X of list) {
+      let w = D.from.get(X); if (!w) D.from.set(X, w = dijkstra([[X, 0]], D.skip));
+      const [e, cost] = via(w, pb); if (!isFinite(cost) || e === X) continue;
+      const idx = []; for (let i = e; i >= 0; i = w.nx[i]) idx.push(i); idx.reverse();   // from the exit to the stand's taxi line
+      const n1 = idx[1];
+      if (Math.sign(cross(R, pos[n1])) === D.sd && !onRunway(R, n1) && along(R, pos[n1]) > along(R, pos[X]) - 25) return {X, cost, path: idx.map(i => pos[i])};
+    }
+    return null;
+  }
+  const PB = {}; Object.keys(stands).forEach(g => { const q = standPlane(stands[g], 38), b = pushPoint(q.c, q.f, 38); if (b) PB[g] = b; });
+  const PBS = Object.values(PB);
+  const med = a => { a = a.filter(isFinite).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : Infinity; };
+  function rate(R) {   // how an end serves the stands: the middle taxi out and in (m), and the share of stands it reaches
+    const D = endData(R); if (D.rate) return D.rate;
+    const w = depWays(R), dep = w ? PBS.map(b => via(w, b)[1]) : [], arr = PBS.map(b => { const x = exitWay(R, b); return x ? x.cost : Infinity; });
+    const share = a => a.filter(isFinite).length / Math.max(1, PBS.length);
+    return D.rate = {dep: med(dep), arr: med(arr), depReach: share(dep), arrReach: share(arr)};
+  }
+  const serves = r => Math.min(...r.ends.map(R => { const x = rate(R); return x.depReach >= 0.3 && x.arrReach >= 0.3 ? x.dep + x.arr : Infinity; }));
+  const WANT = Math.max(1, Math.min(4, Math.ceil(NST / 45)));
+  const setupT = performance.now();
+  if (WANT > 1) {
+    const reach = r => [at(r.ends[0], -600, 0), at(r.ends[0], r.L + 600, 0)];
+    const apart = (a, b) => { const x = reach(a), y = reach(b); return segGap(x[0], x[1], y[0], y[1]) > 150; };
+    const usable = cands.filter(r => r === rw || r.L >= 1800).map(r => { if (r === rw) return r;
+      const tol = holdsOn(r, 8) ? 8 : holdsOn(r, r.w / 2 + 8) ? r.w / 2 + 8 : 0; return tol ? strip(r, tol) : null; }).filter(Boolean);
+    // each runway by itself first: the one that serves the stands best is the first in use (the longest may cross
+    // every other, as at Minneapolis), unless the airport has its own flow
+    const solo = usable.map(r => { ACTIVE = [r]; ACTIVE_N++; return [serves(r), r]; }).filter(x => isFinite(x[0])).sort((a, b) => a[0] - b[0]);
+    let cur = [cfg.flow || !solo.length ? rw : solo[0][1]];
+    for (const [, r] of solo) {
+      if (cur.length >= WANT) break;
+      if (cur.includes(r) || !cur.every(o => apart(o, r))) continue;
+      ACTIVE = cur.concat([r]); ACTIVE_N++;
+      if (ACTIVE.every(o => isFinite(serves(o)))) cur = ACTIVE;
+    }
+    ACTIVE = cur; ACTIVE_N++;
+    if (ACTIVE.length > 1) TAXI_V = 12;
+  }
+  const setupMs = Math.round(performance.now() - setupT);
+  // how many move at once: by the airport's size, and no more than its runways can take (7 for one, 5 more for each other)
+  const MOVE_MAX = NST < 5 ? 1 : Math.max(2, Math.min(7 + 5 * (ACTIVE.length - 1), Math.round(1 + NST / 8.5)));
+  // which end of each runway, and what each is for. An airport with its own flow keeps it until the tailwind on it
+  // passes cfg.tailwind kt (Todd, Dec 15, 2026, SAN: 'lock it to take off west. Its got to be 15 kts tailwind before
+  // they switch to east because of buildings'); else into the wind over 2.5 m/s; else the end with the shortest taxi
+  let ENDS = null, endsT = 0;
+  function activeEnds() {
+    if (ENDS) return ENDS;
+    const [wx, wz] = W3.wind || [0, 0], strong = Math.hypot(wx, wz) > 2.5, tail = R => R.d[0] * wx + R.d[1] * wz;
+    const fin = x => isFinite(x) ? x : 5e4, sum = R => { const x = rate(R); return fin(x.dep) + fin(x.arr); };   // an end with no way out or in comes last
+    const out = [];
+    ACTIVE.forEach(r => {
+      const F = cfg.flow && r.ends.find(R => R.name === cfg.flow); let R;
+      if (F) R = tail(F) > (cfg.tailwind || 5) * 0.514 ? r.ends.find(x => x !== F) : F;
+      else if (strong) R = r.ends.reduce((m, x) => tail(x) < tail(m) ? x : m);
+      else { const par = out.find(o => Math.abs(o.d[0] * r.ends[0].d[0] + o.d[1] * r.ends[0].d[1]) > 0.94), same = x => x.d[0] * par.d[0] + x.d[1] * par.d[1];
+        R = par ? r.ends.reduce((m, x) => same(x) > same(m) ? x : m) : r.ends.reduce((m, x) => sum(x) < sum(m) ? x : m); }
+      R.role = 'both'; out.push(R); });
+    if (out.length > 1) {
+      const left = out.slice(), take = f => { const R = left.reduce((m, x) => f(x) < f(m) ? x : m); left.splice(left.indexOf(R), 1); return R; };
+      take(R => rate(R).dep).role = 'dep'; take(R => rate(R).arr).role = 'arr';
+      for (let k = 0; left.length; k++) take(sum).role = k % 2 ? 'arr' : 'dep';
+    }
+    return ENDS = out;
+  }
+  const endsFor = kind => { const E = activeEnds(); return [E.filter(R => R.role === kind || R.role === 'both'), E.filter(R => R.role !== kind && R.role !== 'both')]; };
+  const inUse = () => activeEnds()[0];
+  const queued = r => moving.filter(v => v.kind === 'dep' && v.R.rw === r && v.i < 3).length;
   const tugGeo = new THREE.BoxGeometry(2.2, 1.4, 4);
   // the taxi light goes off while the plane stands still (holding short, waiting in a queue) and on again when it
   // taxis (Todd, Dec 15, 2026); landing lights on the approach, the landing and takeoff rolls and the climb; runway
@@ -1878,7 +2000,7 @@ const MOVES = LIVE0 ? null : (() => {
   function showLights(v, ph) {
     const L = v.lights; if (!L) return;
     const up = v.m.position.y > 1, f = clock % 1.2, night = nightOn > 0.05;
-    const onRw = !up && inStrip([v.m.position.x, v.m.position.z]) && (ph.runway || ph.y || v.kind === 'arr');
+    const onRw = !up && inStripR(v.R.rw, [v.m.position.x, v.m.position.z]) && (ph.runway || ph.y || v.kind === 'arr');
     const go = !v.stopped && !ph.rev;
     const landing = up || (onRw && go && (ph.y || ph.runway));
     L.bea.visible = (clock * 1.1) % 1 < 0.13;
@@ -1895,21 +2017,20 @@ const MOVES = LIVE0 ? null : (() => {
   const freeStands = () => Object.keys(stands).filter(g => !stands[g].plane && !stands[g].booked && clock > (stands[g].freeAt || 0));
 
   function depart(force) {   // force: this gate's plane (a replayed day), else one picked for show
-    const R = inUse(), list = force ? (stands[force] && stands[force].plane ? [force] : []) : Object.keys(stands).filter(g => stands[g].plane);
+    const list = force ? (stands[force] && stands[force].plane ? [force] : []) : Object.keys(stands).filter(g => stands[g].plane);
     if (!list.length) return false;
-    // the hold short of the runway's start: the taxiway node beside it nearest the threshold
-    const sd = side(R), holds = pos.map((q, i) => i).filter(i => onRunway(R, i) && along(R, pos[i]) < rw.L * 0.4 &&
-      adj[i].some(([j]) => Math.sign(cross(R, pos[j])) === sd && !onRunway(R, j)));
-    if (!holds.length) return false;
-    const H = holds.reduce((m, i) => along(R, pos[i]) < along(R, pos[m]) ? i : m);
-    const {d, nx} = dijkstra([[H, 0]], farSide(R));
+    const lists = endsFor('dep');
     for (let tries = 0; tries < (force ? 1 : 6); tries++) {
       const g = force || pick(list, g => stands[g].p && stands[g].p[5]), st = stands[g], p = st.p;
       if (!force && (WEIGHT[(cfg.brands || {})[String(p && p[5]).toUpperCase()]] || 1) < Math.random()) continue;   // see arrive()
       const Ln = p ? p[4] : 38, {c, f} = standPlane(st, Ln), pb = pushPoint(c, f, Ln);
-      if (!pb) continue;
-      const e = d[pb.a] + dist(pb.q, pos[pb.a]) <= d[pb.b] + dist(pb.q, pos[pb.b]) ? pb.a : pb.b;
-      if (!isFinite(d[e])) continue;
+      if (!pb) { no('dep no taxi line'); continue; }
+      // the runway for leaving with the shortest taxi from here, counting who is already queued for it
+      let R = null, e = -1, best = Infinity;
+      for (const lst of lists) { lst.forEach(X => { const w = depWays(X); if (!w) return; const [n, cost] = via(w, pb), q = cost + 400 * queued(X.rw);
+        if (isFinite(cost) && q < best) { best = q; R = X; e = n; } }); if (R) break; }
+      if (!R) { no('dep no way'); continue; }
+      const H = endData(R).H, {d, nx} = depWays(R);
       const S = pb.q, ne = (() => { const q = pos[e], l = dist(q, S) || 1; return [(q[0] - S[0]) / l, (q[1] - S[1]) / l]; })();
       const k = Math.max(12, dist(c, S) * 0.45);
       const push = bez(c, [c[0] - f[0] * k, c[1] - f[1] * k], [S[0] + ne[0] * k, S[1] + ne[1] * k], S, 40);
@@ -1918,27 +2039,28 @@ const MOVES = LIVE0 ? null : (() => {
       // taxi to the hold short on the taxiway itself, then along it onto the runway and turn to line up
       const ground = smooth(way.slice(0, k0 + 1)), enter = smooth(way.slice(k0).concat([roll]));
       const s0 = Math.max(0, along(R, hq)) + 60, lo = s0 + 1250;   // lift-off ~1,250 m down the runway
-      const air = [roll, at(R, rw.L + 6000, 0)];
+      const air = [roll, at(R, R.L + 6000, 0)];
       const climbY = s => { const x = s - (lo - s0); return x <= 0 ? 0 : 0.11 * x * x / (x + 250); };
       const climbP = s => { const x = s - (lo - s0); return x < -180 ? 0 : x < 0 ? 0.2 * (x + 180) / 180 : 0.2 - 0.05 * Math.min(1, x / 1500); };
-      const phases = [phase(push, {vmax: PUSH_V, acc: 0.25, dec: 0.3, rev: true}),
+      const phases = [phase(push, {vmax: Math.max(PUSH_V, dist(c, S) / 70), acc: 0.25, dec: 0.3, rev: true}),   // a long way back is towed faster
         phase(ground, {vmax: TAXI_V, turns: true, acc: 0.6, dec: 0.9, wait: 12}),
         Object.assign(phase(enter, {vmax: TURN_V, acc: 0.6, dec: 0.9}), {runway: true}),
         phase(smooth(air, 0), {vmax: 82, v0: 0.3, v1: 82, acc: 2.1, y: climbY, pitch: climbP, wait: 8})];
-      if (clash(phases, 'dep')) continue;
+      if (clash(phases, 'dep', R)) { no('dep head on'); continue; }
       // nobody taxiing past the spot it pushes back into
-      if (moving.some(v => v.m.position.y < 1 && (dist([v.m.position.x, v.m.position.z], S) < 90 || dist([v.m.position.x, v.m.position.z], c) < 60))) continue;
+      if (moving.some(v => v.m.position.y < 1 && (dist([v.m.position.x, v.m.position.z], S) < 90 || dist([v.m.position.x, v.m.position.z], c) < 60))) { no('dep someone passing'); continue; }
       const m = st.plane; st.plane = null; st.last = p; st.freeAt = clock + (DAY ? 45 : 150);
       if (st.kit) { scene.remove(st.kit); st.kit = null; }
       const tug = new THREE.Mesh(tugGeo, gse.tug); tug.castShadow = true; m.add(tug); tug.position.set(0, 0.7, -Ln / 2 - 3);
-      moving.push({m, p, phases, kind: 'dep', held: 0, lights: addLights(m, p),
+      moving.push({m, p, phases, R, seq: ++trips, kind: 'dep', held: 0, lights: addLights(m, p),
         i: 0, tau: 0, gone: true, onPhase: i => { if (i === 1) m.remove(tug); }});
       return true;
     }
     return false;
   }
   function arrive(force, fp) {   // force, fp: this gate and this plane (a replayed day), else picked for show
-    const R = inUse(), free = force ? (stands[force] && freeStands().includes(force) ? [force] : []) : freeStands(); if (!free.length) return false;
+    noWay = '';
+    const free = force ? (stands[force] && freeStands().includes(force) ? [force] : []) : freeStands(); if (!free.length) return false;
     const gcol = g => { const x = D.gates.find(q => String(q.g) === g); return (stands[g].last && stands[g].last[5]) || (x && x.f); };
     const g = force || pick(free, gcol), st = stands[g];
     // a stand of a lightly weighted airline is often left for later: right after a Terminal 2 departure its stand is
@@ -1952,18 +2074,15 @@ const MOVES = LIVE0 ? null : (() => {
     let p = fp || st.last || (like.length ? like : A.planes)[Math.floor(Math.random() * (like.length || A.planes.length))];
     if (p && !fp && !st.last && !like.length && col && (cfg.brands || {})[col.toUpperCase()]) { p = p.slice(); p[3] = 35.8; p[4] = 39.5; p[5] = col.toUpperCase(); }
     if (!p) return false;
-    const Ln = p[4], {c, f} = standPlane(st, Ln), pb = pushPoint(c, f, Ln); if (!pb) return false;
-    const {d, nx} = dijkstra([[pb.a, dist(pb.q, pos[pb.a])], [pb.b, dist(pb.q, pos[pb.b])]], farSide(R));
-    const TD = 380, sd = side(R), APP = 4500;   // the approach starts 4.5 km out (the area drawn round the airport ends ~1.5 km out)
-    // an exit = a taxiway that leaves the runway's centre line toward the terminal side, not pointing back
-    const exitsFrom = (lo, hi) => pos.map((q, i) => i).filter(i => onRunway(R, i) && along(R, pos[i]) > lo && along(R, pos[i]) < hi &&
-      isFinite(d[i]) && nx[i] >= 0 && Math.sign(cross(R, pos[nx[i]])) === sd && !onRunway(R, nx[i]) &&
-      along(R, pos[nx[i]]) > along(R, pos[i]) - 25);
-    let exits = exitsFrom(TD + 1050, rw.L - 60), far = false;
-    if (!exits.length) { exits = exitsFrom(TD + 250, rw.L + 30); far = true; }   // a short runway: its last way off
-    if (!exits.length) return false;
-    const X = exits.reduce((m, i) => (along(R, pos[i]) < along(R, pos[m])) !== far ? i : m), sx = along(R, pos[X]);
-    const path = walk(X, nx); const S = pb.q, last = path[path.length - 1];
+    const Ln = p[4], {c, f} = standPlane(st, Ln), pb = pushPoint(c, f, Ln); if (!pb) return no('arr no taxi line');
+    // the runway for landing with the shortest taxi to this stand, of those free for the next arrival
+    let R = null, way = null, best = Infinity;
+    for (const lst of endsFor('arr')) { let wait = false;
+      lst.forEach(X => { if (!arrOk(X)) { wait = true; return; } const w = exitWay(X, pb); if (w && w.cost < best) { best = w.cost; R = X; way = w; } });
+      if (R) break; if (wait) { noWay = 'rw'; return no('arr runway wait'); } }
+    if (!R) return no('arr no way');
+    const APP = 4500;   // the approach starts 4.5 km out (the area drawn round the airport ends ~1.5 km out)
+    const X = way.X, sx = along(R, pos[X]), path = way.path, S = pb.q, last = path[path.length - 1];
     const din = (() => { const l = dist(S, last) || 1; return dist(S, last) < 1 ? [f[0], f[1]] : [(S[0] - last[0]) / l, (S[1] - last[1]) / l]; })();
     const k = Math.max(12, dist(c, S) * 0.45);
     const into = bez(S, [S[0] + din[0] * k, S[1] + din[1] * k], [c[0] - f[0] * k, c[1] - f[1] * k], c, 40);
@@ -1973,18 +2092,19 @@ const MOVES = LIVE0 ? null : (() => {
     const taxi = smooth([at(R, sx - 70, 0), at(R, sx - 35, 0), pos[X]].concat(path.slice(1)).concat(into));
     const phases = [phase(smooth(air, 0), {vmax: s => s < APP ? 72 : 70, v0: 72, v1: 13, dec: 2.6, y: glide, pitch: flare}),
       phase(taxi, {vmax: (s, L) => L - s < 45 ? GATE_V : TAXI_V, v0: 13, turns: true, acc: 0.6, dec: 0.8})];
-    if (clash(phases, 'arr')) return false;
+    if (clash(phases, 'arr', R)) return no('arr head on');
     phases[0].tTD = phases[0].t[phases[0].s.findIndex(x => x >= APP)] || phases[0].T;
-    lastArr = clock;
+    R.rw.lastArr = clock;
     const m = makePlane(p[3], p[4], p[5], codeOf(p)); scene.add(m);
     st.booked = true;
-    moving.push({m, p, phases, kind: 'arr', held: 0, lights: addLights(m, p),
+    moving.push({m, p, phases, R, seq: ++trips, kind: 'arr', held: 0, lights: addLights(m, p),
       i: 0, tau: 0, st, onDone: () => { st.booked = false; st.plane = m; st.p = p;
         if (st.stay && st.stay.state === 1) { st.stay.state = 2; st.stay.since = clock; }
         st.kit = gear([lat0 - c[1] / KY, lon0 + c[0] / KX, (Math.atan2(f[0], -f[1]) * 180 / Math.PI + 360) % 360, p[3], Ln]); }});
     return true;
   }
-  let next = 3, on = true, clock = 0, lastArr = -1e9;
+  let next = 3, on = true, clock = 0, noWay = '', trips = 0, popped = 0;
+  const fails = {}, no = why => { fails[why] = (fails[why] || 0) + 1; return false; };   // why trips didn't start (for tests)
   // a plane the safety net has held STUCK_S: an arrival is put at its gate, a departure leaves the picture
   const STUCK_S = 120; let gaveWay = 0;
   function giveWay(v, j) {
@@ -1996,20 +2116,23 @@ const MOVES = LIVE0 ? null : (() => {
   // time. A departure holds short until no arrival is within RW_ARR_S of touchdown or rolling out, and no other
   // departure is lining up or rolling; a new arrival starts only ARR_GAP_S after the last and with the runway empty
   const RW_ARR_S = 60, ARR_GAP_S = 90;
-  const inStrip = q => { const R = ends[0], c = Math.abs(cross(R, q)), a = along(R, q);
-    return c < rw.w / 2 + 25 && a > -150 && a < rw.L + 150; };
-  const onStrip = w => w.m.position.y < 1 && inStrip([w.m.position.x, w.m.position.z]) && !w.phases[w.i].runway && w.kind !== 'arr';
-  function runwayBusy(me) {
+  const stripAt = q => ACTIVE.find(r => inStripR(r, q));
+  const onStrip = (w, r) => w.m.position.y < 1 && inStripR(r, [w.m.position.x, w.m.position.z]) && !w.phases[w.i].runway && w.kind !== 'arr';
+  function runwayBusy(me, r) {   // r: the runway asked about (the plane's own unless it is crossing another)
+    r = r || me.R.rw;
     return moving.some(w => {
       if (w === me) return false;
-      if (onStrip(w) && !(w.kind === 'dep' && w.i === 3)) return true;   // crossing it on a taxiway
+      if (onStrip(w, r) && !(w.kind === 'dep' && w.i === 3)) return true;   // crossing it on a taxiway
+      if (w.R.rw !== r) return false;
       if (w.kind === 'arr' && w.i === 0) return w.phases[0].tTD - Math.max(0, w.tau - w.phases[0].wait) < RW_ARR_S || w.tau - w.phases[0].wait >= w.phases[0].tTD;
-      if (w.kind === 'dep') { const ph = w.phases[w.i]; return (ph.runway && w.tau >= ph.wait && !w.rwHold) || (w.i === 3 && w.m.position.y < 40); }
+      if (w.kind === 'dep') { const ph = w.phases[w.i]; return (ph.runway && w.tau >= ph.wait && !w.rwHold && w.blockedBy !== me) || (w.i === 3 && w.m.position.y < 40); }
       return false;
     });
   }
-  // a departure waiting at the runway goes before the next arrival is started
-  const arrOk = () => clock - lastArr >= ARR_GAP_S && !moving.some(w => w.kind === 'dep' && (w.phases[w.i].runway || w.i === 3 && w.m.position.y < 40));
+  // a departure waiting at the runway goes before the next arrival is started there; a runway that only takes
+  // arrivals takes them a little closer together
+  const arrOk = R => clock - R.rw.lastArr >= (R.role === 'arr' ? 75 : ARR_GAP_S) &&
+    !moving.some(w => w.kind === 'dep' && w.R.rw === R.rw && (w.phases[w.i].runway || w.i === 3 && w.m.position.y < 40));
   // --- a real past day replayed (Todd, Dec 15, 2026; site_3d_day.py): the planes at the gates when the page opens and
   // every arrival and departure after are that day's, gate by gate and airline by airline, in the day's own order but
   // sped up (the next one starts as soon as there is room for it), so something is always landing, leaving or taxiing.
@@ -2053,13 +2176,13 @@ const MOVES = LIVE0 ? null : (() => {
       if (e.k === 'a') {
         if (x.state === 1 || x.state === 2) return true;
         x.state = 0; e.rw = false;
-        if (!st.plane && !st.booked) { if (!arrOk()) e.rw = true; else if (arrive(x.g, x.p)) { x.state = 1; st.stay = x; return 'go'; } }
-        if (++e.n > GIVE_UP) { if (!park(x)) x.state = 3; return true; }   // no way in found: it is simply there
+        if (!st.plane && !st.booked) { if (arrive(x.g, x.p)) { x.state = 1; st.stay = x; return 'go'; } if (noWay === 'rw') e.rw = true; }
+        if (++e.n > GIVE_UP) { if (park(x)) popped++; else x.state = 3; return true; }   // no way in found: it is simply there
         return false;
       }
       if (x.state === 3) return true;
       if (x.state === 2 && st.stay === x && clock - x.since >= DWELL_S && depart(x.g)) { x.state = 3; return 'go'; }
-      if (++e.n > GIVE_UP) { if (x.state === 2 && st.stay === x) lift(x); else if (x.state !== 1) x.state = 3; else return false; return true; }
+      if (++e.n > GIVE_UP) { if (x.state === 2 && st.stay === x) { popped++; lift(x); } else if (x.state !== 1) x.state = 3; else return false; return true; }
       return false;
     }
     function wrap() {   // the day starts again: the planes parked now are its overnight planes
@@ -2122,6 +2245,7 @@ const MOVES = LIVE0 ? null : (() => {
   function step(dt) {
     if (!on) return;
     clock += dt; next -= dt;
+    if ((endsT -= dt) <= 0) { ENDS = null; endsT = 2; }   // the wind may have turned
     if (REPLAY) {
       dayBridges(dt, warm);
       if (next <= 0 && moving.length < MOVE_MAX) next = REPLAY.next() ? (5 + Math.random() * 7) * Math.sqrt(7 / MOVE_MAX) : 2.5;
@@ -2129,7 +2253,7 @@ const MOVES = LIVE0 ? null : (() => {
       // 6 or 7 planes coming and going at once (Todd, Dec 15, 2026), about as many parked as at the start
       const parked = Object.values(stands).filter(st => st.plane || st.booked).length;
       let ok = false;
-      if (parked <= full && arrOk()) ok = arrive();
+      if (parked <= full) ok = arrive();
       if (!ok && parked >= full - 3) ok = depart();
       next = ok ? 6 + Math.random() * 8 : 3;
     }
@@ -2142,6 +2266,11 @@ const MOVES = LIVE0 ? null : (() => {
         if (runwayBusy(v)) { v.tau -= dt; v.rwHold = true; v.stopped = true; showLights(v, ph); continue; }
         v.rwHold = false;
       }
+      // lined up behind a plane that went onto the runway ahead of it (two ways in to one hold, Stansted and Auckland,
+      // Dec 16, 2026: the one let on first stood behind the other and neither went): it rolls once that one is up
+      if (v.kind === 'dep' && v.i === 3 && v.tau - dt < ph.wait + 1e-6 &&
+          moving.some(w => w !== v && w.kind === 'dep' && w.R.rw === v.R.rw && w.i === 3 && w.tau >= w.phases[3].wait && w.m.position.y < 40)) {
+        v.tau -= dt; v.stopped = true; showLights(v, ph); continue; }
       // on the ground, taxiing forward: wait while another plane stands in the way ahead; let go only when the two
       // wait for each other (nose to nose), the one that has waited longest first
       v.blockedBy = null;
@@ -2160,10 +2289,17 @@ const MOVES = LIVE0 ? null : (() => {
             w0 = moving.find(w => w !== v && w.m.position.y < 1 && Math.hypot(w.m.position.x - q[0], w.m.position.z - q[1]) < (w.p[3] + v.p[3]) / 2 + 4);
             if (w0) break;
           }
-          if (w0 && !(w0.blockedBy === v && v.held > w0.held)) { v.tau -= dt; v.held += dt; v.blockedBy = w0; v.stopped = true; showLights(v, ph); continue; }
+          // planes waiting for each other in a ring (two nose to nose, or three and more where taxiways meet): the one
+          // that has waited longest goes (the earlier trip when they have waited the same)
+          let first = false;
+          if (w0) { const ring = [v]; let w = w0;
+            for (let k = 0; k < 8 && w && w !== v && !ring.includes(w); k++) { ring.push(w); w = w.blockedBy; }
+            first = w === v && ring.every(x => x === v || v.held > x.held || (v.held === x.held && v.seq < x.seq));
+            if (first) v.passTo = clock + 25; }   // it keeps the way for a while, so the ring doesn't lock again at once
+          if (w0 && !first && !(v.passTo > clock)) { v.tau -= dt; v.held += dt; v.blockedBy = w0; v.stopped = true; showLights(v, ph); continue; }
           // a taxiway crossing the runway: hold short until it is clear
           const me = [v.m.position.x, v.m.position.z], q = ph.P[Math.min(ph.P.length - 1, i + look)];
-          if (!inStrip(me) && inStrip(q) && runwayBusy(v)) { v.tau -= dt; v.held += dt; v.stopped = true; showLights(v, ph); continue; }
+          const sq = stripAt(q); if (sq && !inStripR(sq, me) && runwayBusy(v, sq)) { v.tau -= dt; v.held += dt; v.stopped = true; showLights(v, ph); continue; }
         }
       }
       // safety net (Todd, Dec 15, 2026, two planes on one spot): on the ground a move that would put the plane's body
@@ -2195,11 +2331,12 @@ const MOVES = LIVE0 ? null : (() => {
   BRIDGES.forEach(br => { if (br.dirty) { br.dirty = false; moveBridge(br, br.cur[0], br.cur[1], br.y); } });
   const why = () => { const R = inUse(), sd = side(R);
     const on = pos.map((q, i) => i).filter(i => onRunway(R, i));
-    const holds = on.filter(i => along(R, pos[i]) < rw.L * 0.4 && adj[i].some(([j]) => Math.sign(cross(R, pos[j])) === sd && !onRunway(R, j)));
+    const holds = on.filter(i => along(R, pos[i]) < R.L * 0.4 && adj[i].some(([j]) => Math.sign(cross(R, pos[j])) === sd && !onRunway(R, j)));
     const push = Object.keys(stands).filter(g => { const st = stands[g], q = standPlane(st, 38); return pushPoint(q.c, q.f, 38); }).length;
-    return {runways: rws.length, len: Math.round(rw.L), w: Math.round(rw.w), end: R.name, side: sd, nodes: pos.length, onRunway: on.length, holds: holds.length,
+    const any = f => PBS.filter(b => activeEnds().some(R => f(R, b))).length / Math.max(1, PBS.length);
+    return {runways: rws.length, setupMs, cover: [any((R, b) => { const w = depWays(R); return w && isFinite(via(w, b)[1]); }), any((R, b) => !!exitWay(R, b))].map(x => Math.round(x * 100)), used: activeEnds().map(R => R.name + ':' + R.role + ':' + Math.round(rate(R).dep) + '/' + Math.round(rate(R).arr)), len: Math.round(rw.L), w: Math.round(rw.w), end: R.name, side: sd, nodes: pos.length, onRunway: on.length, holds: holds.length,
       near: pos.filter(q => Math.abs(cross(R, q)) < 60).length, stands: Object.keys(stands).length, push}; };
-  return {step, moving, depart, arrive, stands, ends, inUse, runwayBusy, nodes: pos.length, gaveWay: () => gaveWay, gapTo, replay: REPLAY, max: MOVE_MAX, why};
+  return {step, moving, depart, arrive, stands, ends, inUse, runwayBusy, nodes: pos.length, gaveWay: () => gaveWay, popped: () => popped, fails, trips: () => trips, gapTo, replay: REPLAY, max: MOVE_MAX, why};
 })();
 
 // --- the live planes: positions from the feed every 5 s, drawn LAG seconds behind it so each plane moves smoothly
