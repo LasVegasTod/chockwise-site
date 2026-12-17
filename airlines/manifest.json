@@ -107555,7 +107555,7 @@
   },
   "alaska": {
    "airport_short": "PDX",
-   "changed": "2026-12-16",
+   "changed": "2026-12-17",
    "code": "AS",
    "data": "2026-11-26",
    "deps_day": 133.2,
@@ -107578,7 +107578,7 @@
     "C5"
    ],
    "gone": false,
-   "hash": "09bfbe5a8e9e",
+   "hash": "8ee8479636ae",
    "last_seen": "2026-12-16",
    "last_seen_str": "Dec 16, 2026",
    "name": "Alaska Airlines",
@@ -107595,7 +107595,7 @@
   },
   "allegiant": {
    "airport_short": "PDX",
-   "changed": "2026-12-16",
+   "changed": "2026-12-17",
    "code": "G4",
    "data": "2026-11-26",
    "deps_day": 0.3,
@@ -107606,7 +107606,7 @@
     "D4"
    ],
    "gone": false,
-   "hash": "7257a64f05be",
+   "hash": "f3dfb0d9418c",
    "last_seen": "2026-11-25",
    "last_seen_str": "Nov 25, 2026",
    "name": "Allegiant Air",
@@ -107659,7 +107659,7 @@
   },
   "delta": {
    "airport_short": "PDX",
-   "changed": "2026-12-16",
+   "changed": "2026-12-17",
    "code": "DL",
    "data": "2026-11-26",
    "deps_day": 24.3,
@@ -107682,7 +107682,7 @@
     "D15"
    ],
    "gone": false,
-   "hash": "0c80af9541ff",
+   "hash": "c075182a2d08",
    "last_seen": "2026-12-15",
    "last_seen_str": "Dec 15, 2026",
    "name": "Delta Air Lines",
@@ -107733,7 +107733,7 @@
   },
   "klm": {
    "airport_short": "PDX",
-   "changed": "2026-12-16",
+   "changed": "2026-12-17",
    "code": "KL",
    "data": "2026-11-26",
    "deps_day": 0.3,
@@ -107744,7 +107744,7 @@
     "D15"
    ],
    "gone": false,
-   "hash": "4cc9bc6f80a6",
+   "hash": "41ac21da0fab",
    "last_seen": "2026-11-25",
    "last_seen_str": "Nov 25, 2026",
    "name": "KLM",
@@ -107797,7 +107797,7 @@
   },
   "sun-country": {
    "airport_short": "PDX",
-   "changed": "2026-12-16",
+   "changed": "2026-12-17",
    "code": "SY",
    "data": "2026-11-26",
    "deps_day": 0.4,
@@ -107808,7 +107808,7 @@
     "D6"
    ],
    "gone": false,
-   "hash": "45bce083fcb1",
+   "hash": "8a7aa30cc1b7",
    "last_seen": "2026-12-15",
    "last_seen_str": "Dec 15, 2026",
    "name": "Sun Country Airlines",
@@ -107860,7 +107860,7 @@
   },
   "volaris": {
    "airport_short": "PDX",
-   "changed": "2026-12-16",
+   "changed": "2026-12-17",
    "code": "Y4",
    "data": "2026-11-26",
    "deps_day": 1.4,
@@ -107871,7 +107871,7 @@
     "D10"
    ],
    "gone": false,
-   "hash": "0ed0d44765b5",
+   "hash": "2bc42ddb6e58",
    "last_seen": "2026-11-25",
    "last_seen_str": "Nov 25, 2026",
    "name": "Volaris",
