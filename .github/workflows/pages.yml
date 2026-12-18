@@ -74,3 +74,26 @@ jobs:
           fi
           gh workflow run pages.yml --repo "$REPO" --ref main -f attempt=$((ATTEMPT + 1))
           echo "::warning::GitHub's deploy got stuck; started a fresh run (try $((ATTEMPT + 2)) of 3)."
+      # chockwise.com is behind Cloudflare (Dec 16, 2026), which keeps its own copies of the pages for a few hours.
+      # After a publish they are cleared, so the new pages show at once. Needs two repository secrets (Settings ->
+      # Secrets and variables -> Actions): CLOUDFLARE_PURGE_TOKEN (an API token that may only purge this zone's
+      # cache) and CLOUDFLARE_ZONE_ID. With neither set this does nothing; it never fails a publish.
+      - name: Clear Cloudflare's copies of the pages
+        if: steps.deployment.outcome == 'success'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ZONE" ]; then
+            echo "No Cloudflare secrets set: nothing cleared."
+            exit 0
+          fi
+          sleep 20
+          if curl -sS --fail-with-body --max-time 60 -X POST \
+              "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" \
+              -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+              --data '{"purge_everything":true}'; then
+            echo; echo "Cloudflare's copies cleared."
+          else
+            echo; echo "::warning::Cloudflare's copies were not cleared; pages may show the old version for a few hours."
+          fi
