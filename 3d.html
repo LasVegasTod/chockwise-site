@@ -848,9 +848,9 @@ body.v-map .views{position:static;margin-top:8px}.legend{display:none}.ctl{botto
   });
   var start = new URLSearchParams(location.search).get('q');
   if (start) q.value = start;
-  // computers open on the globe, phones on the list (Todd, Dec 20, 2026); #map or #list in the address wins
-  var want = location.hash === '#map' || location.hash === '#list' ? location.hash.slice(1)
-    : (window.matchMedia('(min-width: 760px) and (hover: hover)').matches ? 'map' : 'list');
+  // every screen opens on the globe, phones too (Todd, Dec 20, 2026: 'open the phone view on the globe instead of
+  // the list'); #list in the address opens on the list
+  var want = location.hash === '#list' ? 'list' : 'map';
   setView(want, true);
   requestAnimationFrame(frame);
 })();
