@@ -1,0 +1,252 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fort Lauderdale Airport (FLL) in 3D | Chockwise</title>
+<link rel="canonical" href="https://chockwise.com/3d/fll">
+<meta name="description" content="Fort Lauderdale Airport (FLL) in 3D: every gate, jet bridge and taxiway, with planes coming and going. Turn it, zoom in, play the day or switch to night.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chockwise">
+<meta property="og:title" content="Fort Lauderdale Airport (FLL) in 3D | Chockwise">
+<meta property="og:description" content="Fort Lauderdale Airport (FLL) in 3D: every gate, jet bridge and taxiway, with planes coming and going. Turn it, zoom in, play the day or switch to night.">
+<meta property="og:url" content="https://chockwise.com/3d/fll">
+<meta property="og:image" content="https://chockwise.com/airports/fll-3d-card.jpg?v=fdb000f3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fort Lauderdale Airport in 3D">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fort Lauderdale Airport (FLL) in 3D | Chockwise">
+<meta name="twitter:description" content="Fort Lauderdale Airport (FLL) in 3D: every gate, jet bridge and taxiway, with planes coming and going. Turn it, zoom in, play the day or switch to night.">
+<meta name="twitter:image" content="https://chockwise.com/airports/fll-3d-card.jpg?v=fdb000f3">
+<style>
+html,body{margin:0;height:100%;background:#c9d3da;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#scene3d{position:fixed;inset:0}
+#scene3d canvas{display:block}
+.bar{position:fixed;left:12px;top:12px;z-index:2;background:rgba(20,33,61,.86);color:#fff;border-radius:10px;
+  padding:10px 14px;font-size:13px;line-height:1.45;max-width:360px}
+.bar b{color:#f2c94c}#credit{display:block;margin-top:4px;font-size:11px;opacity:.75}.bar a{color:#cfe0ff}.bar label{display:block;margin-top:6px}
+.bar select,.bar button{font:inherit;font-size:12px;margin-left:4px}.bar input[type=range]{width:100%;margin:4px 0 0}
+#todtxt,#wxtxt{display:block;font-size:12px;opacity:.9}#wxtxt code{display:block;font-size:10.5px;opacity:.7;margin-top:2px;white-space:normal}
+.guide{position:fixed;right:12px;bottom:12px;z-index:2;background:rgba(20,33,61,.9);color:#fff;border-radius:12px;
+  padding:12px 34px 12px 14px;font-size:13px;line-height:1.35;max-width:300px}
+.guide p{margin:3px 0}.guide b{color:#f2c94c}.guide .gx{position:absolute;right:6px;top:6px;background:none;border:0;
+  color:#fff;font-size:15px;cursor:pointer;opacity:.8}.guide.off{display:none}
+.g-mouse{display:flex;gap:12px;align-items:center}.g-mouse svg{flex:none}
+.k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.k.l{background:#f2c94c}.k.r{background:#7fb2ff}.k.w{background:#fff}
+.g-pad{font-size:12px;opacity:.9;border-top:1px solid rgba(255,255,255,.2);padding-top:6px;margin-top:8px!important}
+.g-touch{display:none}
+@media (pointer:coarse){.g-mouse,.g-pad{display:none}.g-touch{display:block}
+  .guide{left:12px;right:auto;bottom:12px;max-width:220px}}
+.top{position:fixed;left:0;right:0;top:0;height:58px;z-index:3;display:flex;align-items:center;gap:12px;padding:0 12px;
+  pointer-events:none;background:linear-gradient(rgba(20,33,61,.55),rgba(20,33,61,0))}
+.top>*{pointer-events:auto}
+.back{display:flex;align-items:center;gap:4px;height:34px;padding:0 12px 0 8px;border-radius:999px;background:rgba(20,33,61,.86);
+  border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
+.back:hover{border-color:#f2c94c;color:#f2c94c}.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){.back span{display:none}.back{padding:0 8px}}
+.brand{color:#fff;font-weight:700;font-size:15px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}.brand b{color:#f2c94c}
+.nl{margin-left:10px;padding:2px 8px;border-radius:999px;background:rgba(20,33,61,.86);border:1px solid rgba(255,255,255,.3);
+  font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;text-shadow:none}
+.hdg{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:440px;height:46px;cursor:pointer}
+.hdg canvas{width:440px;height:46px;display:block}
+.hbox{position:absolute;left:50%;top:2px;transform:translateX(-50%);background:#14213d;color:#f2c94c;border:1.5px solid #f2c94c;
+  border-radius:6px;padding:1px 8px;font:700 15px/1.3 ui-monospace,Menlo,Consolas,monospace}
+.tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.tb{background:rgba(20,33,61,.86);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;height:34px;min-width:34px;
+  display:grid;place-items:center;cursor:pointer;padding:0 8px;font:600 13px system-ui,sans-serif}
+.tb svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb.on,.seg .on{background:#f2c94c;color:#14213d}.tb.on svg{stroke:#14213d}
+.seg{display:flex;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.seg button{background:rgba(20,33,61,.86);color:#fff;border:0;height:34px;width:38px;font:700 13px system-ui,sans-serif;cursor:pointer}
+.find{display:flex;background:rgba(20,33,61,.86);border:1px solid rgba(255,255,255,.18);border-radius:8px;height:34px;align-items:center}
+.find input{background:none;border:0;color:#fff;width:92px;padding:0 8px;font:13px system-ui,sans-serif;outline:none}
+.find input::placeholder{color:rgba(255,255,255,.6)}.find.bad{border-color:#ff6b6b}
+.find button{background:none;border:0;display:grid;place-items:center;height:32px;width:32px;cursor:pointer}
+.find svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
+#fps{color:#fff;font:600 11px ui-monospace,Menlo,monospace;opacity:.8;min-width:48px;text-align:right}
+.bar{top:66px!important}.bar.off{display:none}
+@media (max-width:980px){.hdg{top:58px;width:300px}.hdg canvas{width:300px}.bar{top:134px!important}#fps{display:none}.brand,.brand b{font-size:0}
+  .brand .nl{font-size:10px;margin:0;position:fixed;left:50%;top:108px;transform:translateX(-50%)}}
+@media (max-width:560px){.find input{width:56px}.tb{min-width:30px;padding:0 5px}}
+@media (max-width:440px){.top{gap:6px;padding:0 8px}.tools{gap:4px}.find input{width:44px;padding:0 6px}.back{height:32px;padding:0 6px}}
+/* loading screen (Todd, Dec 15, 2026: 'clouds slowly clearing and "loading SAN"'): sky and clouds that drift while the
+   airport is built, then part to each side as the first picture is drawn (#scene3d gets .ready) */
+.wait{position:fixed;inset:0;z-index:9;overflow:hidden;pointer-events:none;
+  transition:visibility 0s linear 3.6s}
+.wait .sky{position:absolute;inset:0;background:linear-gradient(#5f8fc4 0%,#9fc0e0 48%,#dfe9f1 100%);transition:opacity 1.8s ease .5s}
+.wait .cl{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:calc(var(--w)*.55);margin-left:calc(var(--w)/-2);
+  transition:transform 3s cubic-bezier(.45,0,.25,1) var(--d,0s),opacity 2.4s ease calc(var(--d,0s) + .5s)}
+.wait .cl i{position:absolute;inset:0;animation:drift var(--t,14s) ease-in-out infinite alternate;
+  background:radial-gradient(closest-side at 50% 62%,#fff 0 55%,rgba(255,255,255,0) 100%),
+   radial-gradient(closest-side at 30% 55%,rgba(255,255,255,.95) 0 50%,rgba(255,255,255,0) 100%),
+   radial-gradient(closest-side at 70% 48%,rgba(246,249,252,.95) 0 48%,rgba(255,255,255,0) 100%),
+   radial-gradient(closest-side at 48% 32%,rgba(255,255,255,.9) 0 45%,rgba(255,255,255,0) 100%);filter:blur(6px)}
+@keyframes drift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.wait .msg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;color:#14213d;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:opacity .6s ease,transform .8s ease;width:90%}
+.wait .msg .co{font:800 64px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.04em;color:#14213d;
+  text-shadow:0 2px 12px rgba(255,255,255,.8)}
+.wait .msg .co b{color:#f2c94c;-webkit-text-stroke:1.5px #14213d}
+.wait .msg .ld{margin-top:10px;font-size:16px;font-weight:600;text-shadow:0 1px 8px rgba(255,255,255,.9)}
+.wait .msg .ld span{animation:dots 1.4s infinite}.wait .msg .ld span:nth-child(2){animation-delay:.2s}
+.wait .msg .ld span:nth-child(3){animation-delay:.4s}
+@keyframes dots{0%,60%,100%{opacity:.15}30%{opacity:1}}
+.wait .msg .pl{width:180px;height:3px;margin:14px auto 0;border-radius:2px;background:rgba(20,33,61,.15);overflow:hidden}
+.wait .msg .pl i{display:block;width:40%;height:100%;background:#f2c94c;border-radius:2px;animation:sweep 1.6s ease-in-out infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+#scene3d.ready~.wait{visibility:hidden}
+#scene3d.ready~.wait .sky{opacity:0}
+#scene3d.ready~.wait .msg{opacity:0;transform:translate(-50%,-70%)}
+#scene3d.ready~.wait .cl{transform:translateX(var(--dx)) scale(1.5);opacity:0}
+@media (prefers-reduced-motion:reduce){.wait .cl i,.wait .msg .ld span,.wait .msg .pl i{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three-0.160.1/build/three.module.min.js",
+"three/addons/":"/vendor/three-0.160.1/examples/jsm/"}}</script>
+</head><body>
+<div id="scene3d" data-cfg='{"map": "/airports/fll-map.json?v=dfb66f99", "art": "/airports/fll-map-art.json?v=f7d5132d", "focus": [], "code": "FLL", "day": "/airports/fll-3d-day.json?v=342be38f", "tz": "America/New_York", "place": "Fort Lauderdale", "weather": "https://app.chockwise.com/demo/weather/KFLL.json", "area": "/airports/fll-3d-area.json?v=8baea3ea", "lines": "/airports/fll-3d-lines.json?v=38639b69", "tails": {"G4": {"url": "/airports/tails/G4.svg?v=0d516b52", "fill": false}, "HA": {"url": "/airports/tails/HA.svg?v=03dd786a", "fill": false}, "UA": {"url": "/airports/tails/UA.svg?v=4c7968a8", "fill": false}}, "brands": {"#0033A0": "UA", "#A9B4BC": "AA", "#C8102E": "DL", "#F7861E": "WN", "#4FB3E8": "AS", "#002244": "B6", "#248168": "F9", "#D4A017": "G4", "#6B2C91": "HA"}}'></div>
+<div class="wait" aria-live="polite"><div class="sky"></div><div class="cl" style="--x:8%;--y:6%;--w:46vmax;--dx:-80vw;--d:0s;--t:15s"><i></i></div><div class="cl" style="--x:82%;--y:4%;--w:40vmax;--dx:80vw;--d:.1s;--t:12s"><i></i></div><div class="cl" style="--x:30%;--y:26%;--w:38vmax;--dx:-75vw;--d:.25s;--t:17s"><i></i></div><div class="cl" style="--x:70%;--y:30%;--w:44vmax;--dx:75vw;--d:.15s;--t:13s"><i></i></div><div class="cl" style="--x:12%;--y:52%;--w:46vmax;--dx:-85vw;--d:.05s;--t:16s"><i></i></div><div class="cl" style="--x:88%;--y:56%;--w:42vmax;--dx:85vw;--d:.3s;--t:14s"><i></i></div><div class="cl" style="--x:45%;--y:70%;--w:50vmax;--dx:-60vw;--d:.2s;--t:18s"><i></i></div><div class="cl" style="--x:60%;--y:82%;--w:46vmax;--dx:70vw;--d:.1s;--t:15s"><i></i></div><div class="cl" style="--x:50%;--y:38%;--w:30vmax;--dx:60vw;--d:.35s;--t:11s"><i></i></div><div class="msg"><div class="co">FLL</div><div class="ld">Loading Fort Lauderdale in 3D<span>.</span><span>.</span><span>.</span></div><div class="pl"><i></i></div></div></div>
+<div class="top"><a class="back" id="back" href="/airports/fll" title="Back to the FLL page" aria-label="Back to the FLL page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg><span>FLL gates</span></a><a class="back" id="all3d" href="/3d" title="Change airport" aria-label="Change airport" aria-haspopup="dialog" aria-expanded="false" aria-controls="sw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Change airport</span></a><script>if(window.top!==window){document.getElementById("back").style.display="none";var a3=document.getElementById("all3d");if(a3)a3.style.display="none"}</script><div class="brand"><b>FLL</b> in 3D<span class="nl" id="notlive">Not live data</span></div>
+<div class="hdg" id="hdg" title="Heading you are looking: click to face north"><canvas id="tape" width="880" height="92"></canvas><div class="hbox" id="hbox">000°</div></div>
+<div class="tools"><span id="fps"></span>
+<form class="find" id="find"><input id="findq" list="gatelist" placeholder="Find a gate" aria-label="Find a gate" autocomplete="off"><datalist id="gatelist"></datalist>
+<button type="submit" aria-label="Go"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></form>
+<div class="seg" role="group" aria-label="View"><button type="button" id="v2" title="Straight down, north up">2D</button><button type="button" id="v3" class="on" title="Tilted">3D</button></div>
+<button type="button" class="tb" id="follow" title="Follow a plane that is moving (again: the next one)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 0 1.3.9 1.3 2v4.2l7 4.1v1.9l-7-2.1v3.9l2 1.5V20l-3.3-1-3.3 1v-1.5l2-1.5v-3.9l-7 2.1v-1.9l7-4.1V5c0-1.1.5-2 1.3-2z"/></svg></button>
+<button type="button" class="tb" id="shot" title="Save a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+<button type="button" class="tb on" id="opts" title="Time, weather and view settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+<button type="button" class="tb" id="fs" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div></div>
+<div class="bar"><b>Fort Lauderdale (FLL) in 3D</b><br>
+<span id="what">Parked planes as at the busiest moment of a recent day (airline and size only).</span>
+<label>Time <button id="now" type="button">Now</button><button id="play" type="button">▶ Play the day</button>
+<input type="range" id="tod" min="0" max="1435" step="5" aria-label="Time of day"></label><span id="todtxt"></span>
+<label>Weather <select id="wx"><option value="live">Live report</option><option value="clear">Clear</option>
+<option value="few">A few clouds</option><option value="bkn">Cloudy</option><option value="ovc">Overcast</option>
+<option value="rain">Rain</option><option value="fog">Fog</option></select></label><span id="wxtxt"></span>
+<label id="movesl"><input type="checkbox" id="moves" checked> Planes coming and going (for show, not live flights)</label>
+<label><input type="checkbox" id="tilt" checked> Soft edges</label>
+<a href="/airports/fll">Back to the FLL page</a> · <a href="/3d">Every airport in 3D</a><span id="credit"></span></div>
+<div class="sw" id="sw" role="dialog" aria-label="Change airport" hidden>
+<form class="swf" id="swf" role="search"><input id="swq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+ placeholder="City, airport or code" aria-label="Find an airport in 3D"><button type="button" class="swx" id="swx" aria-label="Close">✕</button></form>
+<p class="swh" id="swh">Nearby in 3D</p><ul class="swl" id="swl"></ul>
+<div class="swb"><a href="/3d#map">All airports on the map</a><button type="button" id="swr">Surprise me</button></div></div>
+<style>
+.sw{position:fixed;left:12px;top:56px;z-index:8;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;
+  background:#14213d;color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5);
+  font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.sw[hidden]{display:none}
+.swf{display:flex;gap:8px;padding:12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.swf input{flex:1;min-width:0;height:44px;border:0;border-radius:10px;padding:0 12px;font:16px system-ui,sans-serif;color:#14213d;background:#fff;outline:none}
+.swx{width:44px;height:44px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:none;color:#fff;font-size:16px;cursor:pointer}
+.swh{margin:10px 14px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b6c0da}
+.swl{list-style:none;margin:0;padding:0 6px 6px}
+.swl a{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 8px;border-radius:10px;color:#fff;text-decoration:none}
+.swl a:hover,.swl a:focus-visible,.swl li:first-child a.hit{background:rgba(242,201,76,.16);outline:none}
+.swl b{flex:none;width:46px;height:30px;border-radius:7px;background:#f2c94c;color:#14213d;display:grid;place-items:center;font-size:13px}
+.swl span{flex:1;min-width:0}.swl small{color:#b6c0da;font-size:12.5px;white-space:nowrap}
+.swl .none{padding:8px;color:#b6c0da}
+.swb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,.12)}
+.swb a{color:#f2c94c;font-weight:600}
+.swb button{min-height:40px;padding:0 14px;border-radius:999px;border:1px dashed #f2c94c;background:none;color:#f2c94c;font:600 14px system-ui,sans-serif;cursor:pointer}
+</style>
+<script>
+(function () {
+  var btn = document.getElementById('all3d'), sw = document.getElementById('sw'), q = document.getElementById('swq');
+  var ul = document.getElementById('swl'), head = document.getElementById('swh'), here = null, all = null;
+  if (!btn || window.top !== window) return;
+  var me = (JSON.parse(document.getElementById('scene3d').getAttribute('data-cfg') || '{}').code || '').toUpperCase();
+  function fold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'.]/g, '').toLowerCase(); }
+  function km(a, b) {   // great-circle distance between two [lat, lon]
+    var r = Math.PI / 180, la = (b[0] - a[0]) * r, lo = (b[1] - a[1]) * r;
+    var h = Math.sin(la / 2) * Math.sin(la / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(lo / 2) * Math.sin(lo / 2);
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+  function item(a, note) {
+    var li = document.createElement('li'), x = document.createElement('a'), b = document.createElement('b');
+    var t = document.createElement('span'), m = document.createElement('small');
+    x.href = a.url; b.textContent = a.code; t.textContent = a.label; m.textContent = note || '';
+    x.appendChild(b); x.appendChild(t); x.appendChild(m); li.appendChild(x);
+    x.addEventListener('click', function (e) { e.preventDefault(); go(a); });
+    return li;
+  }
+  function show() {
+    if (!all) return;
+    var raw = fold(q.value.trim()), words = raw.split(/\s+/).filter(Boolean), list;
+    ul.textContent = '';
+    if (words.length) {
+      list = all.filter(function (a) { return a.code !== me && words.every(function (w) { return a.f.indexOf(w) >= 0; }); });
+      list.sort(function (a, b) {
+        function s(c) { return c.code.toLowerCase() === raw ? 0 : fold(c.label).indexOf(raw) === 0 ? 1 : 2; }
+        return s(a) - s(b) || b.g - a.g;
+      });
+      head.textContent = list.length ? 'Airports in 3D' : 'No airport in 3D matches that yet';
+      list.slice(0, 8).forEach(function (a) { ul.appendChild(item(a, here ? Math.round(km(here, a.ll)).toLocaleString() + ' km' : '')); });
+    } else {
+      head.textContent = 'Nearby in 3D';
+      if (!here) return;
+      list = all.filter(function (a) { return a.code !== me; });
+      list.sort(function (a, b) { return km(here, a.ll) - km(here, b.ll); });
+      list.slice(0, 6).forEach(function (a) { ul.appendChild(item(a, Math.round(km(here, a.ll)).toLocaleString() + ' km')); });
+    }
+    var first = ul.querySelector('a');
+    if (first && words.length) first.classList.add('hit');
+  }
+  function load() {
+    if (all) return show();
+    fetch('/3d-airports.json').then(function (r) { return r.json(); }).then(function (d) {
+      all = d.map(function (a) { return {code: a[0], label: a[1], ll: [a[2], a[3]], url: a[4], g: a[5], f: fold(a[0] + ' ' + a[1] + ' ' + a[6])}; });
+      all.forEach(function (a) { if (a.code === me) here = a.ll; });
+      show();
+    }).catch(function () { head.textContent = 'The list could not load. All airports are on the map:'; });
+  }
+  function open(on) {
+    sw.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { load(); if (window.matchMedia('(hover: hover)').matches) q.focus(); }   // a phone's keyboard would cover the list
+  }
+  function go(a) {   // the clouds close over the view, then the airport opens
+    var scene = document.getElementById('scene3d'), co = document.querySelector('.wait .co'), ld = document.querySelector('.wait .ld');
+    if (co) co.textContent = a.code;
+    if (ld && ld.firstChild) ld.firstChild.nodeValue = 'Loading ' + a.label.replace(/ \([A-Z0-9]+\)$/, '') + ' in 3D';
+    open(false);
+    scene.classList.remove('ready');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function () { location.href = a.url; }, calm ? 0 : 900);
+  }
+  btn.addEventListener('click', function (e) { e.preventDefault(); open(sw.hidden); });
+  document.getElementById('swx').addEventListener('click', function () { open(false); btn.focus(); });
+  document.getElementById('swr').addEventListener('click', function () {
+    if (!all) return;
+    var pick = all.filter(function (a) { return a.code !== me; });
+    go(pick[Math.floor(Math.random() * pick.length)]);
+  });
+  q.addEventListener('input', show);
+  document.getElementById('swf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var first = ul.querySelector('a');
+    if (first) first.click();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sw.hidden) { open(false); btn.focus(); } });
+  document.addEventListener('pointerdown', function (e) {
+    if (!sw.hidden && !sw.contains(e.target) && !btn.contains(e.target)) open(false);
+  });
+  window.addEventListener('pageshow', function (e) {   // back from the next airport: part the clouds again
+    if (e.persisted) document.getElementById('scene3d').classList.add('ready');
+  });
+})();
+</script>
+<div id="guide" class="guide"><button type="button" class="gx" aria-label="Close">✕</button>
+<div class="g-mouse"><svg viewBox="0 0 64 96" width="54" height="81" aria-hidden="true">
+<rect x="4" y="4" width="56" height="88" rx="28" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<path d="M32 4 V40 M4 40 H60" stroke="#14213d" stroke-width="3" fill="none"/>
+<path d="M32 4 A28 28 0 0 0 5.5 32 L5.5 40 H32 Z" fill="#f2c94c"/>
+<path d="M32 4 A28 28 0 0 1 58.5 32 L58.5 40 H32 Z" fill="#7fb2ff"/>
+<path d="M32 4 V40 M4 40 H60" stroke="#14213d" stroke-width="3" fill="none"/>
+<rect x="28" y="14" width="8" height="16" rx="4" fill="#fff" stroke="#14213d" stroke-width="2.5"/></svg>
+<div><p><i class="k l"></i><b>Left button + drag:</b> look around</p>
+<p><i class="k r"></i><b>Right button + drag:</b> move</p><p><i class="k w"></i><b>Wheel:</b> zoom</p></div></div>
+<p class="g-pad"><b>Touchpad:</b> drag to look around, hold Shift and drag to move, two fingers up or down to zoom.</p>
+<div class="g-touch"><p><b>One finger:</b> look around</p><p><b>Two fingers:</b> move</p>
+<p><b>Pinch:</b> zoom</p></div></div>
+<script type="module" src="/airports/scene3d.js?v=a483a727"></script>
+</body></html>
