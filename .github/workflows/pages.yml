@@ -42,6 +42,8 @@ jobs:
           else
             echo "No images branch yet"
           fi
+          # site_airlines.py's own store between publishes (3 MB): no page reads it, so it is not published
+          rm -f airlines/manifest.json
           rm -rf .git .github
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
