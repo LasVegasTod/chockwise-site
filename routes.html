@@ -24,19 +24,15 @@
 <meta name="twitter:image:alt" content="Chockwise route finder: who flies your route? Every nonstop from any US airport, every airline on it, and flights a day.">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://chockwise.com/routes", "url": "https://chockwise.com/routes", "name": "Nonstop Routes & Flights a Day From Any Airport | Chockwise", "description": "Who flies your route? Search any airport for every nonstop destination and every airline competing on it, with flights a day and a week, from real departures.", "dateModified": "2026-12-19", "publisher": {"@type": "Organization", "name": "Chockwise", "url": "https://chockwise.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Chockwise", "item": "https://chockwise.com/"}, {"@type": "ListItem", "position": 2, "name": "Routes", "item": "https://chockwise.com/routes"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I see every nonstop route from an airport?", "acceptedAnswer": {"@type": "Answer", "text": "Type its code or city in From. The list shows every destination with flights a day or a week and each airline on it. Chockwise has routes for 265 airports."}}, {"@type": "Question", "name": "How is flights a day calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Each airline’s departures on a route are counted over the airport’s full days of data and averaged; under one a day is shown per week, so 2 flights in 7 days reads 2 a week."}}, {"@type": "Question", "name": "Which airport has the most nonstop routes?", "acceptedAnswer": {"@type": "Answer", "text": "O’Hare Airport (ORD), with 288 nonstop destinations in the data (Nov 21 – Dec 18, 2026)."}}, {"@type": "Question", "name": "How often is the route data updated?", "acceptedAnswer": {"@type": "Answer", "text": "With every new day of flights; the busiest airports add a day each night. This data runs to Dec 18, 2026."}}]}]}</script>
 <!-- Google Analytics (GA4): the same tag as the home page -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-M9YTYY1NMV"></script>
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-M9YTYY1NMV');
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-M9YTYY1NMV');
+(function(){var done=0;function go(){if(done)return;done=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-M9YTYY1NMV';document.head.appendChild(s);}
+function soon(){if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1200);}
+if(document.readyState==='complete')soon();else addEventListener('load',soon);})();
 </script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/css/2f7d58034c.css">
+<link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/archivo-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/css/5967963933.css">
 </head>
 <body>
 <header><div class="wrap">
@@ -164,7 +160,7 @@
   function airportItems() {
     return Object.keys(data.airports).map(function (c) {
       var a = data.airports[c];
-      return {code: c, name: a.short + (a.city && a.city !== a.short ? ', ' + a.city : ''), more: a.name, w: a.routes.length};
+      return {code: c, name: a.short + (a.city && a.city !== a.short ? ', ' + a.city : ''), more: a.name, w: a.n};
     });
   }
   function destItems() {
@@ -229,36 +225,47 @@
     history.replaceState(null, '', location.pathname + '?' + params.toString());
   }
 
-  fetch('/routes.json').then(function (r) { return r.json(); }).then(function (d) {
+  function need(code, then) {   // that airport's routes, fetched once
+    var ap = code && data.airports[code];
+    if (!ap || ap.routes) { then(); return; }
+    fetch('/routes/' + code.toLowerCase() + '.json').then(function (r) { return r.json(); }).then(function (r) { ap.routes = r; then(); });
+  }
+  fetch('/routes/index.json').then(function (r) { return r.json(); }).then(function (d) {
     data = d;
     fromBox = combo(fromIn, document.getElementById('from-list'), airportItems,
       function () { return state.from ? airportItems().filter(function (i) { return i.code === state.from; })[0] : null; },
       function (it) {
         if (!it) return;
+        need(it.code, function () {
         state.from = it.code;
         if (state.to && !destItems().some(function (i) { return i.code === state.to; })) { state.to = null; toBox.restore(); }
-        show();
+        fromBox.restore(); show();
+        });
       }, false);
     toBox = combo(toIn, document.getElementById('to-list'), destItems,
       function () { return state.to ? destItems().filter(function (i) { return i.code === state.to; })[0] : null; },
       function (it) { state.to = it ? it.code : null; show(); }, true);
     // no airport until the visitor picks one (a link like /routes?from=ORD still opens on it)
     var p = new URLSearchParams(location.search), f = (p.get('from') || '').toUpperCase();
+    need(data.airports[f] ? f : null, function () {
     state.from = data.airports[f] ? f : null;
     var t = (p.get('to') || '').toUpperCase();
     state.to = t && destItems().some(function (i) { return i.code === t; }) ? t : null;
     fromBox.restore(); toBox.restore();
     show();
     if (p.get('airline')) { pick.value = p.get('airline').toUpperCase(); show(); }
+    });
   });
   pick.addEventListener('change', show);
   toClear.addEventListener('click', function () { state.to = null; toBox.restore(); show(); });
   swap.addEventListener('click', function () {   // From becomes To and To becomes From (To stays only if that route exists)
     var f = state.from, t = state.to;
     if (!t || !data.airports[t]) return;
+    need(t, function () {
     state.from = t;
     state.to = destItems().some(function (i) { return i.code === f; }) ? f : null;
     fromBox.restore(); toBox.restore(); show();
+    });
   });
 })();
 </script><h2>Routes from the busiest airports</h2><div class="links"><a href="/routes?from=ORD"><b>O’Hare Airport (ORD)</b><span>288 nonstop destinations</span></a><a href="/routes?from=ATL"><b>Atlanta Airport (ATL)</b><span>239 nonstop destinations</span></a><a href="/routes?from=DFW"><b>Dallas/Fort Worth Airport (DFW)</b><span>268 nonstop destinations</span></a><a href="/routes?from=DEN"><b>Denver Airport (DEN)</b><span>233 nonstop destinations</span></a><a href="/routes?from=LAX"><b>Los Angeles Airport (LAX)</b><span>191 nonstop destinations</span></a><a href="/routes?from=CLT"><b>Charlotte Airport (CLT)</b><span>186 nonstop destinations</span></a><a href="/routes?from=MAD"><b>Madrid Airport (MAD)</b><span>183 nonstop destinations</span></a><a href="/routes?from=HND"><b>Tokyo Haneda Airport (HND)</b><span>103 nonstop destinations</span></a><a href="/routes?from=IST"><b>Istanbul Airport (IST)</b><span>286 nonstop destinations</span></a><a href="/routes?from=AMS"><b>Amsterdam Airport (AMS)</b><span>211 nonstop destinations</span></a></div><h2>Route finder: questions</h2><details><summary>How do I see every nonstop route from an airport?</summary><p>Type its code or city in From. The list shows every destination with flights a day or a week and each airline on it. Chockwise has routes for 265 airports.</p></details><details><summary>How is flights a day calculated?</summary><p>Each airline’s departures on a route are counted over the airport’s full days of data and averaged; under one a day is shown per week, so 2 flights in 7 days reads 2 a week.</p></details><details><summary>Which airport has the most nonstop routes?</summary><p>O’Hare Airport (ORD), with 288 nonstop destinations in the data (Nov 21 – Dec 18, 2026).</p></details><details><summary>How often is the route data updated?</summary><p>With every new day of flights; the busiest airports add a day each night. This data runs to Dec 18, 2026.</p></details>
@@ -266,7 +273,7 @@
 <div class="wrap"><section class="ai prod" aria-label="Chockwise for airlines and airports"><div><h2>Planning gates?</h2><p>Airline station planners and airport teams use Chockwise to see where a new flight fits, which gates sit idle and how hard every airline works its gates.</p><p class="prod" style="margin:10px 0 0;font-size:.95em">Airport gate management software: <a href="/for-airlines" style="color:#F2B705;font-weight:600">Chockwise for airlines</a> · <a href="/for-airports" style="color:#F2B705;font-weight:600">for airports</a></p></div><a class="button" href="/#contact">Request access</a></section></div>
 <footer><div class="wrap">
   <span>© <span id="year">2026</span> Chockwise LLC · <a href="/" style="color:inherit">chockwise.com</a> · <a href="/for-airlines" style="color:inherit">For airlines</a> · <a href="/for-airports" style="color:inherit">For airports</a> · <a href="/press" style="color:inherit">Press</a> · <a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a></span>
-  <span>Flight data: FlightAware · Seats: each airline’s seat map per aircraft type · Map © OpenStreetMap contributors · Updated Dec 19, 2026</span>
+  <span>Flight data: FlightAware · Seats: each airline’s seat map per aircraft type · Map © OpenStreetMap contributors · Updated Dec 20, 2026</span>
 </div></footer>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
