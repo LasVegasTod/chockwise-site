@@ -1,0 +1,62 @@
+# GateDesk
+
+> Airline gate management software on one live board: give out gates, move planes, re-plan a disruption and keep a record of every change. Try the board. Made by Chockwise LLC (https://chockwise.com).
+
+## Pages
+- [Airline Gate Management Software](https://gatedesk.io/): Airline gate management software on one live board: give out gates, move planes, re-plan a disruption and keep a record of every change. Try the board.
+- [Gate Management for Airlines](https://gatedesk.io/for-airlines): Gate management for airline station managers and hub planners: see the whole gate board, ask the airport for a gate, and run your own gates by your rules.
+- [Airport Gate Management System](https://gatedesk.io/for-airports): A gate management system for airports: common-use and preferential gates on one board, your rules, airline requests, a full record and draft gate charges.
+- [What Is Airline Gate Management? A Plain Guide](https://gatedesk.io/airline-gate-management): What airline gate management is, who gives out airport gates, what a gate plan has to respect, where plans break, and twelve questions to ask a vendor.
+
+## Working now
+- Live board: a row per gate, the same for everyone
+- Drag and drop: or tap, on a tablet or phone
+- Checks before every move: size, clashes, closures, stands, rules
+- Automatic gates: with a reason for each move
+- Undo a whole plan: in one press
+- Your rules: by airline, gate and minutes
+- Disruption mode: delay many, then re-plan
+- Remote spots and tows: off and back
+- Airline logins: look and ask
+- Requests: approve or decline, with a reason
+- Gate closures: for an hour or until reopened
+- The airport map: at any minute of the day
+- The record: add-only, to download
+- Reports and draft charges: from your own rates
+
+## Built, in testing
+- Email notices: one message for changes made together
+- Stress-testing a plan: the same day flown 100 times with real-world delays, to find the gate that fails first
+- Mid-day re-plan: weighs waiting five minutes for a gate against moving to another
+
+## Planned
+- Live flight times: straight into the board
+- Links to airport systems: flight displays and the operational database
+- Text messages: beside email
+- Single sign-on: with your own accounts
+
+## Questions
+
+### What is airline gate management software?
+It is the system an airline or airport uses to decide which plane parks at which gate, and to change that plan during the day. It keeps the schedule, the gates and their limits in one place, warns about clashes, and records what was decided. GateDesk does this on one board in the browser.
+
+### Who is GateDesk for?
+Airport operations teams that give out common-use gates, airline station managers and hub planners who run their own, and ground handlers who need to know where the plane will be.
+
+### Does it assign gates automatically?
+It proposes them. You see every move with its reason, untick any you don’t want, and nothing changes until you apply it. A person can always overrule the plan.
+
+### Can airlines change the airport’s plan?
+No. An airline login can look at the board and ask for a different gate. The airport approves the request, which moves the plane, or declines it with a reason the airline can read.
+
+### Do we have to install anything or connect our systems first?
+No. It runs in a web browser on a computer, tablet or phone. You start by pasting or uploading a schedule. Links to airport systems are planned, not finished, and this page says so.
+
+### Does it use live flight data?
+Not on the board yet. Today, times come from the schedule you load and from what your staff enter. A live feed is planned next.
+
+### How is GateDesk related to Chockwise?
+GateDesk is made by Chockwise LLC. Chockwise measures how gates are used across more than 250 airports and helps airlines and airports plan ahead. GateDesk runs the day itself, on the same gate map.
+
+### What does it cost?
+It depends on how many gates you run and who needs a login. Tell us your airport in the form below and we’ll give you a price.
