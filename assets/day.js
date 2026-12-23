@@ -139,6 +139,8 @@
     }
     return { wait: wait, gate: gate };
   }
-  var api = { AIR: AIR, hm: hm, ROWS: ROWS, FL: FL, EV: EV, at: at, clashes: clashes, G22: G22, byG: byG, problems: problems, LOADED: LOADED, SOLVED: SOLVED, WET: WET, DRY: DRY, fly: fly, FROM: 416, TO: 668 };
+  // the day with the handle at `v` (0 to 1) of t0..t1: the planes it has passed are at their new gates, the rest as loaded
+  function sorted(v, t0, t1) { var T = t0 + v * (t1 - t0); return LOADED.map(function (s, i) { return v > 0 && Math.max(t0, s.a) <= T ? SOLVED.S[i] : s; }); }
+  var api = { AIR: AIR, hm: hm, ROWS: ROWS, FL: FL, EV: EV, at: at, clashes: clashes, G22: G22, byG: byG, problems: problems, LOADED: LOADED, SOLVED: SOLVED, sorted: sorted, WET: WET, DRY: DRY, fly: fly, FROM: 416, TO: 668 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GDDAY = api;
 })(typeof window !== 'undefined' ? window : globalThis);

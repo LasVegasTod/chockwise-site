@@ -17,14 +17,28 @@
   }
   var show = {};
 
-  // a whole day at 22 gates: as it was loaded on the left of the handle, worked out on the right
+  // a whole day at 22 gates. The handle starts at the left with the schedule as it was loaded; every plane it passes goes to
+  // the gate worked out for it, and the numbers over it are counted on what is on the screen at that moment
   show.day = function (el) {
-    var n0 = count(D.problems(D.LOADED)), none = D.LOADED.filter(function (s) { return !s.g; }).length, t0 = 300, t1 = 1440;
-    var layer = function (S, c, word) { return '<div class="g-layer ' + c + '"><div class="g-tray"><b>No gate</b>' + (word ? '<span>' + word + '</span>' : '') + '</div>' + grid(t0, t1) + '<div class="g-bars">' + bars(S, t0, t1, 3) + '</div></div>'; };
-    el.innerHTML = '<div class="split" style="--x:46%">' + layer(D.SOLVED.S, 'after', 'Every plane has a gate') + layer(D.LOADED, 'before', '') + '<div class="handle" aria-hidden="true"><span></span></div><input type="range" min="0" max="100" value="46" aria-label="Slide between the schedule as loaded and the gates worked out"></div>';
-    var x = el.querySelector('.split'), r = el.querySelector('input'), put = function (v) { x.style.setProperty('--x', v + '%'); }; r.addEventListener('input', function () { put(r.value); touched = 1; });
-    var touched = 0, sect = el.closest('section'); all('[data-n]', sect).forEach(function (b) { b.textContent = { bad: n0, none: none, moved: D.SOLVED.moved, planes: D.LOADED.length, left: count(D.problems(D.SOLVED.S)) }[b.dataset.n]; });
-    if (!still) seen(el, function () { var a = null; requestAnimationFrame(function f(t) { if (touched) return; a = a || t; var k = Math.min(1, (t - a) / 2600), v = k < .5 ? 46 + 46 * Math.sin(k * Math.PI) : 92 - 58 * (1 - Math.cos((k - .5) * Math.PI * 2)) / 2; r.value = v; put(v); if (k < 1) requestAnimationFrame(f); }); }, .4);
+    var t0 = 300, t1 = 1440, S1 = {}, B = {}, v = 0, touched = 0; D.SOLVED.S.forEach(function (s) { S1[s.id] = s; });
+    el.innerHTML = '<div class="split" style="--v:0"><div class="g-layer"><div class="g-done"></div><div class="g-tray"><b>No gate</b><span>Every plane has a gate</span></div>' + grid(t0, t1) + '<div class="g-bars">' + bars(D.LOADED, t0, t1, 3) + '</div></div><div class="handle" aria-hidden="true"><span></span><em>Slide right to sort it out</em></div><input type="range" min="0" max="100" step="0.5" value="0" aria-label="Slide right to work out the gates"></div>';
+    var x = el.querySelector('.split'), r = el.querySelector('input'), sect = el.closest('section'), out = {}; all('.g-bars i', el).forEach(function (b) { B[b.dataset.id] = [b, b.style.getPropertyValue('--y'), b.title]; }); all('[data-n]', sect).forEach(function (b) { out[b.dataset.n] = b; });
+    function put(n) {
+      v = Math.max(0, Math.min(100, n)); x.style.setProperty('--v', v / 100); r.value = v;
+      var S = D.sorted(v / 100, t0, t1), bad = D.problems(S), left = count(bad), moved = 0, none = 0;
+      S.forEach(function (s, i) { var b = B[s.id], was = D.LOADED[i].g, go = s.g !== was; if (go) moved++; if (!s.g) none++; b[0].classList.toggle('bad', !!bad[s.id]); b[0].classList.toggle('new', go); b[0].style.setProperty('--y', go ? D.byG[s.g].i + 3 : b[1]); b[0].title = go ? b[2].replace(was ? 'gate ' + was : 'no gate', 'gate ' + s.g + (was ? ' (was ' + was + ')' : ' (had none)')) : b[2]; });
+      out.planes.textContent = S.length; out.bad.textContent = left; out.none.textContent = none; out.moved.textContent = moved;
+      out.bad.parentNode.className = left ? 'r' : 'k'; out.bad.nextElementSibling.textContent = left ? 'with a problem' : 'problems left'; out.none.parentNode.className = none ? 'r' : 'k';
+      x.classList.toggle('all', !left); x.classList.toggle('go', v > 4); r.setAttribute('aria-valuetext', left ? left + ' planes with a problem, ' + moved + ' moved' : 'No problems left, ' + moved + ' planes moved');
+    }
+    // a mouse puts the handle where it points; a finger moves it from where it is, so scrolling past never jumps it
+    var from = null, lab = function () { return parseFloat(getComputedStyle(x).getPropertyValue('--l')); }, at = function (e) { var b = x.getBoundingClientRect(), l = lab(); return (e.clientX - b.left - l) / (b.width - l) * 100; };
+    x.addEventListener('pointerdown', function (e) { if (e.button) return; touched = 1; from = e.pointerType === 'touch' ? v - at(e) : 0; x.setPointerCapture(e.pointerId); if (!from) put(at(e)); r.focus({ preventScroll: true }); if (e.pointerType !== 'touch') e.preventDefault(); });
+    x.addEventListener('pointermove', function (e) { if (from !== null) put(at(e) + from); });
+    ['pointerup', 'pointercancel'].forEach(function (k) { x.addEventListener(k, function () { from = null; }); });
+    r.addEventListener('input', function () { touched = 1; put(+r.value); });
+    put(0);
+    if (!still) seen(el, function () { var a = null; requestAnimationFrame(function f(t) { if (touched) return; a = a || t; var k = Math.min(1, (t - a) / 2200); put(3.6 * Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k * .4)); if (k < 1) requestAnimationFrame(f); else put(0); }); }, .4);
   };
 
   // the storm: the plan, everything late, planned again. The bars slide between the three.
