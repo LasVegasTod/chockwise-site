@@ -396,10 +396,9 @@ new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // Request-access form: sent by Web3Forms (web3forms.com) to Todd's inbox. WEB3FORMS_KEY = the access key they email
-  // when you enter your address on their site (it's meant to be public). Empty: the form opens an email instead.
+  // Schedule-a-call form: saved on Chockwise's own server (qato leads.py, Dec 23, 2026: the form service before it lost
+  // every request). If that can't be reached, the visitor gets an email with their answers already in it.
   (function () {
-    var WEB3FORMS_KEY = '3245992b-2c06-4d62-9c9b-41609314c8bc';
     var form = document.getElementById('req'), msg = document.getElementById('req-msg');
     if (!form) return;
     function say(text, ok) { msg.textContent = text; msg.className = 'msg ' + (ok ? 'ok' : 'bad'); }
@@ -412,25 +411,20 @@ new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){
       var d = {};
       ['name', 'email', 'company', 'role', 'airports'].forEach(function (k) { d[k] = f[k].value.trim(); });
       var subject = 'Chockwise call request: ' + d.company + ' (' + d.role + ')';
-      if (window.gtag) gtag('event', 'generate_lead', { form: 'schedule_call', role: d.role });
-      if (!WEB3FORMS_KEY) {
-        var body = ['Name: ' + d.name, 'Email: ' + d.email, 'Company: ' + d.company, 'Works on: ' + d.role,
-                    'Airports: ' + d.airports].join('\n');
-        location.href = 'mailto:info@chockwise.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-        say('Your email app should open with your request filled in; just press send.', true);
-        return;
-      }
-      var btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(Object.assign({ access_key: WEB3FORMS_KEY, subject: subject, from_name: 'chockwise.com',
-                                             replyto: d.email, botcheck: false }, d))
+      var btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…'; d.page = location.href.slice(0, 300);
+      var stop = window.AbortController ? new AbortController() : null, late = setTimeout(function () { if (stop) stop.abort(); }, 15000);
+      fetch('https://admin.chockwise.com/lead', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: stop ? stop.signal : undefined
       }).then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.success) { form.reset(); say('Thanks, ' + d.name.split(' ')[0] + '. We’ll be in touch shortly.', true); }
-        else throw new Error((j && j.message) || 'failed');
+        if (!j.ok) throw new Error('failed');
+        if (window.gtag) gtag('event', 'generate_lead', { form: 'schedule_call', role: d.role });
+        form.reset(); say('Thanks, ' + d.name.split(' ')[0] + '. We have your request and will be in touch shortly.', true);
       }).catch(function () {
-        say('That didn’t go through. Please email info@chockwise.com instead.', false);
-      }).finally(function () { btn.disabled = false; btn.textContent = 'Schedule a call'; });
+        var a = document.createElement('a'), body = ['Name: ' + d.name, 'Email: ' + d.email, 'Company: ' + d.company, 'Works on: ' + d.role, 'Airports: ' + d.airports].join('\n');
+        a.href = 'mailto:info@chockwise.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        a.textContent = 'Send it as an email instead'; a.style.color = 'inherit';
+        say('That didn’t go through. ', false); msg.appendChild(a); msg.appendChild(document.createTextNode('. Your answers are already in it.'));
+      }).then(function () { clearTimeout(late); btn.disabled = false; btn.textContent = 'Schedule a call'; });
     });
   })();
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
