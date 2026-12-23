@@ -165,9 +165,6 @@ h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.025em;marg
 .card p{margin:0;font-size:15px;color:#c9d2e6}
 .card.big{grid-column:span 2;grid-row:span 2}
 .card.big h3{font-size:26px}.card.big p{font-size:16.5px}
-.gantt{position:absolute;inset:14px;display:grid;grid-template-rows:repeat(6,1fr);gap:5px}
-.gantt div{position:relative;background:rgba(255,255,255,.06);border-radius:3px}
-.gantt i{position:absolute;top:2px;bottom:2px;border-radius:3px}
 .sim{position:absolute;inset:0;background:#27324a}
 .sim::before{content:"";position:absolute;left:-10%;right:-10%;top:44%;height:54px;background:#3c4558;transform:rotate(-8deg)}
 .sim::after{content:"";position:absolute;left:-10%;right:-10%;top:calc(44% + 25px);height:3px;background:repeating-linear-gradient(90deg,var(--chock) 0 16px,transparent 16px 30px);transform:rotate(-8deg)}
@@ -239,10 +236,6 @@ footer{background:var(--navy2);color:#aeb8cf;font-size:14px;padding:26px 0}
 .twinpic{display:block;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(20,33,61,.18)}
 .twinpic img{width:100%;aspect-ratio:1600/840;object-fit:cover}
 .twinpic span{position:absolute;left:18px;bottom:18px;background:var(--chock);color:var(--navy);font-weight:800;border-radius:999px;padding:10px 20px}
-.solver-frame{border-radius:16px;overflow:hidden;background:#0d1730;aspect-ratio:16/10;margin-top:8px;border:1px solid rgba(255,255,255,.14)}
-.solver-frame iframe{width:100%;height:100%;border:0;display:block}
-.watch{margin-top:54px}.watch h3{font-size:26px;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}.watch p{color:#c9d2e6;max-width:700px;margin:0 0 14px}
-.watch .small{font-size:14px}
 .built{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-top:26px}
 .built .av{flex:0 0 56px;height:56px;border-radius:50%;background:var(--navy);color:var(--chock);display:grid;place-items:center;font-size:24px}
 .built p{margin:0;font-size:16.5px}
@@ -251,7 +244,19 @@ footer{background:var(--navy2);color:#aeb8cf;font-size:14px;padding:26px 0}
 .form .msg{margin:0;font-size:14.5px;font-weight:600}.form .msg.ok{color:var(--ok)}.form .msg.bad{color:var(--bad)}
 .cta p{font-size:18px;margin:0 0 10px}.cta .alt{font-size:15px}
 footer .wrap{display:grid;gap:8px}
-@media(max-width:900px){.solver-frame{aspect-ratio:4/5}.built{align-items:flex-start}}
+/* GateDesk */
+.gd{background:#0A131D;color:#fff;padding:64px 0;border-top:1px solid #1d2c3b}
+.gd .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:46px;align-items:center}
+.gd-logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-size:30px;font-weight:800;letter-spacing:-.02em;margin-bottom:22px}
+.gd-logo svg{width:44px;height:44px}.gd-logo sup{font-size:12px;font-weight:500;vertical-align:12px;line-height:0;margin-left:2px}
+.gd-logo small{font-size:14px;font-weight:500;letter-spacing:0;color:#a9b9c8;border-left:1px solid #34485b;padding-left:12px}
+.gd h2{color:#fff;font-size:clamp(26px,2.4vw,34px)}.gd h2 span{display:block;text-wrap:balance}.gd p{font-size:18.5px;color:#c9d6e4;margin:0 0 26px;max-width:470px}
+.gd .btn.y{background:#FFC21A;color:#0A131D}
+.gd-pic{position:relative;display:block;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #26384a,0 30px 70px -20px rgba(0,0,0,.7)}
+.gd-pic video{display:block;width:100%;height:auto}
+.gd-pic span{position:absolute;left:10px;bottom:10px;font-size:12.5px;color:#a9b9c8;background:rgba(10,19,29,.8);border-radius:6px;padding:2px 8px}
+.feat.five .big .pic{flex:1}.feat.five{grid-template-columns:repeat(6,1fr)}.feat.five .card{grid-column:span 2}.feat.five .card.big{grid-column:span 4}.feat.five .card.big~.card.half{grid-column:span 3}
+@media(max-width:900px){.built{align-items:flex-start}.gd{padding:48px 0}.gd .wrap{grid-template-columns:minmax(0,1fr);gap:30px}.gd-logo{font-size:26px}.gd-logo svg{width:38px;height:38px}.feat.five{grid-template-columns:1fr}.feat.five .card,.feat.five .card.big,.feat.five .card.big~.card.half{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -276,6 +281,20 @@ footer .wrap{display:grid;gap:8px}
 </div>
 <div class="proof" aria-label="Chockwise data so far"><div class="wrap"><span><b data-k="airports">269</b>airports</span><span><b data-k="gates">10,472</b>gates mapped</span><span><b data-k="flights" data-fmt="m">3.6M</b>flights measured</span><span><b data-k="airlines">582</b>airlines</span><span class="r">No cameras. No AODB integration. Live in days.</span></div></div>
 
+<section class="gd" id="gatedesk" aria-labelledby="gd-h">
+  <div class="wrap">
+    <div class="gd-t">
+      <a class="gd-logo" href="https://gatedesk.io/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#FFC21A"/><g fill="#0A131D"><rect x="5" y="7" width="13" height="5" rx="1.5"/><rect x="13" y="13.5" width="14" height="5" rx="1.5"/><rect x="5" y="20" width="9" height="5" rx="1.5"/></g></svg><span>GateDesk<sup>™</sup></span><small>by Chockwise</small></a>
+      <h2 id="gd-h"><span>Chockwise plans your gates.</span> <span>GateDesk runs them.</span></h2>
+      <p>GateDesk is our live gate board. Give every plane a gate, move it when the day changes, and see who changed what.</p>
+      <div class="btns"><a class="btn y" href="https://gatedesk.io/">See GateDesk</a><a class="btn g" href="https://gatedesk.io/#board">Try the board</a></div>
+    </div>
+    <a class="gd-pic" href="https://gatedesk.io/" aria-label="GateDesk: planes parking at their gates beside the gate timeline. Open gatedesk.io">
+      <video id="gdvid" muted loop playsinline preload="none" poster="images/gatedesk-board.jpg" width="1170" height="776"><source src="video/gatedesk-board.mp4" type="video/mp4"></video>
+      <span>A made-up airport</span></a>
+  </div>
+</section>
+
 <section id="questions">
   <div class="wrap">
     <p class="kick">Start with your question</p>
@@ -291,21 +310,14 @@ footer .wrap{display:grid;gap:8px}
 <section class="dark" id="see">
   <div class="wrap">
     <p class="kick">See it working</p>
-    <h2>Six things you can try before you talk to anyone.</h2>
+    <h2>Five things you can try before you talk to anyone.</h2>
     <p class="lead">Most of Chockwise is open to play with. Nothing to install, no login.</p>
-    <div class="feat">
+    <div class="feat five">
       <a class="card big" href="/3d/san"><div class="pic" style="background-image:url(images/twin-san-800.webp)"><span class="tag">San Diego</span><span class="play">▶ Open in 3D</span></div><div class="b"><h3>The airport, as a 3D digital twin</h3><p>Every gate, jet bridge and taxiway, with planes arriving, parking and pushing back. Day and night, the local weather, and the gate each plane is at. Click any plane to follow it.</p></div></a>
-      <a class="card" href="https://app.chockwise.com/demo?beat"><div class="pic"><div class="gantt"><div><i style="left:4%;width:22%;background:#3b82f6"></i><i style="left:34%;width:18%;background:#3b82f6"></i><i style="left:64%;width:26%;background:#F2B705"></i></div><div><i style="left:10%;width:30%;background:#ef4444"></i><i style="left:52%;width:20%;background:#ef4444"></i></div><div><i style="left:2%;width:16%;background:#22c55e"></i><i style="left:28%;width:24%;background:#F2B705"></i><i style="left:70%;width:22%;background:#22c55e"></i></div><div><i style="left:18%;width:26%;background:#3b82f6"></i><i style="left:58%;width:30%;background:#3b82f6"></i></div><div><i style="left:6%;width:20%;background:#a855f7"></i><i style="left:40%;width:22%;background:#F2B705"></i></div><div><i style="left:24%;width:34%;background:#ef4444"></i><i style="left:72%;width:18%;background:#22c55e"></i></div></div><span class="play">▶ Play level 1</span></div><div class="b"><h3>Beat the gate solver</h3><p>A gate closes and planes need somewhere to park. Fix the afternoon in fewer moves than the solver.</p></div></a>
       <a class="card" href="https://app.chockwise.com/demo/replay"><div class="pic" style="background-image:url(images/app-gate-map-640.webp)"><span class="play">▶ Watch a day</span></div><div class="b"><h3>Gate Replay</h3><p>A whole day at the gates on a slider: planes come and go, gates open up, the tight hour shows itself.</p></div></a>
       <a class="card" href="/for-airlines"><div class="pic"><div class="chat"><div class="u">Could we launch a 787 from LAX at 15:00?</div><div class="c">Probably. A wide-body gate was available 13:30–15:00 on 20 of 20 weekdays, most often 68B…</div></div></div><div class="b"><h3>Ask Chockwise</h3><p>An AI analyst that answers gate questions in plain English, with the flights behind every number.</p></div></a>
-      <a class="card" href="/airports/"><div class="pic" style="background-image:url(images/home-ord.webp)"><span class="tag"><span data-k="airports">269</span> airports</span></div><div class="b"><h3>Live gate map of your airport</h3><p>Every gate colored by the airline that really uses it. Free, for every airport we cover.</p></div></a>
-      <a class="card" href="/taxi/"><div class="pic"><div class="sim"></div><span class="play">▶ Taxi an airliner</span></div><div class="b"><h3>Airplane taxi simulator</h3><p>Steer an airliner from the runway to the gate on real taxiways, with Ground on the radio. Built by a 787 captain.</p></div></a>
-    </div>
-    <div class="watch" id="solver">
-      <h3>Or just watch: the gate solver fixes a broken afternoon.</h3>
-      <p>Three gates close and 14 planes have nowhere to park. The solver finds every one a gate, one move at a time, and uses the tow spots only where nothing else fits.</p>
-      <div class="solver-frame"><iframe src="https://app.chockwise.com/demo?watch" title="The Chockwise gate solver placing planes on a simulated afternoon" loading="lazy"></iframe></div>
-      <p class="small" style="margin-top:10px">A made-up airport and day. The solver is real: <a href="https://app.chockwise.com/demo?beat">try to beat it</a>.</p>
+      <a class="card half" href="/airports/"><div class="pic" style="background-image:url(images/home-ord.webp)"><span class="tag"><span data-k="airports">269</span> airports</span></div><div class="b"><h3>Live gate map of your airport</h3><p>Every gate colored by the airline that really uses it. Free, for every airport we cover.</p></div></a>
+      <a class="card half" href="/taxi/"><div class="pic"><div class="sim"></div><span class="play">▶ Taxi an airliner</span></div><div class="b"><h3>Airplane taxi simulator</h3><p>Steer an airliner from the runway to the gate on real taxiways, with Ground on the radio. Built by a 787 captain.</p></div></a>
     </div>
   </div>
 </section>
@@ -359,14 +371,16 @@ footer .wrap{display:grid;gap:8px}
 
 <section id="tour" style="padding-bottom:36px">
   <div class="wrap">
-    <p class="kick">The 45-second tour</p>
+    <p class="kick">The 42-second tour</p>
     <h2>Watch it before you call.</h2>
-    <video id="tourvid" controls playsinline muted preload="none" poster="images/tour-poster.jpg" style="display:block;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:14px;background:#14213d;margin-top:18px">
-      <source src="video/tour.mp4" type="video/mp4">
+    <video id="tourvid" controls playsinline muted preload="none" poster="images/gatedesk-tour.jpg" style="display:block;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:14px;background:#14213d;margin-top:18px">
+      <source src="video/gatedesk-tour.mp4" type="video/mp4">
     </video>
-    <p class="small" style="font-size:14px;color:var(--mute);margin-top:10px">Plays without sound; press the speaker for the narration. The 3D planes replay a real past day, not live data.</p>
+    <p class="small" style="font-size:14px;color:var(--mute);margin-top:10px">Plays without sound; press the speaker for the narration. The GateDesk scenes show a made-up airport and airlines.</p>
   </div>
 </section>
+<script>(function(){var v=document.getElementById('gdvid');if(!v||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){v.play().catch(function(){})}else{v.pause()}})},{threshold:.25}).observe(v)})();</script>
 <script>(function(){var v=document.getElementById('tourvid');if(!v||!('IntersectionObserver' in window))return;
 new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){v.play().catch(function(){})}else{v.pause()}})},{threshold:.5}).observe(v)})();</script>
 
@@ -391,6 +405,7 @@ new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){
   <div class="wrap">
     <span>© <span id="year">2026</span> Chockwise LLC · <a href="/for-airlines" style="color:inherit">For Airlines</a> · <a href="/for-airports" style="color:inherit">For Airports</a> · <a href="https://app.chockwise.com/demo" style="color:inherit">See how it works</a> · <a href="/taxi/" style="color:inherit">Airplane taxi simulator</a> · <a data-gatedesk href="https://gatedesk.io/" style="color:inherit">GateDesk</a> · <a href="/press" style="color:inherit">Press</a> · <a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a></span>
     <span>Example answers show figures from Los Angeles in November 2026 or, where marked, made-up figures. Flight data: FlightAware. Building outlines © OpenStreetMap contributors.</span>
+    <span>GateDesk™ and Chockwise are trademarks of Chockwise LLC.</span>
   </div>
 </footer>
 <script>
