@@ -1,4 +1,5 @@
-/* The schedule sandbox's page (sandbox.js does the work). window.SB = {app, sample | rows, gates, H, brands, note} */
+/* The schedule sandbox's page (sandbox.js plans, sandbox-read.js reads files). window.SB = {app, code, rows, gates, H, note, used | send}:
+   used = where the app counts a planned schedule; send = where the public page's "Send this to GateDesk" goes */
 (function () {
   'use strict';
   var box = document.getElementById('sandbox'); if (!box) return;
@@ -68,24 +69,40 @@
   var at = function () { for (var i = 0; i < P.S.length; i++) if (id(P.S[i]) === sel) return i; for (i = 0; i < P.S.length; i++) if (String(P.S[i].key) === String(parseInt(sel, 10))) return i; return -1; };
 
   function shell() {
-    box.innerHTML = '<div class="sb-in"><label class="sb-drop" tabindex="0"><input type="file" accept=".csv,.txt,.tsv,.xlsx" hidden><b>Drop your schedule here</b><span>or click to pick an Excel or CSV file</span></label>'
-      + '<div class="sb-side"><button type="button" data-do="paste">Paste rows from a spreadsheet</button><button type="button" data-do="home">' + (C.app ? 'Back to the day we hold' : 'Use the made-up day') + '</button><button type="button" data-do="example">Download an example file</button><p>One day at one airport. Your file stays in this browser: nothing is uploaded or kept.</p></div></div>'
+    box.innerHTML = '<div class="sb-in"><label class="sb-drop" tabindex="0"><input type="file" hidden><b>Drop your schedule here</b><span>or click to pick a file: Excel, CSV, text or SSIM</span></label>'
+      + '<div class="sb-side"><button type="button" data-do="paste">Paste rows from a spreadsheet</button><button type="button" data-do="home">' + (C.app ? 'Back to the day we hold' : 'Use the made-up day') + '</button><button type="button" data-do="example">Download an example file</button><p>One day at one airport, laid out any way you like. ' + (C.app ? 'Your file stays in this browser; we only count that a schedule was planned, and how big it was.' : 'Your file stays in this browser unless you choose to send it to us.') + '</p></div></div>'
       + '<div class="sb-paste" hidden><textarea rows="7" spellcheck="false" aria-label="Your schedule" placeholder="' + esc(B.HEAD.join('\t')) + '"></textarea><button type="button" data-do="read" class="sb-go">Plan this</button></div>'
-      + '<div class="sb-err" role="alert" hidden></div><div class="sb-read"></div>'
+      + '<div class="sb-err" role="alert" hidden><p></p><button type="button" data-do="send" hidden>Send it to us and we’ll read it</button></div><div class="sb-read"></div>'
       + '<div class="sb-res"><div class="sb-figs"></div><div class="sb-main"><div class="sb-grid" tabindex="-1"></div><div class="sb-panel" role="region" aria-label="Why the plane is there" aria-live="polite"></div></div>'
       + '<div class="sb-key"><span><i class="k1"></i>A plane at its gate</span><span><i class="k2"></i>Often late: 25+ min on 22% of days or more</span><span><i class="k3"></i>How late it can run (9 days in 10 it is gone by the end)</span><span><i class="k4"></i>Time the gate needs to clear</span></div>'
       + '<div class="sb-two"><section class="sb-top"></section><section class="sb-cmp"></section></div>'
-      + '<div class="sb-foot"><button type="button" data-do="csv" class="sb-go">Download the plan with its reasons (CSV)</button><button type="button" data-do="unpin" hidden>Take back my moves</button></div>'
-      + '<details class="sb-gates"><summary>Gates <span></span></summary><div></div></details></div>';
+      + '<div class="sb-foot"><button type="button" data-do="csv" class="sb-go">Download the plan with its reasons (CSV)</button><button type="button" data-do="unpin" hidden>Take back my moves</button>' + (C.send ? '<button type="button" data-do="send">Send this to GateDesk</button>' : '') + '</div>'
+      + '<details class="sb-gates"><summary>Gates <span></span></summary><div></div></details></div>' + (C.send ? sendForm() : '');
+  }
+  // the day and the airport, where the file leaves a choice
+  function picks() {
+    var h = '';
+    if (table.days && table.days.length > 1) h += '<label>Day <select data-day>' + table.days.map(function (d) { return '<option value="' + d[0] + '"' + (d[0] === table.day ? ' selected' : '') + '>' + new Date(d[0] * 864e5).toUTCString().slice(0, 11) + ' (' + plural(d[1], 'time') + ')</option>'; }).join('') + '</select></label>';
+    if (table.perFlight || table.utc) h += '<label>' + (table.utc === 'ask' ? 'Which airport is this?' : 'Your airport') + '<input data-station maxlength="4" size="5" autocapitalize="characters" placeholder="LAX" value="' + esc(table.station) + '"></label>';
+    return (h ? '<div class="sb-picks">' + h + '</div>' : '') + (table.utc === 'ask' ? '<p class="sb-ask">The times in this file are in UTC. ' + (table.station ? 'We don’t know the time zone of ' + esc(table.station) + '. Type the airport’s three-letter code' : 'Tell us the airport') + ' and we’ll turn them into local time. Until then the plan runs on UTC.</p>' : '');
+  }
+  // their own first rows, with what we take each column to be
+  function asks(open) {
+    var g = table.g, rows = table.rows; if (rows.legs) return '';
+    var wide = 0, at = {}, H = g.head, body = rows.slice(H + 1, H + 5); rows.slice(0, 60).forEach(function (r) { wide = Math.max(wide, Math.min(40, r.length)); });
+    Object.keys(g.cols).forEach(function (f) { at[g.cols[f]] = f; });
+    var not = (g.guessed || []).map(function (f) { return B.FIELD[f][0].toLowerCase(); }), say = open ? 'Tell us what each column is. Two things are enough to start: the times, and the flight numbers.' : g.missing ? 'We found only one time for each line, so we made up the other. If the file has both, point to the ' + (g.missing === 'sta' ? 'arrival' : 'departure') + ' time below.' : not.length ? 'No column names told us ' + (not.length > 3 ? 'most of these' : 'the ' + not.join(', the ').replace(/, (?=[^,]*$)/, ' and ')) + ', so we went by what is in the columns. Please check.' : '';
+    return '<details class="sb-map"' + (open || say ? ' open' : '') + '><summary>How we read your columns</summary>' + (say ? '<p class="sb-ask">' + say + '</p>' : '') + '<div class="sb-over"><table><thead><tr>'
+      + Array.apply(null, Array(wide)).map(function (_, c) { return '<th><select data-col="' + c + '" aria-label="Column ' + (c + 1) + (H >= 0 ? ', ' + esc(rows[H][c]) : '') + '"' + (at[c] ? ' class="on"' : '') + '><option value="">not used</option>' + Object.keys(B.FIELD).map(function (f) { return '<option value="' + f + '"' + (at[c] === f ? ' selected' : '') + '>' + esc(B.FIELD[f][0]) + '</option>'; }).join('') + '</select></th>'; }).join('') + '</tr></thead><tbody>'
+      + (H >= 0 ? [rows[H]] : []).concat(body).map(function (r, k) { return '<tr' + (H >= 0 && !k ? ' class="names"' : '') + '>' + Array.apply(null, Array(wide)).map(function (_, c) { return '<td>' + esc(String(r[c] == null ? '' : r[c]).slice(0, 26)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'
+      + '<label>The column names are on <select data-head><option value="-1">no line: there are none</option>' + rows.slice(0, 12).map(function (r, k) { return '<option value="' + k + '"' + (k === H ? ' selected' : '') + '>line ' + (k + 1) + ': ' + esc(r.filter(function (x) { return String(x).trim(); }).join(' ').slice(0, 40)) + '</option>'; }).join('') + '</select></label></details>';
   }
   // what we made of the file, and the columns to correct
   function read() {
     var el = $('.sb-read'), h = '';
     if (own) {
-      h = '<p><b>' + plural(S.length, 'plane') + '</b> read from your schedule' + (table.station ? ' at ' + esc(table.station) : '') + (G0 === 'file' ? ', on the ' + GATES.length + ' gates it names' : G0 === 'made' ? '. It names no gates, so we set up ' + GATES.length + ': the fewest the day needs, and one spare' : '') + '. <button type="button" class="link" data-do="gates">Change the gates</button></p>';
-      var cols = Object.keys(B.FIELD), head = table.rows[table.g.head] || [];
-      h += '<details><summary>How we read your columns</summary><div class="sb-cols">' + cols.map(function (f) { return '<label>' + esc(B.FIELD[f][0]) + '<select data-col="' + f + '"><option value="">not in the file</option>' + head.map(function (c, i) { return '<option value="' + i + '"' + (table.g.cols[f] === i ? ' selected' : '') + '>' + esc(String(c).slice(0, 30) || 'column ' + (i + 1)) + '</option>'; }).join('') + '</select></label>'; }).join('')
-        + (table.perFlight ? '<label>Your airport<input data-station maxlength="4" value="' + esc(table.station) + '"></label>' : '') + '</div></details>';
+      h = '<p><b>' + plural(S.length, 'plane') + '</b> read from your schedule' + (table.station && !(table.utc === 'ask') ? ' at ' + esc(table.station) : '') + (G0 === 'file' ? ', on the ' + GATES.length + ' gates it names' : G0 === 'made' ? '. It names no gates, so we set up ' + GATES.length + ': the fewest the day needs, and one spare' : '') + '. <button type="button" class="link" data-do="gates">Change the gates</button></p>';
+      h += picks() + asks();
       if (!C.app || !matched()) h += '<p class="sb-dim">Late records: ' + (S.some(function (s) { return s.late != null; }) ? 'from the “% late” column in your file.' : C.app ? 'we have none for these flight numbers, so each uses the record of flights to its city from here, or of the whole airport.' : 'your flights have none here, so each counts as an ordinary flight (25+ min late on 1 day in 6). ' + ('With an account we use each flight’s own record at your airport. Or add a column called “late_pct”: the share of days it leaves 25+ minutes late.')) + '</p>';
     } else h = C.note || '<p class="sb-dim">This day, its airline and its late records are made up. Drop in your own to see it done with yours.</p>';
     if (notes.length) h += '<ul>' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
@@ -144,29 +161,78 @@
   }
 
   // ------------------------------------------------------------------ a file, a paste
-  function fail(e) { var el = $('.sb-err'); el.textContent = e.message || String(e); el.hidden = false; box.classList.remove('busy'); }
-  function take(rows, g) {
-    $('.sb-err').hidden = true;
-    if (!rows || rows.length < 2) throw new Error('There are no rows in that. The first line should name the columns, with a row for each plane or flight under it.');
-    g = g || B.guess(rows);
-    var r = B.stays(rows, g, { station: table && table.rows === rows ? table.want : '' });
-    if (!r.stays.length) throw new Error('We read the columns, but found no plane with a time we could use. ' + (r.bad[0] ? 'The first row says: ' + r.bad[0] + '.' : ''));
-    var was = own; table = { rows: rows, g: g, station: r.station, perFlight: r.perFlight, want: table && table.rows === rows ? table.want : '' }; S = r.stays; notes = r.notes; bad = r.bad; own = true; pins = {};
+  var planned = null, last = null;       // the file or paste itself, for the visitor who chooses to send it: {name, data (a Blob)}
+  function fail(e) {
+    var el = $('.sb-err'); el.firstChild.textContent = e.message || String(e); el.hidden = false; box.classList.remove('busy');
+    el.lastChild.hidden = !(C.send && e.send && last);
+    var ask = !!(e.map && table); if (own && !ask && planned !== last) el.firstChild.textContent += ' The plan below is still the one from before.';
+    box.classList.toggle('stuck', ask); if (ask) $('.sb-read').innerHTML = picks() + asks(1);
+    if (e.what || !e.send) track('sandbox_unread', { why: e.what || 'other' });
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function take(rows, g, how) {
+    $('.sb-err').hidden = true; box.classList.remove('stuck');
+    var same = table && table.rows === rows, want = same ? table.want : C.code || '';
+    table = { rows: rows, g: g, want: want, date: same ? table.date : null };
+    var r = B.stays(rows, g, { station: want, day: table.date }), was = own;
+    Object.assign(table, { station: r.station, perFlight: r.perFlight, days: r.days, day: r.day, utc: r.utc }); S = r.stays; notes = r.notes; bad = r.bad; own = true; pins = {};
     if (C.app) { if (!was) { GATES = copy(home.gates).map(function (x) { x.on = !!x.own; return x; }); G0 = 'home'; } H = home.H; }
     else { var m = B.makeGates(S); GATES = m.gates.map(function (x) { x.on = true; return x; }); G0 = m.from; H = null; }
-    read(); run(); track('sandbox_schedule', { planes: S.length < 30 ? 'under 30' : S.length < 100 ? '30-99' : '100 or more' });
-    $('.sb-read').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    read(); run(); planned = last;
+    if (how) {
+      var size = S.length < 30 ? 'under 30' : S.length < 100 ? '30-99' : '100 or more', by = rows.legs ? 'ssim' : g.guessed && g.guessed.length ? 'contents' : 'names';
+      track('sandbox_schedule', { planes: size, read_by: by });
+      if (C.used) fetch(C.used, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planes: S.length, how: how, read_by: by }) }).catch(function () {});
+      $('.sb-read').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
   }
+  var again = function () { try { take(table.rows, table.g); } catch (x) { fail(x); } };
   async function file(f) {
+    if (!f) return; last = { name: f.name, data: f };
     try {
-      if (!f) return; if (f.size > 6e6) throw new Error('That file is over 6 MB. One day at one airport is what this needs.');
+      if (f.size > 8e6) throw Object.assign(new Error('That file is over 8 MB. One day at one airport is what this needs.'), { what: 'too big' });
       box.classList.add('busy');
-      if (/\.xls$/i.test(f.name)) throw new Error('That is the old .xls format. Save it as .xlsx or CSV and drop it again.');
-      if (/\.xlsx$/i.test(f.name)) { var sheets = await B.readXlsx(await f.arrayBuffer()), best = null; sheets.forEach(function (r) { if (r.length < 2) return; var g = B.guess(r); if (!best || g.score > best.g.score) best = { r: r, g: g }; }); take(best && best.r, best && best.g); }
-      else take(B.readText(await f.text()));
+      var b = B.pick(await B.readBytes(await f.arrayBuffer())); take(b.rows, b.g, 'file');
     } catch (e) { fail(e); }
   }
   function save(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
+
+  // ------------------------------------------------------------------ "Send this to GateDesk": only what the visitor ticks
+  var MAX_SEND = 5e6;
+  function sendForm() {
+    return '<section class="sb-send" hidden><h3>Send this to GateDesk</h3><p class="sb-lead"></p><form class="sb-form" novalidate><div class="sb-f"><label>Your name<input name="name" autocomplete="name" maxlength="120"></label><label>Work email<input name="email" type="email" autocomplete="email" maxlength="200"></label><label>Airline or airport<input name="company" autocomplete="organization" maxlength="160"></label></div>'
+      + '<label>Anything we should know? (optional)<textarea name="message" rows="3" maxlength="2500"></textarea></label><label class="sb-tick"><input type="checkbox" name="attach"> <span></span></label><input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>'
+      + '<p class="sb-dim">We use this to answer you, and delete the file after 90 days, or sooner if you ask. <a href="https://chockwise.com/privacy">Privacy</a></p><div class="sb-foot"><button type="submit" class="sb-go">Send</button><button type="button" data-do="nosend">Never mind</button></div><p class="sb-said" role="status"></p></form></section>';
+  }
+  function showSend(unread) {
+    var el = $('.sb-send'), f = el.querySelector('form'), t = f.elements.attach, big = last && last.data.size > MAX_SEND;
+    el.hidden = false; f.dataset.unread = unread ? '1' : ''; f.querySelector('.sb-go').hidden = false; f.querySelector('.sb-said').textContent = '';
+    el.querySelector('h3').textContent = unread ? 'We’ll read it for you' : 'Send this to GateDesk';
+    el.querySelector('.sb-lead').textContent = unread ? 'Send us the file. We’ll read it and write back to you.' : own ? 'We’ll look at your day with you: your gates, your flights’ late records, and what the plan would change.' : 'Tell us about your station and we’ll write back. Drop in a schedule first if you want us to have it.';
+    t.closest('label').hidden = !last; t.disabled = !last || big; t.checked = !!last && !big && !!unread;
+    t.nextElementSibling.textContent = !last ? '' : big ? last.name + ' is over 5 MB, too big to attach here. We’ll write back and ask for it.' : 'Attach my file (' + last.name + ', ' + (last.data.size < 1e5 ? Math.max(1, Math.round(last.data.size / 1e3)) + ' KB' : (last.data.size / 1e6).toFixed(1) + ' MB') + ')';
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.elements.name.focus({ preventScroll: true });
+  }
+  async function sendIt(f) {
+    var d = {}, said = f.querySelector('.sb-said'), go = f.querySelector('.sb-go'), v = f.elements; said.className = 'sb-said';
+    ['name', 'email', 'company', 'message'].forEach(function (k) { d[k] = v[k].value.trim(); }); if (v.botcheck.checked) return;
+    if (!d.name || !d.company || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { said.textContent = 'Please fill in your name, a work email and where you work.'; said.className = 'sb-said bad'; return; }
+    d.kind = f.dataset.unread ? 'unread' : 'sandbox'; d.page = location.href.slice(0, 300);
+    if (own && P && table && planned === last && !f.dataset.unread) d.plan = plural(S.length, 'plane') + (table.station ? ' at ' + table.station : '') + ' on ' + plural(cmp.ours.gates, 'gate') + ', ' + cmp.ours.none + ' without one';
+    go.disabled = true; go.textContent = 'Sending…';
+    try {
+      if (v.attach.checked && last) { d.file = { name: last.name.slice(0, 120), data: await new Promise(function (yes, no) { var r = new FileReader(); r.onload = function () { yes(String(r.result).split(',')[1] || ''); }; r.onerror = no; r.readAsDataURL(last.data); }) }; }
+      var stop = window.AbortController ? new AbortController() : null, late = setTimeout(function () { if (stop) stop.abort(); }, d.file ? 90000 : 15000);
+      var j = await (await fetch(C.send, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: stop ? stop.signal : undefined })).json(); clearTimeout(late);
+      if (!j.ok) throw j;
+      said.textContent = 'Thank you. We have it' + (d.file ? ', with your file,' : '') + ' and will write back to ' + d.email + '.'; said.className = 'sb-said good'; go.hidden = true; track('generate_lead', { form: 'gatedesk_sandbox', file: d.file ? 'yes' : 'no' });
+    } catch (e) {
+      said.textContent = (e && e.ok === false && e.message ? e.message : 'That didn’t go through.') + ' You can also ';
+      var a = document.createElement('a'); a.textContent = 'send it as an email'; a.href = 'mailto:info@chockwise.com?subject=' + encodeURIComponent('GateDesk sandbox: ' + d.company) + '&body=' + encodeURIComponent('Name: ' + d.name + '\nEmail: ' + d.email + '\nAirline or airport: ' + d.company + (d.plan ? '\nPlan: ' + d.plan : '') + '\n\n' + d.message + (d.file ? '\n\n(Please attach ' + d.file.name + ')' : ''));
+      said.appendChild(a); said.appendChild(document.createTextNode('.')); said.className = 'sb-said bad';
+    }
+    go.disabled = false; go.textContent = 'Send';
+  }
 
   shell();
   box.addEventListener('click', function (e) {
@@ -174,9 +240,11 @@
     if (b.dataset.id) { sel = b.dataset.id; draw(); if (innerWidth < 900 || b.classList.contains('link')) $('.sb-main').scrollIntoView({ block: innerWidth < 900 ? 'end' : 'nearest' }); return; }
     if (b.dataset.to) { var i = at(), s = P.S[i]; pins[s.key] = b.dataset.to; sel = String(s.key); run(true); track('sandbox_move'); return; }
     var d = b.dataset.do;
-    if (d === 'home') { $('.sb-paste').hidden = true; $('.sb-err').hidden = true; start(); }
+    if (d === 'home') { $('.sb-paste').hidden = true; $('.sb-err').hidden = true; box.classList.remove('stuck'); last = null; start(); }
     else if (d === 'paste') { $('.sb-paste').hidden = !$('.sb-paste').hidden; if (!$('.sb-paste').hidden) $('.sb-paste textarea').focus(); }
-    else if (d === 'read') { try { take(B.readText($('.sb-paste textarea').value)); $('.sb-paste').hidden = true; } catch (x) { fail(x); } }
+    else if (d === 'read') { var tx = $('.sb-paste textarea').value; last = { name: 'pasted-schedule.txt', data: new Blob([tx], { type: 'text/plain' }) }; try { var p = B.pick(/^\s*<(html|table)/i.test(tx) ? B.readMarkup(tx) : [B.readText(tx)]); $('.sb-paste').hidden = true; take(p.rows, p.g, 'paste'); } catch (x) { fail(x); } }
+    else if (d === 'send') showSend(!!b.closest('.sb-err'));
+    else if (d === 'nosend') $('.sb-send').hidden = true;
     else if (d === 'example') save('gatedesk-example-schedule.csv', B.HEAD.join(',') + '\r\n' + sample().rows.slice(0, 30).map(function (r) { return [r.al, r.fin, r.from, r.a == null ? '' : B.hm(r.a), r.fout, r.to, r.d == null ? '' : B.hm(r.d), r.ty, '', ''].join(','); }).join('\r\n') + '\r\n');
     else if (d === 'csv') { save('gate-plan.csv', P.csv()); track('sandbox_download'); }
     else if (d === 'unpin') { pins = {}; run(true); }
@@ -186,14 +254,20 @@
   box.addEventListener('change', function (e) {
     var t = e.target;
     if (t.type === 'file') { file(t.files[0]); t.value = ''; return; }
-    if (t.dataset.col) { if (t.value === '') delete table.g.cols[t.dataset.col]; else table.g.cols[t.dataset.col] = +t.value; try { take(table.rows, table.g); } catch (x) { fail(x); } return; }
-    if ('station' in t.dataset) { table.want = t.value.trim().toUpperCase(); try { take(table.rows, table.g); } catch (x) { fail(x); } return; }
+    if (t.dataset.col) {
+      var c = +t.dataset.col, g0 = table.g; Object.keys(g0.cols).forEach(function (k) { if (g0.cols[k] === c || k === t.value) delete g0.cols[k]; });
+      if (t.value) g0.cols[t.value] = c; g0.guessed = []; g0.missing = ''; again(); keepOpen(); return;
+    }
+    if ('head' in t.dataset) { table.g.head = +t.value; again(); keepOpen(); return; }
+    if ('day' in t.dataset) { table.date = +t.value; again(); return; }
+    if ('station' in t.dataset) { table.want = t.value.trim().toUpperCase(); again(); return; }
     var f = t.dataset.f; if (!f) return;
     var g = GATES[+t.closest('tr').dataset.i]; if (f === 'on') g.on = t.checked; else { var v = Math.max(0, Math.min(120, Math.round(+t.value || 0))); g[f] = v; if (f === 'plan') g.least = Math.min(g.least, v); if (f === 'least') g.plan = Math.max(g.plan, v); var tr = t.closest('tr'); tr.querySelector('[data-f=plan]').value = g.plan; tr.querySelector('[data-f=least]').value = g.least; }
     run(true);
   });
+  var keepOpen = function () { var m = $('.sb-map'); if (m) m.open = true; };
   box.addEventListener('submit', function (e) {
-    e.preventDefault(); var x = e.target.querySelector('input'), have = {}; GATES.forEach(function (g) { have[g.g] = 1; });
+    e.preventDefault(); if (e.target.classList.contains('sb-form')) { sendIt(e.target); return; } var x = e.target.querySelector('input'), have = {}; GATES.forEach(function (g) { have[g.g] = 1; });
     x.value.toUpperCase().split(/[\s,;]+/).forEach(function (w) {
       var m = /^([A-Z]*)(\d{1,3})-([A-Z]*)(\d{1,3})$/.exec(w), names = [];
       if (m && (m[3] === m[1] || !m[3]) && +m[4] >= +m[2] && +m[4] - +m[2] < 80) for (var k = +m[2]; k <= +m[4]; k++) names.push(m[1] + k); else if (/^[A-Z0-9]{1,6}$/.test(w)) names.push(w);

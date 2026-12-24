@@ -18,7 +18,7 @@
   var odds = function (w) { return w < .03 ? 'almost never' : w > .9 ? 'nearly every day' : w > .45 ? 'about ' + Math.round(w * 10) + ' days in 10' : 'about 1 day in ' + Math.round(1 / w); };
   var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
   var clean = function (s, n) { return String(s == null ? '' : s).replace(/[\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 40); };
-  var flightNo = function (s) { s = clean(s, 12).toUpperCase().replace(/\s/g, ''); return /^[A-Z0-9]{2}0*\d{1,4}[A-Z]?$/.test(s) ? s.slice(0, 2) + s.slice(2).replace(/^0+(?=\d)/, '') : s; };
+  var flightNo = function (s) { s = clean(s, 12).toUpperCase().replace(/[\s-]/g, ''); if (/^\d+$/.test(s)) return s.replace(/^0+(?=\d)/, ''); return /^[A-Z0-9]{2}0*\d{1,4}[A-Z]?$/.test(s) ? s.slice(0, 2) + s.slice(2).replace(/^0+(?=\d)/, '') : s; };
 
   // the size of a plane from any of its usual names: B738, 73H, 737-800, A321neo, E75L, CRJ9
   function rank(t) {
@@ -36,195 +36,17 @@
     return null;
   }
 
-  // ------------------------------------------------------------------ reading a file
-  function readText(text) {
-    text = String(text || '').replace(/^\ufeff/, '');
-    var first = text.split(/\r?\n/).filter(function (l) { return l.trim(); })[0] || '';
-    var sep = ['\t', ';', ','].sort(function (a, b) { return first.split(b).length - first.split(a).length; })[0];
-    var rows = [], row = [], cell = '', q = false;
-    for (var i = 0; i < text.length; i++) {
-      var c = text[i];
-      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
-      else if (c === '"' && !cell) q = true;
-      else if (c === sep) { row.push(cell); cell = ''; }
-      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
-      else cell += c;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    return rows.filter(function (r) { return r.some(function (x) { return String(x).trim(); }); });
-  }
-  // Excel (.xlsx): a zip of XML files. Returns every sheet's rows; dates and times stay numbers (days since 1900)
-  async function readXlsx(buf) {
-    var v = new DataView(buf), n = buf.byteLength, end = -1, files = {}, total = 0;
-    for (var i = n - 22; i >= Math.max(0, n - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { end = i; break; }
-    if (end < 0) throw new Error('That doesn’t look like an Excel .xlsx file. Save it as .xlsx or CSV and try again.');
-    var at = v.getUint32(end + 16, true), count = v.getUint16(end + 10, true), dec = new TextDecoder();
-    for (i = 0; i < count && at + 46 <= n; i++) {
-      var nl = v.getUint16(at + 28, true), name = dec.decode(new Uint8Array(buf, at + 46, nl));
-      files[name] = { how: v.getUint16(at + 10, true), size: v.getUint32(at + 20, true), big: v.getUint32(at + 24, true), at: v.getUint32(at + 42, true) };
-      at += 46 + nl + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
-    }
-    var get = async function (name) {
-      var f = files[name]; if (!f) return null;
-      total += f.big; if (total > 60e6) throw new Error('That file is too big to read here.');
-      var from = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true), raw = new Uint8Array(buf, from, f.size);
-      if (f.how === 0) return new DOMParser().parseFromString(dec.decode(raw), 'text/xml');
-      if (typeof DecompressionStream === 'undefined') throw new Error('This browser can’t open Excel files. Save it as CSV, or paste the cells.');
-      return new DOMParser().parseFromString(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(), 'text/xml');
-    };
-    var tag = function (el, t) { return Array.prototype.slice.call(el.getElementsByTagNameNS('*', t)); };
-    var say = function (el) { return tag(el, 't').map(function (t) { return t.textContent; }).join(''); };
-    var ss = await get('xl/sharedStrings.xml'), words = ss ? tag(ss, 'si').map(say) : [], out = [];
-    var names = Object.keys(files).filter(function (k) { return /^xl\/worksheets\/[^/]+\.xml$/.test(k); }).sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); }).slice(0, 12);
-    for (i = 0; i < names.length; i++) {
-      var x = await get(names[i]);
-      out.push(tag(x, 'row').slice(0, MAX_ROWS + 40).map(function (r) {
-        var line = [];
-        tag(r, 'c').forEach(function (c) {
-          var col = 0, m = /^([A-Z]+)/.exec(c.getAttribute('r') || ''), t = c.getAttribute('t'), val = tag(c, 'v')[0];
-          if (m) { for (var k = 0; k < m[1].length; k++) col = col * 26 + m[1].charCodeAt(k) - 64; col--; } else col = line.length;
-          if (col > 120) return;
-          line[col] = t === 's' ? words[+(val ? val.textContent : -1)] || '' : t === 'inlineStr' ? say(c) : val ? val.textContent : '';
-        });
-        for (var k = 0; k < line.length; k++) if (line[k] == null) line[k] = '';
-        return line;
-      }).filter(function (l) { return l.some(function (c) { return String(c).trim(); }); }));
-    }
-    return out;
-  }
-
-  // a time of day, with its date if there is one -> {m, d} (d = days since 1970), else null
-  function time(x) {
-    var s = clean(x, 40), m, d = null, plus = 0;
-    if (!s) return null;
-    if (s === '0') return { m: 0, d: null };
-    if (/^\d*\.\d+$/.test(s) || /^\d{5}$/.test(s) && +s > 30000) {            // Excel: days since 1900, or a part of a day
-      var f = parseFloat(s); if (f >= 1 && (f < 30000 || f > 80000)) return null;
-      m = Math.round((f % 1) * DAY); d = f >= 1 ? Math.floor(f) - 25569 : null;
-      if (m >= DAY) { m -= DAY; if (d != null) d++; }
-      return { m: m, d: d };
-    }
-    var day = date(s); if (day != null) { d = day; s = s.replace(/^\S+?(?=[T ])[T ]?/, ''); }
-    if ((m = /\+\s*(\d)\s*$/.exec(s))) { plus = +m[1]; s = s.slice(0, m.index).trim(); }
-    m = /^(\d{1,2})[:.h](\d\d)(?::\d\d)?(?:\.\d+)?\s*([ap])?\.?m?\.?\s*(?:z|utc|[+-]\d\d:?\d\d)?$/i.exec(s) || /^(\d{1,2})(\d\d)\s*([ap])?m?z?$/i.exec(s) || /^(\d{1,2})()\s*([ap])m?$/i.exec(s);
-    if (!m) return null;
-    var h = +m[1], n = +(m[2] || 0), ap = (m[3] || '').toLowerCase();
-    if (ap) { if (h < 1 || h > 12) return null; h = h % 12 + (ap === 'p' ? 12 : 0); }
-    if (h > 24 || n > 59 || h === 24 && n) return null;
-    return { m: h * 60 + n + plus * DAY, d: d };
-  }
-  function date(x) {
-    var s = clean(x, 40), m;
-    if (/^\d{5}(\.\d+)?$/.test(s) && +s > 30000 && +s < 80000) return Math.floor(+s) - 25569;
-    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?=$|[T ])/.exec(s))) return Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5;
-    if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?=$|[T ])/.exec(s))) { var y = +m[3] < 100 ? 2000 + +m[3] : +m[3], a = +m[1], b = +m[2]; if (a > 12) { a = b; b = +m[1]; } return Date.UTC(y, a - 1, b) / 864e5; }
-    if ((m = /^(\d{1,2})[- ]?([a-z]{3})[a-z]*[- ,]*(\d{2,4})(?=$|[T ])/i.exec(s))) { var k = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()); if (k >= 0 && k % 3 === 0) return Date.UTC(+m[3] < 100 ? 2000 + +m[3] : +m[3], k / 3, +m[1]) / 864e5; }
-    return null;
-  }
-  var KIND = {
-    time: function (x) { return !!time(x); }, place: function (x) { return /^[A-Za-z]{3,4}$/.test(clean(x)); },
-    flight: function (x) { return /^([A-Z0-9]{2,3}\s?)?\d{1,4}[A-Z]?$/i.test(clean(x)); }, plane: function (x) { return rank(x) != null; },
-    date: function (x) { return date(x) != null; }, word: function (x) { return /^[A-Za-z]/.test(clean(x)); }, share: function (x) { var v = parseFloat(x); return v >= 0 && v <= 100; }, any: function (x) { return !!clean(x); }
-  };
-  // field -> [its name, the kind of thing in the column, header words that mean it (most telling first)]
-  var FIELD = {
-    fin: ['Arriving flight', 'flight', 'arrives_as arriving_flight arrival_flight arr_flight flight_in inbound inbound_flight in_flight arr_flt flt_in inbound_flt arr_flight_no arrival_flight_number'],
-    fout: ['Leaving flight', 'flight', 'leaves_as departing_flight departure_flight dep_flight flight_out outbound outbound_flight out_flight dep_flt flt_out outbound_flt dep_flight_no departure_flight_number'],
-    flight: ['Flight', 'flight', 'flight flight_number flight_no flight_num flt flt_no flt_num flt_nbr number ident flight_id'],
-    from: ['From', 'place', 'from origin orig dep_station departure_station dep_airport departure_airport origin_airport dep_stn dep arr_from inbound_from departure'],
-    to: ['To', 'place', 'to destination dest arr_station arrival_station arr_airport arrival_airport destination_airport arr_stn arr dep_to outbound_to arrival'],
-    sta: ['Arrives at', 'time', 'arrival arrives arrival_time arr_time arr sta scheduled_arrival scheduled_in time_in in eta on_block arrival_local arr_local sta_local arrives_at'],
-    std: ['Leaves at', 'time', 'departure departs leaves departure_time dep_time dep std scheduled_departure scheduled_out time_out out etd off_block departure_local dep_local std_local leaves_at'],
-    way: ['Arrival or departure', 'word', 'direction type_of_movement movement a_d arr_dep ad in_out'],
-    when: ['Time', 'time', 'time scheduled scheduled_time local_time sched_time schedule'],
-    date: ['Date', 'date', 'date flight_date day dep_date departure_date op_date operating_date schedule_date'],
-    type: ['Aircraft', 'plane', 'aircraft aircraft_type ac_type a_c_type a_c equipment equip eqp eqt type fleet sub_fleet subfleet plane iata_type icao_type aircraft_code'],
-    tail: ['Tail', 'any', 'tail tail_number tail_no registration reg ship ship_no nose nose_number aircraft_registration'],
-    gate: ['Gate', 'any', 'gate stand assigned_gate gate_number bay position dep_gate arr_gate'],
-    airline: ['Airline', 'word', 'airline carrier al operator marketing_carrier airline_code carrier_code'],
-    late: ['% of days 25+ min late', 'share', 'late late_pct pct_late percent_late late_25 share_late late_share']
-  };
-  var norm = function (s) { return clean(s, 60).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').replace(/^scheduled_|_(local|lt|utc)$/g, function (x) { return x === 'scheduled_' ? '' : ''; }); };
-  // {head: the row the names are on, cols: {field: column}, score}
-  function guess(rows) {
-    var best = { head: 0, cols: {}, score: -1 };
-    for (var h = 0; h < Math.min(12, rows.length - 1); h++) {
-      var names = rows[h].map(norm), body = rows.slice(h + 1, h + 61), cols = {}, used = {}, score = 0;
-      Object.keys(FIELD).forEach(function (f) {
-        var words = FIELD[f][2].split(' '), ok = KIND[FIELD[f][1]];
-        for (var w = 0; w < words.length && !(f in cols); w++) for (var c = 0; c < names.length; c++) {
-          if (names[c] !== words[w] && names[c] !== norm('scheduled ' + words[w]) || used[c]) continue;
-          var full = body.filter(function (r) { return clean(r[c]); }), good = full.filter(function (r) { return ok(r[c]); });
-          if (full.length && good.length < full.length * .6) continue;
-          cols[f] = c; used[c] = 1; score += f === 'sta' || f === 'std' || f === 'when' ? 3 : 1; break;
-        }
-      });
-      if (score > best.score) best = { head: h, cols: cols, score: score };
-    }
-    return best;
-  }
-
-  // the rows as planes on the ground -> {stays, notes, bad, station}. A row is one plane's visit (in and out) or one flight
-  function stays(rows, g, opt) {
-    opt = opt || {};
-    var C = g.cols, body = rows.slice(g.head + 1), notes = [], bad = [], cell = function (r, f) { return f in C ? clean(r[C[f]]) : ''; };
-    if (body.length > MAX_ROWS) throw new Error('That is ' + body.length + ' rows; the most here is ' + MAX_ROWS + '. One day at one airport is what this needs.');
-    var perFlight = !('fin' in C) && !('fout' in C) && ('flight' in C || 'way' in C || 'when' in C);
-    if (!('sta' in C) && !('std' in C) && !('when' in C)) throw new Error('We couldn’t find a column with arrival or departure times. Name the columns on the first line, for example: ' + HEAD.join(', ') + '.');
-    var station = clean(opt.station || '', 4).toUpperCase();
-    if (perFlight && !station && 'from' in C && 'to' in C) {
-      var n = {}; body.forEach(function (r) { [cell(r, 'from'), cell(r, 'to')].forEach(function (p) { p = p.toUpperCase(); if (p) n[p] = (n[p] || 0) + 1; }); });
-      station = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0] || '';
-    }
-    var al = function (r, f) { var x = cell(r, 'airline').toUpperCase(); if (/^[A-Z0-9]{2}$/.test(x)) return x; var m = /^([A-Z][A-Z0-9]|\d[A-Z])\d/.exec(f || ''); return m ? m[1] : x.slice(0, 12); };
-    var number = function (r, x) { x = flightNo(x); var a = cell(r, 'airline').toUpperCase(); return /^\d+$/.test(x) ? (/^[A-Z0-9]{2}$/.test(a) ? a : '') + x.replace(/^0+(?=\d)/, '') : x; };
-    var base = {}, moves = [];
-    body.forEach(function (r, i) {
-      var line = g.head + 2 + i, ty = cell(r, 'type'), k = rank(ty), day = 'date' in C ? date(cell(r, 'date')) : null, o;
-      var t = function (f) { var x = cell(r, f); if (!x) return null; var y = time(x); if (!y) { bad.push('line ' + line + ': “' + x + '” isn’t a time'); return undefined; } if (y.d == null && day != null) y.d = day; if (y.d != null) base[y.d] = (base[y.d] || 0) + 1; return y; };
-      var also = { ty: ty, r: k, tail: cell(r, 'tail').toUpperCase(), g: cell(r, 'gate').toUpperCase().replace(/\s/g, ''), line: line, late: 'late' in C && cell(r, 'late') !== '' ? parseFloat(cell(r, 'late')) : null };
-      if (perFlight) {
-        var way = cell(r, 'way').toLowerCase(), f = cell(r, 'from').toUpperCase(), to = cell(r, 'to').toUpperCase();
-        var into = way ? /^(a|in)/.test(way) : to === station, w = into ? ('sta' in C ? 'sta' : 'when') : ('std' in C ? 'std' : 'when');
-        if (!way && to !== station && f !== station) { bad.push('line ' + line + ': ' + (f || '?') + ' to ' + (to || '?') + ' doesn’t touch ' + station); return; }
-        o = t(w); if (!o) { if (o === null) bad.push('line ' + line + ': no time'); return; }
-        var no = number(r, cell(r, 'flight'));
-        moves.push(Object.assign({ into: into, t: o, no: no, other: into ? f : to, al: al(r, no) }, also));
-      } else {
-        var a = t('sta'), d = t('std'); if (a === undefined || d === undefined) return;
-        if (!a && !d) { bad.push('line ' + line + ': no time'); return; }
-        var fi = number(r, cell(r, 'fin')), fo = number(r, cell(r, 'fout'));
-        moves.push(Object.assign({ a: a, d: d, fin: fi, fout: fo, from: cell(r, 'from').toUpperCase(), to: cell(r, 'to').toUpperCase(), al: al(r, fo || fi) }, also));
-      }
-    });
-    var days = Object.keys(base).sort(function (x, y) { return base[y] - base[x] || x - y; }), zero = days.length ? +days[0] : null;
-    if (days.length > 1) notes.push('Your file covers ' + days.length + ' dates. We planned ' + new Date(zero * 864e5).toUTCString().slice(0, 11) + ', the one with the most flights, with the planes that stay over from the night before.');
-    var abs = function (t) { return t ? t.m + (t.d != null && zero != null ? (t.d - zero) * DAY : 0) : null; };
-    var out = [];
-    if (perFlight) {
-      var A = [], D = [];
-      moves.forEach(function (m) { m.at = abs(m.t); (m.into ? A : D).push(m); });
-      var by = function (x, y) { return x.at - y.at; }; A.sort(by); D.sort(by);
-      var join = function (a, d) { a.used = d.used = 1; out.push({ fin: a.no, fout: d.no, from: a.other, to: d.other, a: a.at, d: d.at, ty: a.ty || d.ty, r: a.r != null ? a.r : d.r, tail: a.tail || d.tail, g: d.g || a.g, al: d.al || a.al, late: d.late, line: d.line }); };
-      var tails = 0, types = 0;
-      A.forEach(function (a) { if (!a.tail) return; var d = D.filter(function (x) { return !x.used && x.tail === a.tail && x.at > a.at; })[0]; if (d) { join(a, d); tails++; } });
-      A.forEach(function (a) { if (a.used) return; var k = a.r == null ? 1 : a.r; var d = D.filter(function (x) { return !x.used && !(x.tail && a.tail) && x.al === a.al && (x.ty === a.ty || !x.ty || !a.ty) && x.at - a.at >= TURN[k] && x.at - a.at <= 360; })[0]; if (d) { join(a, d); types++; } });
-      if (types) notes.push(types + ' arrival' + (types > 1 ? 's were' : ' was') + ' matched to the next departure on the same type of aircraft' + (tails ? ', because the rows had no tail number in common' : ', because the file has no tail numbers') + '.');
-      A.concat(D).forEach(function (m) { if (!m.used) out.push({ fin: m.into ? m.no : '', fout: m.into ? '' : m.no, from: m.into ? m.other : '', to: m.into ? '' : m.other, a: m.into ? m.at : null, d: m.into ? null : m.at, ty: m.ty, r: m.r, tail: m.tail, g: m.g, al: m.al, late: m.late, line: m.line }); });
-    } else moves.forEach(function (m) { var a = abs(m.a), d = abs(m.d); if (a != null && d != null && d <= a) { if (a - d < 720 && a - d > 0 && a < 1200) { bad.push('line ' + m.line + ': leaves at ' + hm(d) + ', before it arrives at ' + hm(a)); return; } d += DAY; } out.push({ fin: m.fin, fout: m.fout, from: m.from, to: m.to, a: a, d: d, ty: m.ty, r: m.r, tail: m.tail, g: m.g, al: m.al, late: m.late, line: m.line }); });
-    var f = finish(out);
-    return { stays: f.stays, notes: notes.concat(f.notes), bad: bad, station: station, perFlight: perFlight };
-  }
-
   // planes with one end or no type filled in, in order, with what was assumed
   function finish(out) {
     var notes = [];
     var noType = 0, over = 0, nodep = 0;
     out = out.filter(function (s) {
-      if (s.r == null) { s.r = 1; noType++; }
+      var no = s.r == null, was = [over, nodep]; if (no) s.r = 1;
       if (s.a == null) { s.half = 1; if (s.d < 600) { s.a = Math.min(0, s.d - LEAD[s.r]); s.over = 1; over++; } else s.a = s.d - LEAD[s.r]; }
       if (s.d == null) { s.half = 1; if (s.a >= 1140) { s.d = DAY + 300; s.over = 1; over++; } else { s.d = s.a + LEAD[s.r]; nodep++; } }
-      return s.d > 0 && s.a < DAY;
+      if (!(s.d > 0 && s.a < DAY)) { over = was[0]; nodep = was[1]; return false; }
+      if (no) noType++;
+      return true;
     }).sort(function (x, y) { return x.a - y.a || x.d - y.d; });
     if (over) notes.push(over + ' plane' + (over > 1 ? 's have' : ' has') + ' only an arrival or only a departure here and ' + (over > 1 ? 'were' : 'was') + ' taken to spend the night here.');
     if (nodep) notes.push(nodep + ' arrival' + (nodep > 1 ? 's have' : ' has') + ' no departure we could match; each keeps its gate about ' + LEAD[1] + ' min.');
@@ -474,7 +296,8 @@
     return [HEAD.concat('why')].concat(rows).map(function (r) { return r.map(q).join(','); }).join('\r\n') + '\r\n';
   };
 
-  var api = { readText: readText, readXlsx: readXlsx, time: time, date: date, rank: rank, guess: guess, stays: stays, finish: finish, peak: peak, makeGates: makeGates, Plan: Plan, work: work, firstOpen: firstOpen, asGiven: asGiven,
-    later: later, lateOn: lateOn, hm: hm, dur: dur, odds: odds, pct: pct, name: name, goes: goes, SIZE: SIZE, FIELD: FIELD, HEAD: HEAD, STEPS: STEPS, DAY: DAY, PLAN: PLAN, LEAST: LEAST };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GDSandbox = api;
+  // the file reader (sandbox-read.js) adds readText, readBytes, guess, stays, time, date ... to this
+  var api = { clean: clean, flightNo: flightNo, MAX_ROWS: MAX_ROWS, LEAD: LEAD, TURN: TURN, rank: rank, finish: finish, peak: peak, makeGates: makeGates, Plan: Plan, work: work, firstOpen: firstOpen, asGiven: asGiven,
+    later: later, lateOn: lateOn, hm: hm, dur: dur, odds: odds, pct: pct, name: name, goes: goes, SIZE: SIZE, HEAD: HEAD, STEPS: STEPS, DAY: DAY, PLAN: PLAN, LEAST: LEAST };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; require('./sandbox-read.js')(api); } else root.GDSandbox = api;
 })(this);
