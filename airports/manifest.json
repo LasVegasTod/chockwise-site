@@ -27,7 +27,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"475edc4b2952\", \"gates\": 2, \"held\": {\"AA\": 1, \"UA\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ABQ": {
   "changed": "2026-12-23",
@@ -43,7 +43,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"eecd623bd917\", \"gates\": 22, \"held\": {\"AA\": 4, \"AS\": 1, \"DL\": 3, \"UA\": 5, \"WN\": 7}, \"low\": 2}",
   "top": "WN",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ACK": {
   "changed": "2026-12-23",
@@ -59,15 +59,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"64c526606bf1\", \"gates\": 1, \"held\": {\"9K\": 1}, \"low\": 0}",
   "top": "9K",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ACV": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 12,
   "gates": 2,
-  "hash": "e55e22eb28ae",
+  "hash": "25f47718823c",
   "name": "California Redwood Coast-Humboldt County, Arcata/Eureka",
   "published": "2026-11-08",
   "seats_day": 480,
@@ -75,7 +75,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"04f64490db92\", \"gates\": 2, \"held\": {\"UA\": 1}, \"low\": 0}",
   "top": "UA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AEX": {
   "changed": "2026-12-23",
@@ -91,7 +91,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"a0e7d5c4c192\", \"gates\": 4, \"held\": {\"AA\": 2, \"UA\": 1}, \"low\": 1}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AGP": {
   "changed": "2026-12-23",
@@ -107,15 +107,15 @@
   "sig": "{\"common\": 23, \"drawing\": \"4cdde535de53\", \"gates\": 30, \"held\": {\"FR\": 2}, \"low\": 5}",
   "top": "FR",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AGS": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 28,
   "gates": 6,
-  "hash": "875d1fa57af5",
+  "hash": "dd5444e22f85",
   "name": "Augusta Regional",
   "published": "2026-10-11",
   "seats_day": 1085,
@@ -123,15 +123,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"01b3ea140d45\", \"gates\": 6, \"held\": {\"AA\": 3, \"DL\": 2}, \"low\": 1}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AKL": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 482,
   "gates": 51,
-  "hash": "03678632bbc8",
+  "hash": "83f88e380caa",
   "name": "Auckland",
   "published": "2026-10-13",
   "seats_day": 30184,
@@ -139,15 +139,15 @@
   "sig": "{\"common\": 19, \"drawing\": \"b265e2c4b4c3\", \"gates\": 51, \"held\": {\"JQ\": 3, \"NZ\": 16, \"QF\": 1}, \"low\": 12}",
   "top": "NZ",
   "top_gates": 16,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ALB": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 83,
   "gates": 15,
-  "hash": "8ca4926c96df",
+  "hash": "a4260491d33c",
   "name": "Albany Intl",
   "published": "2026-10-07",
   "seats_day": 4721,
@@ -155,7 +155,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"b959bdbb206e\", \"gates\": 15, \"held\": {\"AA\": 3, \"B6\": 1, \"DL\": 3, \"G4\": 1, \"UA\": 4, \"WN\": 2}, \"low\": 0}",
   "top": "UA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AMA": {
   "changed": "2026-10-31",
@@ -185,7 +185,7 @@
   "sig": "{\"common\": 57, \"drawing\": \"c95bc3c5f29a\", \"gates\": 120, \"held\": {\"BA\": 1, \"KL\": 43, \"U2\": 13, \"UA\": 1}, \"low\": 5}",
   "top": "KL",
   "top_gates": 43,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ANC": {
   "changed": "2026-12-23",
@@ -201,7 +201,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"0eb31f139f55\", \"gates\": 26, \"held\": {\"AA\": 1, \"AS\": 12, \"DL\": 3, \"UA\": 1}, \"low\": 8}",
   "top": "AS",
   "top_gates": 12,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ARN": {
   "changed": "2026-12-23",
@@ -217,15 +217,15 @@
   "sig": "{\"common\": 25, \"drawing\": \"324c82e74c9c\", \"gates\": 65, \"held\": {\"AY\": 3, \"DY\": 2, \"FR\": 2, \"HP\": 1, \"JN\": 1, \"SK\": 15}, \"low\": 16}",
   "top": "SK",
   "top_gates": 15,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ASE": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 40,
   "gates": 7,
-  "hash": "e9e26abf18d6",
+  "hash": "5916d4e2594b",
   "name": "Aspen-Pitkin County",
   "published": "2026-10-09",
   "seats_day": 1464,
@@ -233,7 +233,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"9f1d74f07c82\", \"gates\": 7, \"held\": {\"AA\": 2, \"DL\": 1, \"UA\": 3}, \"low\": 1}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ATH": {
   "changed": "2026-12-23",
@@ -249,15 +249,15 @@
   "sig": "{\"common\": 31, \"drawing\": \"8a6b5abd4660\", \"gates\": 51, \"held\": {\"A3\": 8, \"DL\": 1, \"EK\": 1}, \"low\": 10}",
   "top": "A3",
   "top_gates": 8,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ATL": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 2129,
   "gates": 200,
-  "hash": "3ed837a6b445",
+  "hash": "370775e9ce84",
   "name": "Hartsfield-Jackson Intl, Atlanta",
   "published": "2026-10-05",
   "seats_day": 168369,
@@ -265,15 +265,15 @@
   "sig": "{\"common\": 10, \"drawing\": \"b98dfc8e31ad\", \"gates\": 200, \"held\": {\"AA\": 6, \"DL\": 149, \"F9\": 7, \"UA\": 4, \"WN\": 8}, \"low\": 16}",
   "top": "DL",
   "top_gates": 149,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ATW": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 41,
   "gates": 10,
-  "hash": "ed27d5bbab37",
+  "hash": "ea3ff06f56d3",
   "name": "Appleton Intl",
   "published": "2026-10-09",
   "seats_day": 1658,
@@ -281,7 +281,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"64f69509e194\", \"gates\": 10, \"held\": {\"AA\": 2, \"DL\": 2, \"G4\": 1, \"UA\": 2}, \"low\": 0}",
   "top": "DL",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AUH": {
   "changed": "2026-12-23",
@@ -297,7 +297,7 @@
   "sig": "{\"common\": 12, \"drawing\": \"1ab5ec76c570\", \"gates\": 71, \"held\": {\"EY\": 35}, \"low\": 24}",
   "top": "EY",
   "top_gates": 27,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AUS": {
   "changed": "2026-12-23",
@@ -313,15 +313,15 @@
   "sig": "{\"common\": 6, \"drawing\": \"5458c945807c\", \"gates\": 40, \"held\": {\"AA\": 4, \"AS\": 1, \"DL\": 9, \"UA\": 6, \"WN\": 10}, \"low\": 4}",
   "top": "WN",
   "top_gates": 10,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AVL": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 65,
   "gates": 12,
-  "hash": "226e1b51619e",
+  "hash": "376d68738e3d",
   "name": "Asheville Rgnl",
   "published": "2026-10-08",
   "seats_day": 3043,
@@ -329,15 +329,15 @@
   "sig": "{\"common\": 5, \"drawing\": \"e102e310f505\", \"gates\": 12, \"held\": {\"AA\": 2, \"DL\": 1, \"G4\": 1}, \"low\": 3}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AVP": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 19,
   "gates": 8,
-  "hash": "6adee8a376bf",
+  "hash": "63f2ea271c7f",
   "name": "Scranton Intl, Wilkes-Barre/Scranton",
   "published": "2026-10-19",
   "seats_day": 691,
@@ -345,15 +345,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"2e53bcdaa9ec\", \"gates\": 8, \"held\": {\"AA\": 2, \"MX\": 1, \"UA\": 2}, \"low\": 3}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "AZO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 11,
   "gates": 5,
-  "hash": "c38d6e22fcf6",
+  "hash": "2a47d79cdeec",
   "name": "Kalamazoo/Battle Creek Intl",
   "published": "2026-12-11",
   "seats_day": 381,
@@ -361,7 +361,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"a22a9d895c48\", \"gates\": 5, \"held\": {\"AA\": 1, \"DL\": 1}, \"low\": 3}",
   "top": "DL",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BCN": {
   "changed": "2026-12-23",
@@ -377,7 +377,7 @@
   "sig": "{\"common\": 56, \"drawing\": \"a5dcd67a5b5c\", \"gates\": 108, \"held\": {\"FR\": 4, \"IB\": 2, \"U2\": 4, \"VY\": 19}, \"low\": 23}",
   "top": "VY",
   "top_gates": 19,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BDL": {
   "changed": "2026-12-23",
@@ -393,7 +393,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"099c144bb95f\", \"gates\": 25, \"held\": {\"AA\": 5, \"B6\": 3, \"DL\": 4, \"MX\": 5, \"UA\": 3, \"WN\": 3}, \"low\": 0}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BER": {
   "changed": "2026-12-23",
@@ -409,15 +409,15 @@
   "sig": "{\"common\": 33, \"drawing\": \"8a00cb5af787\", \"gates\": 43, \"held\": {\"FR\": 1}, \"low\": 9}",
   "top": "FR",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BFL": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 21,
   "gates": 4,
-  "hash": "93a84a857b20",
+  "hash": "671bd0c4f97c",
   "name": "Meadows Fld, Bakersfield",
   "published": "2026-10-19",
   "seats_day": 839,
@@ -425,7 +425,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"0b4b8be25a4a\", \"gates\": 4, \"held\": {\"AA\": 2, \"UA\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BGR": {
   "changed": "2026-12-23",
@@ -441,15 +441,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"ac08be726be2\", \"gates\": 6, \"held\": {\"AA\": 2, \"DL\": 1, \"UA\": 1}, \"low\": 1}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BHM": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 105,
   "gates": 19,
-  "hash": "d741f60b1be4",
+  "hash": "61482902e910",
   "name": "Birmingham-Shuttlesworth Intl",
   "published": "2026-10-07",
   "seats_day": 5407,
@@ -457,7 +457,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"081e9b9ee89f\", \"gates\": 19, \"held\": {\"AA\": 8, \"DL\": 5, \"UA\": 3, \"WN\": 3}, \"low\": 0}",
   "top": "AA",
   "top_gates": 8,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BHX": {
   "changed": "2026-12-23",
@@ -473,7 +473,7 @@
   "sig": "{\"common\": 14, \"drawing\": \"e9b25ad349da\", \"gates\": 32, \"held\": {\"FR\": 2, \"LS\": 2, \"U2\": 2}, \"low\": 12}",
   "top": "FR",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BIL": {
   "changed": "2026-12-23",
@@ -489,7 +489,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"4c62fe8f5b2a\", \"gates\": 8, \"held\": {\"AA\": 1, \"AS\": 1, \"DL\": 2, \"UA\": 2}, \"low\": 1}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BIS": {
   "changed": "2026-12-23",
@@ -505,7 +505,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"6ad00c16812b\", \"gates\": 4, \"held\": {\"AA\": 1, \"DL\": 1, \"UA\": 1}, \"low\": 0}",
   "top": "DL",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BKK": {
   "changed": "2026-12-23",
@@ -521,7 +521,7 @@
   "sig": "{\"common\": 68, \"drawing\": \"e82527c8bec9\", \"gates\": 86, \"held\": {\"PG\": 2, \"TG\": 9}, \"low\": 7}",
   "top": "TG",
   "top_gates": 9,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BLI": {
   "changed": "2026-12-23",
@@ -537,15 +537,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"2904e78bc90d\", \"gates\": 5, \"held\": {\"AS\": 1, \"G4\": 1}, \"low\": 3}",
   "top": "AS",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BMI": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 14,
   "gates": 8,
-  "hash": "8b73bbbf3ad5",
+  "hash": "b3f5b2c405b3",
   "name": "Cent II Rgnl, Bloomington/Normal",
   "published": "2026-10-13",
   "seats_day": 463,
@@ -553,7 +553,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"f8e2b3e9a439\", \"gates\": 8, \"held\": {\"AA\": 2, \"DL\": 1}, \"low\": 4}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BNA": {
   "changed": "2026-12-23",
@@ -569,7 +569,7 @@
   "sig": "{\"common\": 7, \"drawing\": \"ea65b112be7c\", \"gates\": 62, \"held\": {\"AA\": 9, \"B6\": 1, \"DL\": 7, \"G4\": 2, \"UA\": 4, \"WN\": 23}, \"low\": 9}",
   "top": "WN",
   "top_gates": 23,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BNE": {
   "changed": "2026-12-23",
@@ -585,7 +585,7 @@
   "sig": "{\"common\": 28, \"drawing\": \"f83008466597\", \"gates\": 58, \"held\": {\"JQ\": 4, \"QF\": 11, \"QQ\": 1, \"VA\": 11}, \"low\": 3}",
   "top": "QF",
   "top_gates": 11,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BOI": {
   "changed": "2026-12-22",
@@ -601,7 +601,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"66fe72235a40\", \"gates\": 24, \"held\": {\"AA\": 2, \"AS\": 7, \"DL\": 3, \"UA\": 3, \"WN\": 3}, \"low\": 6}",
   "top": "AS",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BOM": {
   "changed": "2026-12-23",
@@ -617,15 +617,15 @@
   "sig": "{\"common\": 48, \"drawing\": \"54f4cfdd1f4a\", \"gates\": 66, \"held\": {\"6E\": 13}, \"low\": 5}",
   "top": "6E",
   "top_gates": 13,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BOS": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 998,
   "gates": 105,
-  "hash": "6e2e4c400abb",
+  "hash": "6be9f87146d3",
   "name": "Boston Logan Intl",
   "published": "2026-10-05",
   "seats_day": 67996,
@@ -633,15 +633,15 @@
   "sig": "{\"common\": 13, \"drawing\": \"ac56bbf1a74d\", \"gates\": 105, \"held\": {\"4B\": 1, \"9K\": 1, \"AA\": 16, \"AC\": 3, \"AS\": 2, \"B6\": 27, \"DL\": 22, \"PD\": 1, \"UA\": 9, \"WN\": 5}, \"low\": 5}",
   "top": "B6",
   "top_gates": 27,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BRO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 15,
   "gates": 4,
-  "hash": "8abdac90a286",
+  "hash": "5e5fef5721ad",
   "name": "Brownsville Intl",
   "published": "2026-10-10",
   "seats_day": 407,
@@ -649,7 +649,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"7cbfee9198d6\", \"gates\": 4, \"held\": {\"AA\": 1, \"UA\": 2}, \"low\": 1}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BRU": {
   "changed": "2026-12-23",
@@ -665,15 +665,15 @@
   "sig": "{\"common\": 18, \"drawing\": \"974a7b0ea435\", \"gates\": 57, \"held\": {\"FR\": 1, \"SN\": 25, \"UA\": 3}, \"low\": 10}",
   "top": "SN",
   "top_gates": 25,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BTR": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 37,
   "gates": 6,
-  "hash": "b797ec4f1c61",
+  "hash": "90fbab1691d8",
   "name": "Baton Rouge Metro",
   "published": "2026-10-09",
   "seats_day": 1396,
@@ -681,15 +681,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"b4bf19b16f03\", \"gates\": 6, \"held\": {\"AA\": 2, \"DL\": 2, \"UA\": 1}, \"low\": 1}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BTV": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 45,
   "gates": 11,
-  "hash": "56f0141417b8",
+  "hash": "8ce9693a12c1",
   "name": "Patrick Leahy Burlington Intl",
   "published": "2026-10-11",
   "seats_day": 2075,
@@ -697,15 +697,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"ce6d833ffee7\", \"gates\": 11, \"held\": {\"AA\": 4, \"DL\": 3, \"UA\": 3}, \"low\": 0}",
   "top": "AA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BUF": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 135,
   "gates": 24,
-  "hash": "3dda529f1f09",
+  "hash": "191b3bc3a6ee",
   "name": "Buffalo Niagara Intl",
   "published": "2026-10-07",
   "seats_day": 7923,
@@ -713,7 +713,7 @@
   "sig": "{\"common\": 4, \"drawing\": \"ff625818f3b9\", \"gates\": 24, \"held\": {\"AA\": 6, \"B6\": 3, \"DL\": 4, \"UA\": 3, \"WN\": 4}, \"low\": 0}",
   "top": "AA",
   "top_gates": 6,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BUR": {
   "changed": "2026-12-23",
@@ -729,15 +729,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"a0fc192ff25b\", \"gates\": 14, \"held\": {\"AA\": 1, \"AS\": 2, \"DL\": 1, \"UA\": 2, \"WN\": 6}, \"low\": 0}",
   "top": "WN",
   "top_gates": 6,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BWI": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 544,
   "gates": 77,
-  "hash": "d4cd0d878d4e",
+  "hash": "d8c68732c534",
   "name": "Baltimore/Washington Intl",
   "published": "2026-10-06",
   "seats_day": 43094,
@@ -745,15 +745,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"7125bbdd86a8\", \"gates\": 77, \"held\": {\"AA\": 4, \"AS\": 1, \"B6\": 2, \"BA\": 1, \"DL\": 6, \"F9\": 4, \"MX\": 1, \"UA\": 6, \"WN\": 38}, \"low\": 12}",
   "top": "WN",
   "top_gates": 38,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "BZN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 56,
   "gates": 12,
-  "hash": "b885f1a6fdca",
+  "hash": "49c1aa5b7a01",
   "name": "Bozeman Yellowstone Intl",
   "published": "2026-10-08",
   "seats_day": 3777,
@@ -761,15 +761,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"4d41781da8b4\", \"gates\": 12, \"held\": {\"AA\": 1, \"AS\": 1, \"DL\": 3, \"UA\": 2, \"WN\": 2}, \"low\": 2}",
   "top": "DL",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CAE": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 62,
   "gates": 10,
-  "hash": "594ebd88a4e8",
+  "hash": "d1b54be89976",
   "name": "Columbia Metro",
   "published": "2026-10-08",
   "seats_day": 2239,
@@ -777,7 +777,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"c00bc8b923e9\", \"gates\": 10, \"held\": {\"AA\": 5, \"DL\": 3, \"UA\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CAK": {
   "changed": "2026-12-23",
@@ -793,7 +793,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"a002953d0b07\", \"gates\": 9, \"held\": {\"AA\": 2, \"G4\": 1, \"MX\": 4, \"UA\": 2}, \"low\": 0}",
   "top": "MX",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CGK": {
   "changed": "2026-12-23",
@@ -809,15 +809,15 @@
   "sig": "{\"common\": 25, \"drawing\": \"a263327dfc12\", \"gates\": 78, \"held\": {\"GA\": 13, \"ID\": 7, \"IN\": 1, \"IP\": 5, \"IU\": 5, \"JT\": 4, \"QG\": 7}, \"low\": 11}",
   "top": "GA",
   "top_gates": 13,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CHA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 59,
   "gates": 8,
-  "hash": "4ee942e62934",
+  "hash": "ad485f164933",
   "name": "Lovell Fld, Chattanooga",
   "published": "2026-10-08",
   "seats_day": 2151,
@@ -825,15 +825,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"44f5194897a5\", \"gates\": 8, \"held\": {\"AA\": 2, \"DL\": 3, \"UA\": 1}, \"low\": 0}",
   "top": "DL",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CHO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 44,
   "gates": 7,
-  "hash": "3202a8215f9e",
+  "hash": "a87c8ac6cc8a",
   "name": "Charlottesville-Albemarle",
   "published": "2026-10-09",
   "seats_day": 1404,
@@ -841,7 +841,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"42f41494f169\", \"gates\": 7, \"held\": {\"AA\": 3, \"DL\": 2, \"UA\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CHS": {
   "changed": "2026-12-23",
@@ -857,15 +857,15 @@
   "sig": "{\"common\": 5, \"drawing\": \"8cb510e9e981\", \"gates\": 18, \"held\": {\"AA\": 4, \"DL\": 3, \"MX\": 2, \"UA\": 2, \"WN\": 1}, \"low\": 1}",
   "top": "AA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CID": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 52,
   "gates": 13,
-  "hash": "dfcbefccfef8",
+  "hash": "30ec744327ca",
   "name": "The Eastern Iowa, Cedar Rapids",
   "published": "2026-10-08",
   "seats_day": 2305,
@@ -873,7 +873,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"d69a5eec7ab9\", \"gates\": 13, \"held\": {\"AA\": 4, \"DL\": 2, \"UA\": 5}, \"low\": 1}",
   "top": "UA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CJU": {
   "changed": "2026-12-23",
@@ -889,15 +889,15 @@
   "sig": "{\"common\": 20, \"drawing\": \"ed0830b99854\", \"gates\": 24, \"held\": {\"7C\": 1, \"HO\": 1, \"LJ\": 1, \"ZE\": 1}, \"low\": 0}",
   "top": "7C",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CLE": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 265,
   "gates": 49,
-  "hash": "535f7980a40c",
+  "hash": "3042b6b86258",
   "name": "Cleveland-Hopkins Intl",
   "published": "2026-10-07",
   "seats_day": 17563,
@@ -905,15 +905,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"7078191962b1\", \"gates\": 49, \"held\": {\"AA\": 9, \"AS\": 1, \"B6\": 3, \"DL\": 6, \"F9\": 6, \"UA\": 11, \"WN\": 4}, \"low\": 6}",
   "top": "UA",
   "top_gates": 11,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CLT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1379,
   "gates": 122,
-  "hash": "a098bccadc10",
+  "hash": "a7e0327b379c",
   "name": "Charlotte/Douglas Intl",
   "published": "2026-10-06",
   "seats_day": 80669,
@@ -921,15 +921,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"4ebe41a6f381\", \"gates\": 122, \"held\": {\"AA\": 100, \"B6\": 1, \"DL\": 7, \"F9\": 2, \"UA\": 5, \"WN\": 3}, \"low\": 1}",
   "top": "AA",
   "top_gates": 100,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CMH": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 240,
   "gates": 34,
-  "hash": "5467d2d61fd3",
+  "hash": "dada297e7dce",
   "name": "John Glenn Columbus Intl Airport",
   "published": "2026-10-07",
   "seats_day": 14391,
@@ -937,15 +937,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"5cad8d72ff03\", \"gates\": 34, \"held\": {\"AA\": 10, \"AS\": 1, \"DL\": 6, \"F9\": 1, \"UA\": 6, \"WN\": 5}, \"low\": 4}",
   "top": "AA",
   "top_gates": 10,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "COS": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 68,
   "gates": 16,
-  "hash": "71ff361d12fe",
+  "hash": "f5359badb398",
   "name": "Colorado Sprgs Muni, Colorado Springs",
   "published": "2026-10-06",
   "seats_day": 3465,
@@ -953,15 +953,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"088f9ea0710f\", \"gates\": 16, \"held\": {\"AA\": 2, \"DL\": 1, \"UA\": 4, \"WN\": 4}, \"low\": 5}",
   "top": "WN",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "COU": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 21,
   "gates": 4,
-  "hash": "4459c8468f50",
+  "hash": "28f0696aa5d7",
   "name": "Columbia Rgnl",
   "published": "2026-10-10",
   "seats_day": 721,
@@ -969,7 +969,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"ae7eb28eb2a2\", \"gates\": 4, \"held\": {\"AA\": 1, \"UA\": 2}, \"low\": 0}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CPH": {
   "changed": "2026-12-23",
@@ -985,15 +985,15 @@
   "sig": "{\"common\": 31, \"drawing\": \"67aedd51288c\", \"gates\": 89, \"held\": {\"BA\": 1, \"FR\": 2, \"SK\": 25}, \"low\": 30}",
   "top": "SK",
   "top_gates": 25,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CPR": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 14,
   "gates": 3,
-  "hash": "11463a01b621",
+  "hash": "8be228675342",
   "name": "Casper/Natrona County Intl",
   "published": "2026-10-10",
   "seats_day": 362,
@@ -1001,15 +1001,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"beae06455231\", \"gates\": 3, \"held\": {\"UA\": 3}, \"low\": 0}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CRP": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 28,
   "gates": 5,
-  "hash": "672d68a6cb04",
+  "hash": "db38ecaec0fc",
   "name": "Corpus Christi Intl",
   "published": "2026-10-14",
   "seats_day": 914,
@@ -1017,15 +1017,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"fa163aee07ee\", \"gates\": 5, \"held\": {\"AA\": 1, \"UA\": 2}, \"low\": 2}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CRW": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 20,
   "gates": 11,
-  "hash": "86d2c00e1336",
+  "hash": "242cd4bc0b87",
   "name": "West Virginia Intl Yeager, Charleston",
   "published": "2026-10-13",
   "seats_day": 743,
@@ -1033,7 +1033,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"e828f38a0024\", \"gates\": 11, \"held\": {\"AA\": 2, \"DL\": 1, \"MX\": 1, \"UA\": 1}, \"low\": 6}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CTS": {
   "changed": "2026-12-23",
@@ -1049,15 +1049,15 @@
   "sig": "{\"common\": 16, \"drawing\": \"f1ca7aa22b8b\", \"gates\": 27, \"held\": {\"BC\": 1, \"JL\": 4, \"NH\": 5}, \"low\": 1}",
   "top": "NH",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "CVG": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 330,
   "gates": 49,
-  "hash": "34bae0094916",
+  "hash": "2c59481babbc",
   "name": "Cincinnati/Northern Kentucky International Airport, Hebron",
   "published": "2026-10-07",
   "seats_day": 14694,
@@ -1065,15 +1065,15 @@
   "sig": "{\"common\": 4, \"drawing\": \"95472548b0cb\", \"gates\": 49, \"held\": {\"AA\": 10, \"AS\": 1, \"DL\": 15, \"F9\": 3, \"G4\": 4, \"UA\": 9, \"WN\": 2}, \"low\": 1}",
   "top": "DL",
   "top_gates": 15,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DAB": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 16,
   "gates": 6,
-  "hash": "6c455c802e7d",
+  "hash": "bc2e96ae7dad",
   "name": "Daytona Beach Intl",
   "published": "2026-10-19",
   "seats_day": 979,
@@ -1081,7 +1081,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"ba71323e885c\", \"gates\": 6, \"held\": {\"AA\": 1, \"DL\": 2, \"MX\": 1}, \"low\": 2}",
   "top": "DL",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DAL": {
   "changed": "2026-12-23",
@@ -1097,15 +1097,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"506fa8286bf3\", \"gates\": 20, \"held\": {\"DL\": 1, \"WN\": 19}, \"low\": 0}",
   "top": "WN",
   "top_gates": 19,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DAY": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 52,
   "gates": 24,
-  "hash": "8be7065440ad",
+  "hash": "cbd14b1e247f",
   "name": "James M Cox Dayton Intl",
   "published": "2026-10-13",
   "seats_day": 2034,
@@ -1113,7 +1113,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"13253f47a1dc\", \"gates\": 24, \"held\": {\"AA\": 6, \"DL\": 1, \"G4\": 1, \"MX\": 1, \"UA\": 5}, \"low\": 10}",
   "top": "AA",
   "top_gates": 6,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DCA": {
   "changed": "2026-12-22",
@@ -1129,15 +1129,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"5021c6ae7e97\", \"gates\": 61, \"held\": {\"AA\": 36, \"AC\": 1, \"AS\": 1, \"B6\": 3, \"DL\": 7, \"F9\": 1, \"UA\": 4, \"WN\": 7}, \"low\": 1}",
   "top": "AA",
   "top_gates": 36,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DEN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1824,
   "gates": 171,
-  "hash": "40e64904ca91",
+  "hash": "6e609be561bf",
   "name": "Denver Intl",
   "published": "2026-10-05",
   "seats_day": 132868,
@@ -1145,15 +1145,15 @@
   "sig": "{\"common\": 7, \"drawing\": \"8152ee168c19\", \"gates\": 171, \"held\": {\"AA\": 5, \"AS\": 2, \"DL\": 6, \"F9\": 14, \"LF\": 1, \"UA\": 87, \"WN\": 40}, \"low\": 9}",
   "top": "UA",
   "top_gates": 87,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DFW": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 2013,
   "gates": 175,
-  "hash": "c50037a217e3",
+  "hash": "f7ab10c99dd6",
   "name": "Dallas-Fort Worth Intl",
   "published": "2026-10-06",
   "seats_day": 134734,
@@ -1161,7 +1161,7 @@
   "sig": "{\"common\": 11, \"drawing\": \"13feeceac384\", \"gates\": 175, \"held\": {\"AA\": 125, \"AS\": 1, \"DL\": 5, \"F9\": 4, \"LF\": 1, \"UA\": 6}, \"low\": 22}",
   "top": "AA",
   "top_gates": 125,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DJT": {
   "changed": "2026-12-23",
@@ -1177,15 +1177,15 @@
   "sig": "{\"common\": 5, \"drawing\": \"1cfe580aaee3\", \"gates\": 28, \"held\": {\"AA\": 3, \"B6\": 6, \"DL\": 5, \"MX\": 1, \"UA\": 3, \"WN\": 2}, \"low\": 3}",
   "top": "B6",
   "top_gates": 6,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DLH": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 16,
   "gates": 4,
-  "hash": "c7185813ee30",
+  "hash": "b804575a47f1",
   "name": "Duluth Intl",
   "published": "2026-10-19",
   "seats_day": 494,
@@ -1193,7 +1193,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"928ff4dcc35b\", \"gates\": 4, \"held\": {\"DL\": 2, \"UA\": 2}, \"low\": 0}",
   "top": "DL",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DMK": {
   "changed": "2026-12-23",
@@ -1209,7 +1209,7 @@
   "sig": "{\"common\": 19, \"drawing\": \"431e32df791f\", \"gates\": 28, \"held\": {\"FD\": 8}, \"low\": 1}",
   "top": "FD",
   "top_gates": 8,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DOH": {
   "changed": "2026-12-23",
@@ -1225,7 +1225,7 @@
   "sig": "{\"common\": 18, \"drawing\": \"13f97fa90c3f\", \"gates\": 63, \"held\": {\"QR\": 42}, \"low\": 3}",
   "top": "QR",
   "top_gates": 42,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DPS": {
   "changed": "2026-12-23",
@@ -1241,15 +1241,15 @@
   "sig": "{\"common\": 15, \"drawing\": \"2471959a58d5\", \"gates\": 15, \"held\": {}, \"low\": 0}",
   "top": "JQ",
   "top_gates": 0,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DRO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 23,
   "gates": 5,
-  "hash": "2990185e3bb9",
+  "hash": "797ac56a7c87",
   "name": "Durango-La Plata County",
   "published": "2026-10-10",
   "seats_day": 935,
@@ -1257,15 +1257,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"0b00ec75f940\", \"gates\": 5, \"held\": {\"AA\": 1, \"UA\": 3}, \"low\": 1}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DSM": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 92,
   "gates": 13,
-  "hash": "be8fc9c33db2",
+  "hash": "5f02375de90b",
   "name": "Des Moines Intl",
   "published": "2026-10-11",
   "seats_day": 4905,
@@ -1273,15 +1273,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"8f645e0a31ac\", \"gates\": 13, \"held\": {\"AA\": 3, \"DL\": 2, \"G4\": 2, \"UA\": 3, \"WN\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DTW": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 827,
   "gates": 133,
-  "hash": "dc247f183cfe",
+  "hash": "59f0503c00d8",
   "name": "Detroit Metro Wayne Co",
   "published": "2026-10-06",
   "seats_day": 52472,
@@ -1289,7 +1289,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"bfb36f0a4a83\", \"gates\": 133, \"held\": {\"AA\": 9, \"AC\": 1, \"AS\": 1, \"B6\": 2, \"DL\": 83, \"F9\": 3, \"UA\": 8, \"WN\": 3}, \"low\": 20}",
   "top": "DL",
   "top_gates": 83,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DUB": {
   "changed": "2026-12-23",
@@ -1305,7 +1305,7 @@
   "sig": "{\"common\": 17, \"drawing\": \"d6270491a1d4\", \"gates\": 76, \"held\": {\"EA\": 5, \"EI\": 21, \"FR\": 17}, \"low\": 16}",
   "top": "EI",
   "top_gates": 21,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "DXB": {
   "changed": "2026-12-23",
@@ -1321,7 +1321,7 @@
   "sig": "{\"common\": 29, \"drawing\": \"5131aa1f66c3\", \"gates\": 117, \"held\": {\"EK\": 68, \"FZ\": 12, \"IX\": 1}, \"low\": 7}",
   "top": "EK",
   "top_gates": 68,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ECP": {
   "changed": "2026-12-23",
@@ -1337,7 +1337,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"f6401552755f\", \"gates\": 7, \"held\": {\"AA\": 2, \"DL\": 2, \"UA\": 1, \"WN\": 2}, \"low\": 0}",
   "top": "WN",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ELP": {
   "changed": "2026-12-23",
@@ -1353,7 +1353,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"b7094bbe303d\", \"gates\": 15, \"held\": {\"AA\": 4, \"DL\": 1, \"F9\": 1, \"UA\": 4, \"WN\": 4}, \"low\": 0}",
   "top": "WN",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "EUG": {
   "changed": "2026-12-23",
@@ -1369,15 +1369,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"9c7cdfced3cb\", \"gates\": 9, \"held\": {\"AA\": 1, \"AS\": 1, \"DL\": 3, \"UA\": 2, \"WN\": 1}, \"low\": 0}",
   "top": "DL",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "EVV": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 21,
   "gates": 5,
-  "hash": "b9a6fc6694a0",
+  "hash": "f06c67cd53b4",
   "name": "Evansville Rgnl",
   "published": "2026-10-13",
   "seats_day": 691,
@@ -1385,15 +1385,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"181dc5971057\", \"gates\": 5, \"held\": {\"AA\": 3, \"DL\": 1, \"G4\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "EWN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 11,
   "gates": 3,
-  "hash": "98d626b5fdb0",
+  "hash": "171c3a6c12a0",
   "name": "Coastal Carolina Rgnl, New Bern",
   "published": "2026-10-21",
   "seats_day": 277,
@@ -1401,15 +1401,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"b6d1057b8d5e\", \"gates\": 3, \"held\": {\"AA\": 1, \"MX\": 1}, \"low\": 1}",
   "top": "AA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "EWR": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1017,
   "gates": 104,
-  "hash": "6970348d250f",
+  "hash": "48dd2c4884fe",
   "name": "Newark Liberty Intl",
   "published": "2026-10-06",
   "seats_day": 75911,
@@ -1417,15 +1417,15 @@
   "sig": "{\"common\": 7, \"drawing\": \"22e7c26bc00b\", \"gates\": 104, \"held\": {\"AA\": 3, \"AS\": 3, \"B6\": 2, \"DL\": 2, \"G4\": 2, \"UA\": 78}, \"low\": 7}",
   "top": "UA",
   "top_gates": 78,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "EYW": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 48,
   "gates": 8,
-  "hash": "c7f92bef92fb",
+  "hash": "18338d3e3d96",
   "name": "Key West Intl",
   "published": "2026-10-14",
   "seats_day": 2046,
@@ -1433,7 +1433,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"ddee4ef3628c\", \"gates\": 8, \"held\": {\"AA\": 3, \"DL\": 1, \"UA\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FAI": {
   "changed": "2026-12-23",
@@ -1449,7 +1449,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"cd0b07107c33\", \"gates\": 6, \"held\": {\"AS\": 3, \"DL\": 1}, \"low\": 2}",
   "top": "AS",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FAR": {
   "changed": "2026-12-23",
@@ -1465,15 +1465,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"5c9ccc57cfaa\", \"gates\": 5, \"held\": {\"AA\": 1, \"DL\": 1, \"UA\": 2}, \"low\": 0}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FAT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 71,
   "gates": 14,
-  "hash": "8e65d63142b4",
+  "hash": "1dbc8901a0f2",
   "name": "Fresno Yosemite Intl",
   "published": "2026-10-08",
   "seats_day": 4152,
@@ -1481,15 +1481,15 @@
   "sig": "{\"common\": 6, \"drawing\": \"80c27e5e5661\", \"gates\": 14, \"held\": {\"AA\": 1, \"AS\": 1, \"UA\": 3, \"WN\": 1}, \"low\": 2}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FAY": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 17,
   "gates": 3,
-  "hash": "cb64402ed4f5",
+  "hash": "2ceec11f22e9",
   "name": "Fayetteville Rgnl",
   "published": "2026-10-11",
   "seats_day": 511,
@@ -1497,15 +1497,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"fbfdb24a38db\", \"gates\": 3, \"held\": {\"AA\": 2, \"DL\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FCA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 21,
   "gates": 7,
-  "hash": "57a5cd498a9d",
+  "hash": "7fd06cdbe3c8",
   "name": "Glacier Park Intl, Kalispell",
   "published": "2026-10-09",
   "seats_day": 1107,
@@ -1513,15 +1513,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"29012b7d436f\", \"gates\": 7, \"held\": {\"AS\": 2, \"DL\": 1, \"UA\": 2}, \"low\": 1}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FLL": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 727,
   "gates": 67,
-  "hash": "cd71605c996c",
+  "hash": "d8f6f63b0772",
   "name": "Fort Lauderdale Intl",
   "published": "2026-10-06",
   "seats_day": 59434,
@@ -1529,7 +1529,7 @@
   "sig": "{\"common\": 10, \"drawing\": \"d0b085ad04a6\", \"gates\": 67, \"held\": {\"AA\": 5, \"B6\": 24, \"DL\": 8, \"F9\": 3, \"G4\": 3, \"MX\": 1, \"UA\": 6, \"WN\": 6}, \"low\": 1}",
   "top": "B6",
   "top_gates": 24,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FRA": {
   "changed": "2026-12-23",
@@ -1545,7 +1545,7 @@
   "sig": "{\"common\": 42, \"drawing\": \"df47f4cafb18\", \"gates\": 117, \"held\": {\"4Y\": 4, \"AA\": 2, \"DE\": 2, \"DL\": 3, \"EI\": 1, \"LH\": 23, \"UA\": 15, \"YW\": 1}, \"low\": 24}",
   "top": "LH",
   "top_gates": 23,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FSD": {
   "changed": "2026-12-23",
@@ -1561,7 +1561,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"fa358f843437\", \"gates\": 7, \"held\": {\"AA\": 1, \"DL\": 1, \"UA\": 2}, \"low\": 1}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FUK": {
   "changed": "2026-12-23",
@@ -1577,7 +1577,7 @@
   "sig": "{\"common\": 31, \"drawing\": \"6c42054f4d9f\", \"gates\": 35, \"held\": {\"JL\": 1, \"NH\": 2}, \"low\": 1}",
   "top": "NH",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "FWA": {
   "changed": "2026-12-23",
@@ -1593,7 +1593,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"2361fbe3d97d\", \"gates\": 9, \"held\": {\"AA\": 3, \"DL\": 2, \"UA\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GEG": {
   "changed": "2026-12-23",
@@ -1609,15 +1609,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"83100e72a48e\", \"gates\": 21, \"held\": {\"AA\": 2, \"AS\": 6, \"DL\": 5, \"UA\": 2, \"WN\": 4}, \"low\": 1}",
   "top": "AS",
   "top_gates": 6,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GJT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 26,
   "gates": 6,
-  "hash": "98f08425ed54",
+  "hash": "f3983ed917ac",
   "name": "Grand Junction Rgnl",
   "published": "2026-10-10",
   "seats_day": 956,
@@ -1625,15 +1625,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"30068ac94397\", \"gates\": 6, \"held\": {\"AA\": 1, \"UA\": 2}, \"low\": 2}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GNV": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 26,
   "gates": 5,
-  "hash": "5e4b822df016",
+  "hash": "9e5b9e6d61cb",
   "name": "Gainesville Rgnl",
   "published": "2026-10-13",
   "seats_day": 973,
@@ -1641,15 +1641,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"7d1183b3bc65\", \"gates\": 5, \"held\": {\"AA\": 3, \"DL\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GPT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 26,
   "gates": 7,
-  "hash": "6151562e7b3f",
+  "hash": "59b8c9ae6ac6",
   "name": "Gulfport-Biloxi Intl",
   "published": "2026-10-14",
   "seats_day": 922,
@@ -1657,15 +1657,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"8300a1b20ee4\", \"gates\": 7, \"held\": {\"AA\": 2, \"DL\": 1, \"UA\": 1}, \"low\": 3}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GRB": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 35,
   "gates": 14,
-  "hash": "c94cd26afdfd",
+  "hash": "7aec673dd5a4",
   "name": "Green Bay/Austin Straubel Intl",
   "published": "2026-10-13",
   "seats_day": 1294,
@@ -1673,15 +1673,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"8e3ef3c61860\", \"gates\": 14, \"held\": {\"AA\": 1, \"DL\": 5, \"UA\": 3}, \"low\": 5}",
   "top": "DL",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GRK": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 12,
   "gates": 5,
-  "hash": "b16a83a77f0f",
+  "hash": "cbd2cd9870ce",
   "name": "Robert Gray Aaf, Fort Hood (Killeen)",
   "published": "2026-10-20",
   "seats_day": 393,
@@ -1689,15 +1689,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"d818dfddfde9\", \"gates\": 5, \"held\": {\"AA\": 2}, \"low\": 3}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GRR": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 106,
   "gates": 23,
-  "hash": "735191981fc3",
+  "hash": "415d98ff892a",
   "name": "Gerald R Ford Intl, Grand Rapids",
   "published": "2026-10-07",
   "seats_day": 6097,
@@ -1705,15 +1705,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"fbe2b3b9130f\", \"gates\": 23, \"held\": {\"AA\": 6, \"DL\": 5, \"F9\": 1, \"G4\": 3, \"UA\": 4, \"WN\": 2}, \"low\": 2}",
   "top": "AA",
   "top_gates": 6,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GSO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 86,
   "gates": 24,
-  "hash": "87a83400a30c",
+  "hash": "0ed557a203fd",
   "name": "Piedmont Triad Intl, Greensboro",
   "published": "2026-10-08",
   "seats_day": 3374,
@@ -1721,15 +1721,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"f291bdbc7d71\", \"gates\": 24, \"held\": {\"AA\": 7, \"DL\": 4, \"MX\": 1, \"UA\": 4}, \"low\": 8}",
   "top": "AA",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GSP": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 104,
   "gates": 15,
-  "hash": "7f8fbdda0c9f",
+  "hash": "5468b2cc98ee",
   "name": "Greenville/Spartanburg Intl, Greer",
   "published": "2026-10-09",
   "seats_day": 4682,
@@ -1737,15 +1737,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"752360389149\", \"gates\": 15, \"held\": {\"AA\": 5, \"DL\": 4, \"UA\": 4, \"WN\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GTF": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 12,
   "gates": 5,
-  "hash": "b2dde8dea580",
+  "hash": "d935210d1662",
   "name": "Great Falls Intl",
   "published": "2026-10-21",
   "seats_day": 576,
@@ -1753,7 +1753,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"ccd371b45acf\", \"gates\": 5, \"held\": {\"AS\": 1, \"DL\": 1, \"G4\": 1, \"UA\": 1}, \"low\": 1}",
   "top": "UA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "GVA": {
   "changed": "2026-12-23",
@@ -1769,7 +1769,7 @@
   "sig": "{\"common\": 26, \"drawing\": \"4f45ffeb302e\", \"gates\": 32, \"held\": {\"U2\": 6}, \"low\": 0}",
   "top": "U2",
   "top_gates": 6,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HEL": {
   "changed": "2026-12-23",
@@ -1785,7 +1785,7 @@
   "sig": "{\"common\": 12, \"drawing\": \"c4cd7a47398a\", \"gates\": 55, \"held\": {\"AY\": 32}, \"low\": 11}",
   "top": "AY",
   "top_gates": 32,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HKG": {
   "changed": "2026-12-23",
@@ -1801,7 +1801,7 @@
   "sig": "{\"common\": 67, \"drawing\": \"b5253ac848e9\", \"gates\": 91, \"held\": {\"CX\": 19, \"HX\": 2, \"UO\": 2}, \"low\": 1}",
   "top": "CX",
   "top_gates": 19,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HKT": {
   "changed": "2026-12-23",
@@ -1817,7 +1817,7 @@
   "sig": "{\"common\": 10, \"drawing\": \"0da2b90840ab\", \"gates\": 11, \"held\": {}, \"low\": 1}",
   "top": "FD",
   "top_gates": 0,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HND": {
   "changed": "2026-12-23",
@@ -1833,7 +1833,7 @@
   "sig": "{\"common\": 12, \"drawing\": \"12a62175b890\", \"gates\": 108, \"held\": {\"AA\": 5, \"BC\": 5, \"DL\": 4, \"JL\": 25, \"NH\": 33, \"UA\": 4}, \"low\": 20}",
   "top": "NH",
   "top_gates": 33,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HNL": {
   "changed": "2026-12-23",
@@ -1849,7 +1849,7 @@
   "sig": "{\"common\": 9, \"drawing\": \"12fa2a28423e\", \"gates\": 58, \"held\": {\"AA\": 3, \"AS\": 26, \"DL\": 2, \"UA\": 4, \"WN\": 6}, \"low\": 8}",
   "top": "AS",
   "top_gates": 26,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HOU": {
   "changed": "2026-12-23",
@@ -1865,7 +1865,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"02f6a004fe71\", \"gates\": 30, \"held\": {\"AA\": 2, \"DL\": 2, \"WN\": 23}, \"low\": 3}",
   "top": "WN",
   "top_gates": 23,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HPN": {
   "changed": "2026-12-23",
@@ -1881,7 +1881,7 @@
   "sig": "{\"common\": 6, \"drawing\": \"a8017731078e\", \"gates\": 6, \"held\": {}, \"low\": 0}",
   "top": "B6",
   "top_gates": 0,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HRL": {
   "changed": "2026-10-31",
@@ -1898,12 +1898,12 @@
   "updated": "2026-11-01"
  },
  "HSV": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 75,
   "gates": 14,
-  "hash": "05eabde38b0d",
+  "hash": "9e2316075f8b",
   "name": "Huntsville Intl",
   "published": "2026-10-08",
   "seats_day": 2951,
@@ -1911,7 +1911,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"6efb7be2f119\", \"gates\": 14, \"held\": {\"AA\": 4, \"DL\": 4, \"UA\": 3}, \"low\": 2}",
   "top": "DL",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "HVN": {
   "changed": "2026-11-01",
@@ -1928,12 +1928,12 @@
   "updated": "2026-11-02"
  },
  "IAD": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 676,
   "gates": 132,
-  "hash": "3d93e47172da",
+  "hash": "385b9b6f09a7",
   "name": "Washington Dulles Intl",
   "published": "2026-10-06",
   "seats_day": 44026,
@@ -1941,15 +1941,15 @@
   "sig": "{\"common\": 17, \"drawing\": \"b2c9352f473e\", \"gates\": 132, \"held\": {\"AA\": 2, \"AC\": 1, \"AS\": 2, \"BA\": 1, \"CA\": 1, \"DL\": 4, \"EI\": 1, \"ET\": 1, \"F9\": 1, \"LX\": 1, \"OS\": 1, \"UA\": 94}, \"low\": 5}",
   "top": "UA",
   "top_gates": 94,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "IAH": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1223,
   "gates": 166,
-  "hash": "942dda522b54",
+  "hash": "74868ac0d367",
   "name": "Houston Bush Int'ctl",
   "published": "2026-10-06",
   "seats_day": 80282,
@@ -1957,7 +1957,7 @@
   "sig": "{\"common\": 10, \"drawing\": \"7f914abee9c7\", \"gates\": 166, \"held\": {\"AA\": 5, \"AC\": 1, \"AM\": 1, \"AS\": 1, \"B6\": 2, \"DL\": 5, \"F9\": 4, \"QR\": 1, \"UA\": 105}, \"low\": 31}",
   "top": "UA",
   "top_gates": 105,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ICN": {
   "changed": "2026-12-23",
@@ -1973,15 +1973,15 @@
   "sig": "{\"common\": 106, \"drawing\": \"151d8eeba487\", \"gates\": 151, \"held\": {\"7C\": 4, \"KE\": 23, \"LJ\": 4, \"RS\": 1}, \"low\": 13}",
   "top": "KE",
   "top_gates": 23,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ICT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 71,
   "gates": 11,
-  "hash": "547d34207dd3",
+  "hash": "fdc667cdbda0",
   "name": "Wichita Eisenhower",
   "published": "2026-10-08",
   "seats_day": 3081,
@@ -1989,15 +1989,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"c30b8b2fe86b\", \"gates\": 11, \"held\": {\"AA\": 3, \"DL\": 2, \"UA\": 3, \"WN\": 2}, \"low\": 0}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "IDA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 27,
   "gates": 6,
-  "hash": "14244e069d5e",
+  "hash": "a5614c63396f",
   "name": "Idaho Falls Rgnl",
   "published": "2026-10-11",
   "seats_day": 1086,
@@ -2005,15 +2005,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"f83836f2f8d7\", \"gates\": 6, \"held\": {\"AA\": 2, \"AS\": 1, \"G4\": 1, \"UA\": 1}, \"low\": 1}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ILM": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 54,
   "gates": 9,
-  "hash": "50c640368fad",
+  "hash": "de55272a7fe2",
   "name": "Wilmington Intl",
   "published": "2026-10-08",
   "seats_day": 2191,
@@ -2021,7 +2021,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"03afd823ee8e\", \"gates\": 9, \"held\": {\"AA\": 5, \"DL\": 1, \"MX\": 1, \"UA\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "IND": {
   "changed": "2026-12-23",
@@ -2037,7 +2037,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"6ee74d776b9a\", \"gates\": 40, \"held\": {\"AA\": 9, \"AS\": 1, \"B6\": 1, \"DL\": 9, \"F9\": 1, \"G4\": 2, \"UA\": 6, \"WN\": 7}, \"low\": 1}",
   "top": "AA",
   "top_gates": 9,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ISP": {
   "changed": "2026-12-23",
@@ -2053,7 +2053,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"c64cba9a4555\", \"gates\": 11, \"held\": {\"B6\": 1, \"MX\": 1, \"WN\": 4}, \"low\": 3}",
   "top": "WN",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "IST": {
   "changed": "2026-12-23",
@@ -2069,7 +2069,7 @@
   "sig": "{\"common\": 28, \"drawing\": \"1d3e2f3ea6b2\", \"gates\": 115, \"held\": {\"TK\": 85}, \"low\": 2}",
   "top": "TK",
   "top_gates": 85,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ITO": {
   "changed": "2026-12-22",
@@ -2085,15 +2085,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"cd46f0796008\", \"gates\": 7, \"held\": {\"AS\": 2, \"WN\": 2}, \"low\": 3}",
   "top": "AS",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "JAC": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 24,
   "gates": 10,
-  "hash": "a2aa6882b9c8",
+  "hash": "df23ef39690e",
   "name": "Jackson Hole",
   "published": "2026-10-09",
   "seats_day": 1350,
@@ -2101,15 +2101,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"d79a40507bca\", \"gates\": 10, \"held\": {\"AA\": 2, \"DL\": 1, \"UA\": 5}, \"low\": 0}",
   "top": "UA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "JAN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 43,
   "gates": 8,
-  "hash": "5827498007d4",
+  "hash": "d7a9dcb58bdd",
   "name": "Jackson-Medgar Wiley Evers Intl",
   "published": "2026-10-08",
   "seats_day": 1619,
@@ -2117,7 +2117,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"4ddbe3d0ed48\", \"gates\": 8, \"held\": {\"AA\": 2, \"DL\": 2, \"UA\": 1, \"WN\": 1}, \"low\": 2}",
   "top": "DL",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "JAX": {
   "changed": "2026-12-23",
@@ -2133,15 +2133,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"24daa3e6c803\", \"gates\": 20, \"held\": {\"AA\": 5, \"B6\": 2, \"DL\": 4, \"UA\": 3, \"WN\": 3}, \"low\": 0}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "JFK": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1113,
   "gates": 120,
-  "hash": "6ea32720de6d",
+  "hash": "da6d545fa765",
   "name": "John F Kennedy Intl, New York",
   "published": "2026-10-06",
   "seats_day": 93137,
@@ -2149,7 +2149,7 @@
   "sig": "{\"common\": 20, \"drawing\": \"2a56b0c431f3\", \"gates\": 120, \"held\": {\"AA\": 14, \"AS\": 2, \"B6\": 29, \"BA\": 1, \"CM\": 1, \"DL\": 38, \"VS\": 1}, \"low\": 14}",
   "top": "DL",
   "top_gates": 38,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "JNB": {
   "changed": "2026-12-23",
@@ -2165,7 +2165,7 @@
   "sig": "{\"common\": 9, \"drawing\": \"a98ccdc3f9d8\", \"gates\": 27, \"held\": {\"FA\": 5, \"SA\": 3, \"UA\": 1}, \"low\": 9}",
   "top": "UA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "KIX": {
   "changed": "2026-12-23",
@@ -2181,7 +2181,7 @@
   "sig": "{\"common\": 38, \"drawing\": \"95f8efd38ed5\", \"gates\": 61, \"held\": {\"7C\": 3, \"BX\": 1, \"GK\": 1, \"JL\": 1, \"MM\": 15, \"NH\": 1}, \"low\": 1}",
   "top": "MM",
   "top_gates": 15,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "KOA": {
   "changed": "2026-12-23",
@@ -2197,7 +2197,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"dd3319d0a442\", \"gates\": 12, \"held\": {\"AA\": 1, \"AS\": 2, \"UA\": 2, \"WN\": 2}, \"low\": 3}",
   "top": "AS",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "KRK": {
   "changed": "2026-12-23",
@@ -2213,15 +2213,15 @@
   "sig": "{\"common\": 5, \"drawing\": \"b7bc9d8628ec\", \"gates\": 17, \"held\": {\"FR\": 3, \"LH\": 1, \"RR\": 4}, \"low\": 4}",
   "top": "RR",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LAN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 11,
   "gates": 9,
-  "hash": "d697b7a5dc16",
+  "hash": "33d7fcdbb562",
   "name": "Capital Region Intl, Lansing",
   "published": "2026-12-11",
   "seats_day": 378,
@@ -2229,15 +2229,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"540436f7c311\", \"gates\": 9, \"held\": {\"MX\": 1}, \"low\": 8}",
   "top": "MX",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LAS": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1046,
   "gates": 108,
-  "hash": "58559bb6f510",
+  "hash": "50e6bf0c75c2",
   "name": "Harry Reid Intl, Las Vegas",
   "published": "2026-10-05",
   "seats_day": 85754,
@@ -2245,15 +2245,15 @@
   "sig": "{\"common\": 12, \"drawing\": \"67fca7220d01\", \"gates\": 108, \"held\": {\"AA\": 9, \"AS\": 5, \"B6\": 2, \"DL\": 9, \"F9\": 10, \"G4\": 11, \"MX\": 1, \"UA\": 9, \"VB\": 1, \"WN\": 37}, \"low\": 2}",
   "top": "WN",
   "top_gates": 37,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LAX": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1514,
   "gates": 147,
-  "hash": "df08f9a34d57",
+  "hash": "d3400463b4f8",
   "name": "Los Angeles Intl",
   "published": "2026-10-05",
   "seats_day": 124726,
@@ -2261,7 +2261,7 @@
   "sig": "{\"common\": 34, \"drawing\": \"d4286068c316\", \"gates\": 147, \"held\": {\"AA\": 21, \"AS\": 11, \"B6\": 3, \"DL\": 27, \"F9\": 4, \"UA\": 24, \"WN\": 9, \"Y4\": 2}, \"low\": 12}",
   "top": "DL",
   "top_gates": 27,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LBB": {
   "changed": "2026-12-23",
@@ -2277,15 +2277,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"ee1185b22267\", \"gates\": 9, \"held\": {\"AA\": 4, \"UA\": 2, \"WN\": 3}, \"low\": 0}",
   "top": "AA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LEX": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 59,
   "gates": 10,
-  "hash": "c4ae99fe351c",
+  "hash": "bce8f3ba57f7",
   "name": "Blue Grass, Lexington",
   "published": "2026-10-08",
   "seats_day": 2356,
@@ -2293,15 +2293,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"64fe484ac348\", \"gates\": 10, \"held\": {\"AA\": 3, \"DL\": 3, \"UA\": 3}, \"low\": 0}",
   "top": "DL",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LFT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 32,
   "gates": 5,
-  "hash": "2ab1cc66bb13",
+  "hash": "38dbe361ca4f",
   "name": "Lafayette Rgnl/Paul Fournet Fld",
   "published": "2026-10-13",
   "seats_day": 1060,
@@ -2309,15 +2309,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"6e2a13ea4356\", \"gates\": 5, \"held\": {\"AA\": 1}, \"low\": 2}",
   "top": "AA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LGA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 947,
   "gates": 80,
-  "hash": "6ae72cfb5f26",
+  "hash": "2b5bf34a5a3e",
   "name": "LaGuardia, New York",
   "published": "2026-10-06",
   "seats_day": 55941,
@@ -2325,7 +2325,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"19dd82ad6081\", \"gates\": 80, \"held\": {\"AA\": 19, \"AC\": 1, \"B6\": 2, \"DL\": 38, \"F9\": 1, \"UA\": 7, \"WN\": 5}, \"low\": 7}",
   "top": "DL",
   "top_gates": 38,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LGB": {
   "changed": "2026-12-23",
@@ -2341,7 +2341,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"edd7acc6e237\", \"gates\": 11, \"held\": {\"AS\": 1, \"DL\": 1, \"WN\": 8}, \"low\": 1}",
   "top": "WN",
   "top_gates": 8,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LHR": {
   "changed": "2026-12-23",
@@ -2357,7 +2357,7 @@
   "sig": "{\"common\": 55, \"drawing\": \"db0ebe756ca8\", \"gates\": 140, \"held\": {\"AA\": 1, \"BA\": 49, \"EI\": 2, \"EY\": 1, \"QR\": 1, \"UA\": 8, \"VS\": 1}, \"low\": 22}",
   "top": "BA",
   "top_gates": 49,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LIH": {
   "changed": "2026-12-23",
@@ -2373,7 +2373,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"8a190f31c6e2\", \"gates\": 9, \"held\": {\"AS\": 3, \"DL\": 1, \"UA\": 2, \"WN\": 1}, \"low\": 0}",
   "top": "AS",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LIM": {
   "changed": "2026-12-23",
@@ -2389,15 +2389,15 @@
   "sig": "{\"common\": 22, \"drawing\": \"833901e474e6\", \"gates\": 48, \"held\": {\"4A\": 1, \"AA\": 2, \"LP\": 21}, \"low\": 2}",
   "top": "LP",
   "top_gates": 21,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LIT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 79,
   "gates": 12,
-  "hash": "19149d8d1ef3",
+  "hash": "99ac2c97784f",
   "name": "Clinton National, Little Rock",
   "published": "2026-10-08",
   "seats_day": 3243,
@@ -2405,15 +2405,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"64989f4aa7c0\", \"gates\": 12, \"held\": {\"AA\": 4, \"DL\": 2, \"UA\": 4, \"WN\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LNK": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 23,
   "gates": 6,
-  "hash": "7c354c595f3d",
+  "hash": "6a2423316d0d",
   "name": "Lincoln",
   "published": "2026-10-09",
   "seats_day": 728,
@@ -2421,7 +2421,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"9f46bd080bd5\", \"gates\": 6, \"held\": {\"AA\": 2, \"UA\": 3}, \"low\": 0}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LRD": {
   "changed": "2026-12-23",
@@ -2437,15 +2437,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"ce74681f7531\", \"gates\": 5, \"held\": {\"AA\": 2, \"UA\": 2}, \"low\": 1}",
   "top": "AA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "LYH": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 14,
   "gates": 2,
-  "hash": "2046decf8b2f",
+  "hash": "01cf166574e7",
   "name": "Lynchburg Rgnl",
   "published": "2026-10-19",
   "seats_day": 341,
@@ -2453,7 +2453,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"0123e7380a86\", \"gates\": 2, \"held\": {\"AA\": 1, \"UA\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MAD": {
   "changed": "2026-12-23",
@@ -2469,7 +2469,7 @@
   "sig": "{\"common\": 72, \"drawing\": \"b43a2ddc68cb\", \"gates\": 118, \"held\": {\"AA\": 3, \"FR\": 5, \"IB\": 33}, \"low\": 5}",
   "top": "IB",
   "top_gates": 33,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MAF": {
   "changed": "2026-12-23",
@@ -2485,7 +2485,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"c093f39839e3\", \"gates\": 6, \"held\": {\"AA\": 2, \"UA\": 2, \"WN\": 2}, \"low\": 0}",
   "top": "WN",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MAN": {
   "changed": "2026-12-23",
@@ -2501,15 +2501,15 @@
   "sig": "{\"common\": 28, \"drawing\": \"a625fcd27ee1\", \"gates\": 66, \"held\": {\"BY\": 2, \"FR\": 13, \"LS\": 3, \"RK\": 1, \"U2\": 6, \"VL\": 1}, \"low\": 12}",
   "top": "FR",
   "top_gates": 13,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MBS": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 11,
   "gates": 4,
-  "hash": "890233c1ff3b",
+  "hash": "ea8aa0005c74",
   "name": "MBS Intl, Saginaw",
   "published": "2026-11-25",
   "seats_day": 382,
@@ -2517,7 +2517,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"d480182b060c\", \"gates\": 4, \"held\": {\"UA\": 2}, \"low\": 2}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MCI": {
   "changed": "2026-12-23",
@@ -2533,15 +2533,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"19f40345cd6d\", \"gates\": 40, \"held\": {\"AA\": 8, \"AS\": 1, \"DL\": 6, \"UA\": 6, \"WN\": 15}, \"low\": 1}",
   "top": "WN",
   "top_gates": 15,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MCO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1098,
   "gates": 116,
-  "hash": "76fcf9410899",
+  "hash": "9025d3720e5b",
   "name": "Orlando Intl",
   "published": "2026-10-06",
   "seats_day": 93953,
@@ -2549,15 +2549,15 @@
   "sig": "{\"common\": 23, \"drawing\": \"34dd4b08023a\", \"gates\": 116, \"held\": {\"AA\": 12, \"AS\": 2, \"B6\": 9, \"CM\": 1, \"DL\": 11, \"F9\": 12, \"MX\": 6, \"UA\": 10, \"VS\": 1, \"WN\": 22}, \"low\": 7}",
   "top": "WN",
   "top_gates": 22,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MDT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 59,
   "gates": 12,
-  "hash": "6a2143970f2e",
+  "hash": "61cf6b98cd7e",
   "name": "Harrisburg Intl",
   "published": "2026-10-08",
   "seats_day": 2332,
@@ -2565,15 +2565,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"632f3e6447bb\", \"gates\": 12, \"held\": {\"AA\": 5, \"DL\": 2, \"G4\": 1, \"UA\": 3}, \"low\": 1}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MDW": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 412,
   "gates": 43,
-  "hash": "eb1121a3f57c",
+  "hash": "03b32dca3c3f",
   "name": "Chicago Midway Intl",
   "published": "2026-10-06",
   "seats_day": 33343,
@@ -2581,7 +2581,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"f6bd4ef4b680\", \"gates\": 43, \"held\": {\"DL\": 3, \"F9\": 2, \"WN\": 35, \"Y4\": 1}, \"low\": 1}",
   "top": "WN",
   "top_gates": 35,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MEL": {
   "changed": "2026-12-23",
@@ -2597,7 +2597,7 @@
   "sig": "{\"common\": 15, \"drawing\": \"e7adca7fdc3d\", \"gates\": 67, \"held\": {\"JQ\": 12, \"QF\": 16, \"VA\": 16}, \"low\": 8}",
   "top": "VA",
   "top_gates": 16,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MEM": {
   "changed": "2026-12-23",
@@ -2613,7 +2613,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"0248c30482a8\", \"gates\": 23, \"held\": {\"AA\": 5, \"DL\": 7, \"UA\": 4, \"WN\": 4}, \"low\": 0}",
   "top": "DL",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MEX": {
   "changed": "2026-12-23",
@@ -2629,15 +2629,15 @@
   "sig": "{\"common\": 32, \"drawing\": \"45219cd5794e\", \"gates\": 71, \"held\": {\"5D\": 2, \"AM\": 26, \"VB\": 2, \"Y4\": 5}, \"low\": 4}",
   "top": "AM",
   "top_gates": 26,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MFE": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 32,
   "gates": 6,
-  "hash": "6734ed95584b",
+  "hash": "c92e87267a9e",
   "name": "Mc Allen Intl",
   "published": "2026-10-10",
   "seats_day": 1523,
@@ -2645,7 +2645,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"49990c0e585f\", \"gates\": 6, \"held\": {\"AA\": 3, \"UA\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MFR": {
   "changed": "2026-12-23",
@@ -2661,15 +2661,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"719ae4356b23\", \"gates\": 6, \"held\": {\"AS\": 2, \"DL\": 1, \"UA\": 1}, \"low\": 1}",
   "top": "AS",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MGM": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 23,
   "gates": 4,
-  "hash": "beb0e2b68445",
+  "hash": "9b623c728067",
   "name": "Montgomery Rgnl ",
   "published": "2026-10-11",
   "seats_day": 760,
@@ -2677,7 +2677,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"c5f8a630c29f\", \"gates\": 4, \"held\": {\"AA\": 2, \"DL\": 1, \"UA\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MHT": {
   "changed": "2026-12-23",
@@ -2693,15 +2693,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"5f7d85cb0e1a\", \"gates\": 14, \"held\": {\"AA\": 4, \"MX\": 1, \"UA\": 1, \"WN\": 3}, \"low\": 5}",
   "top": "WN",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MIA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1224,
   "gates": 142,
-  "hash": "2fb52baef235",
+  "hash": "7abddcc34c80",
   "name": "Miami Intl",
   "published": "2026-10-06",
   "seats_day": 87857,
@@ -2709,7 +2709,7 @@
   "sig": "{\"common\": 30, \"drawing\": \"79f686d6e6b1\", \"gates\": 142, \"held\": {\"AA\": 73, \"AM\": 1, \"BA\": 1, \"BF\": 1, \"CM\": 1, \"DL\": 7, \"F9\": 3, \"KX\": 1, \"LP\": 1, \"OB\": 1, \"SY\": 1, \"UA\": 5, \"WN\": 4}, \"low\": 12}",
   "top": "AA",
   "top_gates": 73,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MKE": {
   "changed": "2026-12-23",
@@ -2725,15 +2725,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"075dbc8733dc\", \"gates\": 32, \"held\": {\"AA\": 6, \"AS\": 1, \"DL\": 6, \"F9\": 1, \"UA\": 4, \"WN\": 9}, \"low\": 3}",
   "top": "WN",
   "top_gates": 9,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MKL": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 4,
   "gates": 1,
-  "hash": "fd73dbedc13d",
+  "hash": "f1618e50fdc1",
   "name": "Jackson Rgnl",
   "published": "2026-11-09",
   "seats_day": 91,
@@ -2741,7 +2741,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"c9d7d84c6700\", \"gates\": 1, \"held\": {\"KG\": 1}, \"low\": 0}",
   "top": "KG",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MLB": {
   "changed": "2026-12-23",
@@ -2757,15 +2757,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"385d78593568\", \"gates\": 9, \"held\": {\"AA\": 1, \"DL\": 2, \"G4\": 1}, \"low\": 5}",
   "top": "DL",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MLI": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 33,
   "gates": 13,
-  "hash": "f8bd99cb8240",
+  "hash": "d881aefc0d26",
   "name": "Quad Cities Intl, Moline",
   "published": "2026-10-12",
   "seats_day": 1057,
@@ -2773,15 +2773,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"0c44ea3c088b\", \"gates\": 13, \"held\": {\"AA\": 3, \"DL\": 1, \"UA\": 4}, \"low\": 5}",
   "top": "UA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MLU": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 12,
   "gates": 4,
-  "hash": "a6d6c1e98d4b",
+  "hash": "3d9b0a1a2f2c",
   "name": "Monroe Rgnl",
   "published": "2026-10-13",
   "seats_day": 412,
@@ -2789,15 +2789,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"0a6b7e2a3ff0\", \"gates\": 4, \"held\": {\"AA\": 1}, \"low\": 3}",
   "top": "AA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MOB": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 32,
   "gates": 7,
-  "hash": "631a9f1b5c4c",
+  "hash": "044c76a250db",
   "name": "Mobile Rgnl",
   "published": "2026-10-10",
   "seats_day": 1036,
@@ -2805,15 +2805,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"2833e8b40318\", \"gates\": 7, \"held\": {\"AA\": 3, \"DL\": 1, \"UA\": 2}, \"low\": 1}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MOT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 13,
   "gates": 4,
-  "hash": "7cfc30339ae3",
+  "hash": "21d42f99c79f",
   "name": "Minot Intl",
   "published": "2026-10-20",
   "seats_day": 494,
@@ -2821,15 +2821,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"0e84d2f17d63\", \"gates\": 4, \"held\": {\"DL\": 1, \"G4\": 1, \"UA\": 1}, \"low\": 1}",
   "top": "DL",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MRY": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 33,
   "gates": 5,
-  "hash": "24b5ed8b8eba",
+  "hash": "1dad82854ee3",
   "name": "Monterey Rgnl",
   "published": "2026-10-10",
   "seats_day": 1307,
@@ -2837,15 +2837,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"6549ae16e0a9\", \"gates\": 5, \"held\": {\"AA\": 1, \"AS\": 1, \"UA\": 1}, \"low\": 1}",
   "top": "UA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MSN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 88,
   "gates": 16,
-  "hash": "94405bf00598",
+  "hash": "5e099c15316b",
   "name": "Dane Co Rgnl, Madison",
   "published": "2026-10-08",
   "seats_day": 4297,
@@ -2853,15 +2853,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"ff7c90a298ea\", \"gates\": 16, \"held\": {\"AA\": 7, \"DL\": 4, \"UA\": 4}, \"low\": 0}",
   "top": "AA",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MSO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 25,
   "gates": 6,
-  "hash": "74ca35dd7352",
+  "hash": "b48923734307",
   "name": "Missoula Montana",
   "published": "2026-10-11",
   "seats_day": 1284,
@@ -2869,15 +2869,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"a2fa45376dde\", \"gates\": 6, \"held\": {\"AA\": 1, \"AS\": 1, \"DL\": 1, \"UA\": 1}, \"low\": 0}",
   "top": "UA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MSP": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 822,
   "gates": 121,
-  "hash": "b7ce1f242bfb",
+  "hash": "73776bc24892",
   "name": "Minneapolis/St Paul Intl",
   "published": "2026-10-06",
   "seats_day": 54240,
@@ -2885,7 +2885,7 @@
   "sig": "{\"common\": 1, \"drawing\": \"fc564b3beda2\", \"gates\": 121, \"held\": {\"AA\": 7, \"AC\": 1, \"AS\": 1, \"DL\": 75, \"F9\": 1, \"SY\": 7, \"UA\": 6, \"WN\": 5, \"WS\": 1}, \"low\": 16}",
   "top": "DL",
   "top_gates": 75,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MSY": {
   "changed": "2026-12-23",
@@ -2901,15 +2901,15 @@
   "sig": "{\"common\": 5, \"drawing\": \"ae3cc6bd0ca9\", \"gates\": 35, \"held\": {\"AA\": 5, \"AS\": 1, \"B6\": 1, \"DL\": 5, \"F9\": 1, \"MX\": 2, \"UA\": 6, \"WN\": 9}, \"low\": 0}",
   "top": "WN",
   "top_gates": 9,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MTJ": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 13,
   "gates": 7,
-  "hash": "2d9046606d43",
+  "hash": "c7d69cac9c3d",
   "name": "Montrose Rgnl",
   "published": "2026-10-11",
   "seats_day": 721,
@@ -2917,7 +2917,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"a9e2f0236b2e\", \"gates\": 7, \"held\": {\"UA\": 3, \"WN\": 1}, \"low\": 1}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MXP": {
   "changed": "2026-12-23",
@@ -2933,7 +2933,7 @@
   "sig": "{\"common\": 16, \"drawing\": \"3f82bbc4f8a4\", \"gates\": 36, \"held\": {\"EK\": 1, \"U2\": 7}, \"low\": 12}",
   "top": "U2",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "MYR": {
   "changed": "2026-12-22",
@@ -2949,7 +2949,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"21e03f889846\", \"gates\": 19, \"held\": {\"AA\": 3, \"DL\": 2, \"G4\": 2, \"MX\": 3, \"UA\": 2, \"WN\": 2}, \"low\": 2}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "NRT": {
   "changed": "2026-12-23",
@@ -2965,15 +2965,15 @@
   "sig": "{\"common\": 49, \"drawing\": \"55e835b324f6\", \"gates\": 86, \"held\": {\"GK\": 9, \"HX\": 1, \"JL\": 6, \"NH\": 9, \"UA\": 6, \"ZG\": 3}, \"low\": 3}",
   "top": "GK",
   "top_gates": 9,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "OAJ": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 19,
   "gates": 3,
-  "hash": "a34cca435bb4",
+  "hash": "0cef8c0c6bdd",
   "name": "Albert J Ellis, Jacksonville",
   "published": "2026-10-19",
   "seats_day": 559,
@@ -2981,7 +2981,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"3c778da01c61\", \"gates\": 3, \"held\": {\"AA\": 1, \"DL\": 1}, \"low\": 1}",
   "top": "AA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "OAK": {
   "changed": "2026-12-23",
@@ -2997,7 +2997,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"75467892b90e\", \"gates\": 28, \"held\": {\"AS\": 5, \"DL\": 1, \"F9\": 1, \"WN\": 13, \"Y4\": 1}, \"low\": 7}",
   "top": "WN",
   "top_gates": 13,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "OGG": {
   "changed": "2026-12-23",
@@ -3013,7 +3013,7 @@
   "sig": "{\"common\": 4, \"drawing\": \"ee22bf0b0c66\", \"gates\": 17, \"held\": {\"AA\": 1, \"AS\": 5, \"DL\": 1, \"UA\": 3, \"WN\": 3}, \"low\": 0}",
   "top": "AS",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "OKA": {
   "changed": "2026-12-23",
@@ -3029,15 +3029,15 @@
   "sig": "{\"common\": 13, \"drawing\": \"fc76e6a64bff\", \"gates\": 20, \"held\": {\"BC\": 1, \"JL\": 1, \"NH\": 4, \"NU\": 1}, \"low\": 0}",
   "top": "NH",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "OKC": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 126,
   "gates": 21,
-  "hash": "931f32192c1a",
+  "hash": "00231b27f74d",
   "name": "OKC Will Rogers Intl, Oklahoma City",
   "published": "2026-10-07",
   "seats_day": 7120,
@@ -3045,15 +3045,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"d61f51cb50f3\", \"gates\": 21, \"held\": {\"AA\": 5, \"DL\": 3, \"F9\": 1, \"UA\": 4, \"WN\": 4}, \"low\": 2}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "OMA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 131,
   "gates": 19,
-  "hash": "b27aa69bf12e",
+  "hash": "c5d25ce36096",
   "name": "Eppley Airfield, Omaha",
   "published": "2026-10-06",
   "seats_day": 7496,
@@ -3061,15 +3061,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"ddbcd8be8f8c\", \"gates\": 19, \"held\": {\"AA\": 4, \"DL\": 5, \"UA\": 4, \"WN\": 3}, \"low\": 2}",
   "top": "AA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ONT": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 218,
   "gates": 27,
-  "hash": "2075c62a7ab5",
+  "hash": "c7cf7d1fd9a6",
   "name": "Ontario Intl",
   "published": "2026-10-07",
   "seats_day": 12484,
@@ -3077,15 +3077,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"ef472b5829aa\", \"gates\": 27, \"held\": {\"AA\": 4, \"AS\": 2, \"CI\": 1, \"DL\": 2, \"F9\": 2, \"UA\": 3, \"WN\": 7}, \"low\": 4}",
   "top": "WN",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ORD": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 2525,
   "gates": 192,
-  "hash": "9adfdfa547ba",
+  "hash": "88987d42994c",
   "name": "Chicago O'Hare Intl",
   "published": "2026-10-05",
   "seats_day": 148269,
@@ -3093,15 +3093,15 @@
   "sig": "{\"common\": 20, \"drawing\": \"410e28f4e6c0\", \"gates\": 192, \"held\": {\"AA\": 66, \"AS\": 2, \"DL\": 5, \"F9\": 2, \"UA\": 89}, \"low\": 8}",
   "top": "UA",
   "top_gates": 89,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ORF": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 133,
   "gates": 28,
-  "hash": "706d40eebcd8",
+  "hash": "fb51e507d18b",
   "name": "Norfolk Intl",
   "published": "2026-10-07",
   "seats_day": 7656,
@@ -3109,7 +3109,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"3e2832490f97\", \"gates\": 28, \"held\": {\"AA\": 6, \"B6\": 1, \"DL\": 7, \"MX\": 2, \"UA\": 4, \"WN\": 3}, \"low\": 3}",
   "top": "DL",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "OSL": {
   "changed": "2026-12-23",
@@ -3125,7 +3125,7 @@
   "sig": "{\"common\": 36, \"drawing\": \"612ce8ef41bd\", \"gates\": 55, \"held\": {\"DY\": 7, \"SK\": 7, \"WF\": 1}, \"low\": 4}",
   "top": "DY",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "OTP": {
   "changed": "2026-12-23",
@@ -3141,7 +3141,7 @@
   "sig": "{\"common\": 27, \"drawing\": \"23714597f84a\", \"gates\": 34, \"held\": {\"TK\": 1}, \"low\": 6}",
   "top": "TK",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PAE": {
   "changed": "2026-12-23",
@@ -3157,7 +3157,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"1335361ce9e4\", \"gates\": 3, \"held\": {\"AS\": 3}, \"low\": 0}",
   "top": "AS",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PBH": {
   "changed": "2026-12-23",
@@ -3173,7 +3173,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"eef4fe8d82e4\", \"gates\": 1, \"held\": {\"KB\": 1}, \"low\": 0}",
   "top": "KB",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PDX": {
   "changed": "2026-12-23",
@@ -3189,7 +3189,7 @@
   "sig": "{\"common\": 5, \"drawing\": \"435cf559dcaa\", \"gates\": 55, \"held\": {\"AA\": 3, \"AC\": 1, \"AS\": 28, \"DL\": 8, \"UA\": 4, \"WN\": 5}, \"low\": 1}",
   "top": "AS",
   "top_gates": 29,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PEK": {
   "changed": "2026-12-23",
@@ -3205,15 +3205,15 @@
   "sig": "{\"common\": 46, \"drawing\": \"b1d2b7b65ae5\", \"gates\": 123, \"held\": {\"CA\": 35, \"HU\": 11, \"MU\": 1}, \"low\": 30}",
   "top": "CA",
   "top_gates": 35,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PHL": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 737,
   "gates": 127,
-  "hash": "252f84038b3e",
+  "hash": "a25c6363136c",
   "name": "Philadelphia Intl",
   "published": "2026-10-06",
   "seats_day": 46100,
@@ -3221,15 +3221,15 @@
   "sig": "{\"common\": 4, \"drawing\": \"235f049f077f\", \"gates\": 127, \"held\": {\"AA\": 87, \"AC\": 1, \"AS\": 1, \"B6\": 2, \"DL\": 6, \"F9\": 11, \"UA\": 6, \"WN\": 4}, \"low\": 5}",
   "top": "AA",
   "top_gates": 87,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PHX": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1257,
   "gates": 111,
-  "hash": "837aed2aca48",
+  "hash": "e6f1e4de7c23",
   "name": "Phoenix Sky Harbor Intl",
   "published": "2026-10-05",
   "seats_day": 93314,
@@ -3237,15 +3237,15 @@
   "sig": "{\"common\": 9, \"drawing\": \"1a59de21b91f\", \"gates\": 111, \"held\": {\"AA\": 52, \"AS\": 3, \"DL\": 4, \"F9\": 3, \"LF\": 1, \"UA\": 6, \"WN\": 31}, \"low\": 2}",
   "top": "AA",
   "top_gates": 52,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PIA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 26,
   "gates": 9,
-  "hash": "2eed2056c3ef",
+  "hash": "df897b9d2ae7",
   "name": "General Downing - Peoria Intl",
   "published": "2026-10-11",
   "seats_day": 869,
@@ -3253,7 +3253,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"8ec472445697\", \"gates\": 9, \"held\": {\"AA\": 3, \"G4\": 1, \"UA\": 3}, \"low\": 2}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PIE": {
   "changed": "2026-12-22",
@@ -3269,7 +3269,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"846c2035b6a1\", \"gates\": 12, \"held\": {\"G4\": 10}, \"low\": 2}",
   "top": "G4",
   "top_gates": 10,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PIT": {
   "changed": "2026-12-23",
@@ -3285,7 +3285,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"dcf0a84f4ca2\", \"gates\": 55, \"held\": {\"AA\": 12, \"AS\": 1, \"B6\": 2, \"DL\": 7, \"G4\": 2, \"UA\": 10, \"WN\": 10}, \"low\": 8}",
   "top": "AA",
   "top_gates": 12,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PMI": {
   "changed": "2026-12-23",
@@ -3301,7 +3301,7 @@
   "sig": "{\"common\": 40, \"drawing\": \"884a35d2e352\", \"gates\": 58, \"held\": {\"FR\": 3, \"IB\": 3, \"WT\": 1}, \"low\": 11}",
   "top": "FR",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PNS": {
   "changed": "2026-12-23",
@@ -3317,7 +3317,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"a97ce0171ba3\", \"gates\": 10, \"held\": {\"AA\": 3, \"DL\": 2, \"F9\": 1, \"MX\": 1, \"UA\": 2, \"WN\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PRG": {
   "changed": "2026-12-23",
@@ -3333,7 +3333,7 @@
   "sig": "{\"common\": 21, \"drawing\": \"e591bd71626d\", \"gates\": 44, \"held\": {\"BA\": 1, \"DL\": 1, \"FR\": 2, \"TK\": 1, \"U2\": 1}, \"low\": 17}",
   "top": "FR",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PSC": {
   "changed": "2026-12-23",
@@ -3349,15 +3349,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"f66bdfc44ebd\", \"gates\": 7, \"held\": {\"AA\": 1, \"AS\": 1, \"DL\": 2, \"G4\": 1}, \"low\": 1}",
   "top": "DL",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PSP": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 85,
   "gates": 18,
-  "hash": "e6a07e66a5e1",
+  "hash": "c72eaeac6ced",
   "name": "Palm Springs Intl",
   "published": "2026-10-08",
   "seats_day": 5101,
@@ -3365,7 +3365,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"dafc7c3c9b4f\", \"gates\": 18, \"held\": {\"AA\": 2, \"AS\": 3, \"DL\": 2, \"UA\": 5, \"WN\": 1}, \"low\": 2}",
   "top": "UA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PTY": {
   "changed": "2026-12-23",
@@ -3381,7 +3381,7 @@
   "sig": "{\"common\": 4, \"drawing\": \"9fc35f70c14c\", \"gates\": 56, \"held\": {\"CM\": 48, \"UA\": 1}, \"low\": 3}",
   "top": "CM",
   "top_gates": 48,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PVD": {
   "changed": "2026-12-23",
@@ -3397,15 +3397,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"f349f5eb3526\", \"gates\": 21, \"held\": {\"AA\": 4, \"B6\": 2, \"DL\": 2, \"MX\": 4, \"UA\": 2, \"WN\": 4}, \"low\": 2}",
   "top": "WN",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "PWM": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 62,
   "gates": 13,
-  "hash": "3e3d8a2867e7",
+  "hash": "8ea94924f504",
   "name": "Portland Intl Jetport",
   "published": "2026-11-02",
   "seats_day": 3283,
@@ -3413,15 +3413,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"182ee79964ef\", \"gates\": 13, \"held\": {\"AA\": 3, \"B6\": 1, \"DL\": 3, \"UA\": 3, \"WN\": 1}, \"low\": 0}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "RAP": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 30,
   "gates": 7,
-  "hash": "8677ee08e3d8",
+  "hash": "e7abfe8eb7c8",
   "name": "Rapid City Rgnl",
   "published": "2026-10-09",
   "seats_day": 1108,
@@ -3429,15 +3429,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"a4be24279197\", \"gates\": 7, \"held\": {\"AA\": 1, \"DL\": 1, \"UA\": 4}, \"low\": 0}",
   "top": "UA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "RDD": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 12,
   "gates": 1,
-  "hash": "57048979c458",
+  "hash": "3434fbd12115",
   "name": "Redding Rgnl",
   "published": "2026-10-20",
   "seats_day": 366,
@@ -3445,7 +3445,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"f71143457beb\", \"gates\": 1, \"held\": {\"UA\": 1}, \"low\": 0}",
   "top": "UA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "RDM": {
   "changed": "2026-12-23",
@@ -3461,15 +3461,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"1712e82d6701\", \"gates\": 5, \"held\": {\"AA\": 1, \"AS\": 2, \"DL\": 1, \"UA\": 1}, \"low\": 0}",
   "top": "AS",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "RDU": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 419,
   "gates": 45,
-  "hash": "5bc99f7037f1",
+  "hash": "eeced3079f33",
   "name": "Raleigh-Durham Intl, Raleigh/Durham",
   "published": "2026-10-07",
   "seats_day": 28144,
@@ -3477,15 +3477,15 @@
   "sig": "{\"common\": 14, \"drawing\": \"794655dcdd51\", \"gates\": 45, \"held\": {\"AA\": 8, \"DL\": 8, \"F9\": 1, \"MX\": 3, \"UA\": 2, \"WN\": 4}, \"low\": 5}",
   "top": "DL",
   "top_gates": 8,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "RIC": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 152,
   "gates": 28,
-  "hash": "890ff5aefa6f",
+  "hash": "0357c792373b",
   "name": "Richmond Intl",
   "published": "2026-10-07",
   "seats_day": 8107,
@@ -3493,15 +3493,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"efd9af9cad3c\", \"gates\": 28, \"held\": {\"AA\": 6, \"B6\": 3, \"DL\": 7, \"MX\": 1, \"UA\": 6, \"WN\": 1}, \"low\": 1}",
   "top": "DL",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "RNO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 109,
   "gates": 23,
-  "hash": "526032553111",
+  "hash": "c4f8143c4322",
   "name": "Reno/Tahoe Intl",
   "published": "2026-10-07",
   "seats_day": 7417,
@@ -3509,15 +3509,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"a528ce383b43\", \"gates\": 23, \"held\": {\"AA\": 2, \"AS\": 4, \"DL\": 2, \"UA\": 4, \"WN\": 4}, \"low\": 6}",
   "top": "WN",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ROA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 43,
   "gates": 7,
-  "hash": "1055fb2a7b64",
+  "hash": "cf840eb5c3ce",
   "name": "Roanoke Rgnl",
   "published": "2026-10-08",
   "seats_day": 1386,
@@ -3525,15 +3525,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"8f2b35c5bc7f\", \"gates\": 7, \"held\": {\"AA\": 3, \"DL\": 3, \"UA\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ROC": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 89,
   "gates": 21,
-  "hash": "38db7325f09c",
+  "hash": "1c3755957e07",
   "name": "Frederick Douglass/Greater Rochester Intl",
   "published": "2026-10-08",
   "seats_day": 4356,
@@ -3541,15 +3541,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"19684b441606\", \"gates\": 21, \"held\": {\"AA\": 5, \"B6\": 1, \"DL\": 4, \"MX\": 2, \"UA\": 4, \"WN\": 2}, \"low\": 2}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ROW": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 10,
   "gates": 1,
-  "hash": "f6996e517e5f",
+  "hash": "f53554e7d262",
   "name": "Roswell Air Center",
   "published": "2026-10-27",
   "seats_day": 275,
@@ -3557,15 +3557,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"eaf0a4d794b9\", \"gates\": 1, \"held\": {\"UA\": 1}, \"low\": 0}",
   "top": "UA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "RST": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 12,
   "gates": 6,
-  "hash": "ff3e57557449",
+  "hash": "c1669ac7aa91",
   "name": "Rochester Intl",
   "published": "2026-10-20",
   "seats_day": 401,
@@ -3573,7 +3573,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"2202d69c4d6a\", \"gates\": 6, \"held\": {\"AA\": 2, \"DL\": 1}, \"low\": 3}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "RSW": {
   "changed": "2026-12-23",
@@ -3589,15 +3589,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"cf4f82ad879d\", \"gates\": 28, \"held\": {\"AA\": 4, \"B6\": 2, \"DL\": 5, \"F9\": 1, \"MX\": 1, \"UA\": 3, \"WN\": 5}, \"low\": 4}",
   "top": "WN",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SAF": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 26,
   "gates": 2,
-  "hash": "687cbf7e09ba",
+  "hash": "78686791bfee",
   "name": "Santa Fe Regional",
   "published": "2026-10-10",
   "seats_day": 889,
@@ -3605,15 +3605,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"ed465404a789\", \"gates\": 2, \"held\": {\"AA\": 1, \"UA\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SAN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 639,
   "gates": 50,
-  "hash": "0a08d49826d0",
+  "hash": "e61d53b9b05a",
   "name": "San Diego Intl",
   "published": "2026-10-05",
   "seats_day": 48221,
@@ -3621,7 +3621,7 @@
   "sig": "{\"common\": 5, \"drawing\": \"c3a806edbb4c\", \"gates\": 50, \"held\": {\"AA\": 5, \"AS\": 11, \"B6\": 2, \"DL\": 5, \"F9\": 1, \"UA\": 5, \"WN\": 15}, \"low\": 1}",
   "top": "WN",
   "top_gates": 15,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SAT": {
   "changed": "2026-12-23",
@@ -3637,15 +3637,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"28e91a1520f7\", \"gates\": 28, \"held\": {\"AA\": 5, \"DL\": 4, \"UA\": 4, \"WN\": 8}, \"low\": 4}",
   "top": "WN",
   "top_gates": 8,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SAV": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 104,
   "gates": 15,
-  "hash": "8447b1d86997",
+  "hash": "df0b47ab9835",
   "name": "Savannah/Hilton Head Intl",
   "published": "2026-10-07",
   "seats_day": 5541,
@@ -3653,15 +3653,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"1e1b45ff423b\", \"gates\": 15, \"held\": {\"AA\": 3, \"B6\": 1, \"DL\": 4, \"UA\": 3, \"WN\": 2}, \"low\": 1}",
   "top": "DL",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SBA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 55,
   "gates": 10,
-  "hash": "f2b8912df179",
+  "hash": "5da5142f84c2",
   "name": "Santa Barbara Muni",
   "published": "2026-10-08",
   "seats_day": 2922,
@@ -3669,15 +3669,15 @@
   "sig": "{\"common\": 2, \"drawing\": \"291b0968b5dd\", \"gates\": 10, \"held\": {\"AA\": 1, \"AS\": 1, \"UA\": 3, \"WN\": 1}, \"low\": 2}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SBN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 48,
   "gates": 9,
-  "hash": "bc0b540a4df2",
+  "hash": "fcbe2e296ba5",
   "name": "South Bend Intl",
   "published": "2026-10-11",
   "seats_day": 1620,
@@ -3685,15 +3685,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"d93d23e2bb93\", \"gates\": 9, \"held\": {\"AA\": 1, \"DL\": 1, \"G4\": 1, \"UA\": 2}, \"low\": 1}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SBP": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 28,
   "gates": 6,
-  "hash": "d7117f5b5d71",
+  "hash": "4e910a55cf52",
   "name": "San Luis Obispo County Rgnl",
   "published": "2026-10-10",
   "seats_day": 1313,
@@ -3701,15 +3701,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"5bdd45191aad\", \"gates\": 6, \"held\": {\"AA\": 1, \"UA\": 2}, \"low\": 0}",
   "top": "UA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SCE": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 22,
   "gates": 4,
-  "hash": "a00cd2ed0a2b",
+  "hash": "b624a7604e5b",
   "name": "State College Regional Airport",
   "published": "2026-10-31",
   "seats_day": 614,
@@ -3717,7 +3717,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"dc52a9668f7e\", \"gates\": 4, \"held\": {\"AA\": 1, \"UA\": 2}, \"low\": 1}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SDF": {
   "changed": "2026-12-23",
@@ -3733,15 +3733,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"84a6b1178237\", \"gates\": 25, \"held\": {\"AA\": 8, \"DL\": 5, \"G4\": 1, \"UA\": 6, \"WN\": 4}, \"low\": 0}",
   "top": "AA",
   "top_gates": 8,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SEA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1066,
   "gates": 88,
-  "hash": "742b6363b86b",
+  "hash": "6852d40ada59",
   "name": "Seattle-Tacoma Intl",
   "published": "2026-10-06",
   "seats_day": 75136,
@@ -3749,7 +3749,7 @@
   "sig": "{\"common\": 15, \"drawing\": \"ccc25ddc3073\", \"gates\": 88, \"held\": {\"AA\": 3, \"AS\": 40, \"DL\": 21, \"UA\": 4, \"WN\": 3}, \"low\": 2}",
   "top": "AS",
   "top_gates": 40,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SFB": {
   "changed": "2026-12-22",
@@ -3765,15 +3765,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"37be39dd55e8\", \"gates\": 16, \"held\": {\"G4\": 12}, \"low\": 4}",
   "top": "G4",
   "top_gates": 12,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SFO": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 1091,
   "gates": 107,
-  "hash": "96064a12cca5",
+  "hash": "838db52444bf",
   "name": "San Francisco Int'l",
   "published": "2026-10-06",
   "seats_day": 89288,
@@ -3781,15 +3781,15 @@
   "sig": "{\"common\": 25, \"drawing\": \"dbab9c0ae8b9\", \"gates\": 107, \"held\": {\"AA\": 6, \"AC\": 1, \"AS\": 8, \"B6\": 2, \"DL\": 7, \"F9\": 2, \"UA\": 48, \"WN\": 4}, \"low\": 4}",
   "top": "UA",
   "top_gates": 48,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SGF": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 61,
   "gates": 11,
-  "hash": "b6e0f6a643ec",
+  "hash": "8042c45ca24c",
   "name": "Springfield",
   "published": "2026-10-08",
   "seats_day": 2048,
@@ -3797,15 +3797,15 @@
   "sig": "{\"common\": 3, \"drawing\": \"7b0d7d1c042f\", \"gates\": 11, \"held\": {\"AA\": 4, \"DL\": 1, \"UA\": 3}, \"low\": 0}",
   "top": "AA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SGU": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 26,
   "gates": 3,
-  "hash": "6e2ce37b2724",
+  "hash": "3564372b5705",
   "name": "St George Rgnl",
   "published": "2026-10-14",
   "seats_day": 747,
@@ -3813,15 +3813,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"3a452fdab7e1\", \"gates\": 3, \"held\": {\"AA\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 2,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SHV": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 39,
   "gates": 8,
-  "hash": "701394ea1918",
+  "hash": "89abe66021d0",
   "name": "Shreveport Rgnl",
   "published": "2026-10-13",
   "seats_day": 1288,
@@ -3829,7 +3829,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"a45dfe22827a\", \"gates\": 8, \"held\": {\"AA\": 1, \"DL\": 1, \"G4\": 1, \"UA\": 3}, \"low\": 2}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SIN": {
   "changed": "2026-12-23",
@@ -3845,7 +3845,7 @@
   "sig": "{\"common\": 66, \"drawing\": \"ce8d03d0c042\", \"gates\": 131, \"held\": {\"5J\": 1, \"CX\": 1, \"SQ\": 20, \"TR\": 14}, \"low\": 29}",
   "top": "SQ",
   "top_gates": 20,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SJC": {
   "changed": "2026-12-23",
@@ -3861,15 +3861,15 @@
   "sig": "{\"common\": 4, \"drawing\": \"15631aab9de1\", \"gates\": 37, \"held\": {\"AA\": 1, \"AS\": 8, \"DL\": 4, \"UA\": 1, \"WN\": 13}, \"low\": 6}",
   "top": "WN",
   "top_gates": 13,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SJU": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 386,
   "gates": 27,
-  "hash": "7bd048b5525a",
+  "hash": "fed5e420e338",
   "name": "Luis Munoz Marin Intl, San Juan",
   "published": "2026-10-07",
   "seats_day": 22469,
@@ -3877,15 +3877,15 @@
   "sig": "{\"common\": 4, \"drawing\": \"6461a8e42b06\", \"gates\": 27, \"held\": {\"AA\": 4, \"B6\": 7, \"CM\": 1, \"DL\": 2, \"F9\": 4, \"UA\": 2, \"WN\": 3}, \"low\": 0}",
   "top": "B6",
   "top_gates": 7,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SLC": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 684,
   "gates": 94,
-  "hash": "4479e7bd8b84",
+  "hash": "6f6db526f1dc",
   "name": "Salt Lake City Intl",
   "published": "2026-10-06",
   "seats_day": 44301,
@@ -3893,7 +3893,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"bbcaa5326f24\", \"gates\": 94, \"held\": {\"AA\": 5, \"AS\": 3, \"B6\": 1, \"DL\": 65, \"F9\": 1, \"UA\": 7, \"WN\": 8}, \"low\": 1}",
   "top": "DL",
   "top_gates": 65,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SMF": {
   "changed": "2026-12-23",
@@ -3909,7 +3909,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"238b5dafa84e\", \"gates\": 34, \"held\": {\"AA\": 3, \"AS\": 4, \"DL\": 4, \"F9\": 1, \"UA\": 5, \"WN\": 14}, \"low\": 0}",
   "top": "WN",
   "top_gates": 14,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SNA": {
   "changed": "2026-12-23",
@@ -3925,7 +3925,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"7261960f1321\", \"gates\": 21, \"held\": {\"AA\": 3, \"AS\": 3, \"DL\": 4, \"F9\": 1, \"UA\": 3, \"WN\": 5}, \"low\": 0}",
   "top": "WN",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SRQ": {
   "changed": "2026-12-23",
@@ -3941,7 +3941,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"859c29293512\", \"gates\": 18, \"held\": {\"AA\": 2, \"B6\": 1, \"DL\": 2, \"G4\": 5, \"UA\": 2, \"WN\": 3}, \"low\": 0}",
   "top": "G4",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "STL": {
   "changed": "2026-12-23",
@@ -3957,7 +3957,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"6537b901c515\", \"gates\": 54, \"held\": {\"AA\": 10, \"AS\": 1, \"DL\": 6, \"F9\": 2, \"UA\": 8, \"WN\": 18}, \"low\": 9}",
   "top": "WN",
   "top_gates": 18,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "STN": {
   "changed": "2026-12-23",
@@ -3973,7 +3973,7 @@
   "sig": "{\"common\": 7, \"drawing\": \"9bb792343bdb\", \"gates\": 54, \"held\": {\"EK\": 1, \"FR\": 25, \"LS\": 4, \"PC\": 3}, \"low\": 14}",
   "top": "FR",
   "top_gates": 25,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "STS": {
   "changed": "2026-12-23",
@@ -3989,15 +3989,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"21c4a95aa857\", \"gates\": 8, \"held\": {\"AA\": 1, \"AS\": 3, \"DL\": 1, \"WN\": 1}, \"low\": 2}",
   "top": "AS",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SUN": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 15,
   "gates": 2,
-  "hash": "b0b1e17c7715",
+  "hash": "9301471cddf8",
   "name": "Sun Valley/Friedman Meml, Hailey",
   "published": "2026-10-11",
   "seats_day": 537,
@@ -4005,7 +4005,7 @@
   "sig": "{\"common\": 0, \"drawing\": \"4b3d5aeceefb\", \"gates\": 2, \"held\": {\"AS\": 1, \"DL\": 1}, \"low\": 0}",
   "top": "DL",
   "top_gates": 1,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SYD": {
   "changed": "2026-12-23",
@@ -4021,15 +4021,15 @@
   "sig": "{\"common\": 21, \"drawing\": \"23e384a36a3e\", \"gates\": 75, \"held\": {\"??\": 5, \"JQ\": 8, \"QF\": 10, \"UA\": 2, \"VA\": 9, \"ZL\": 1}, \"low\": 19}",
   "top": "QF",
   "top_gates": 10,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SYR": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 80,
   "gates": 20,
-  "hash": "c86bd13ca719",
+  "hash": "743aef4f9c92",
   "name": "Syracuse Hancock Intl",
   "published": "2026-10-07",
   "seats_day": 4043,
@@ -4037,7 +4037,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"cf2deb6cb785\", \"gates\": 20, \"held\": {\"AA\": 6, \"B6\": 3, \"DL\": 4, \"G4\": 1, \"UA\": 3}, \"low\": 1}",
   "top": "AA",
   "top_gates": 6,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "SZX": {
   "changed": "2026-12-23",
@@ -4053,15 +4053,15 @@
   "sig": "{\"common\": 94, \"drawing\": \"d486b487d7c9\", \"gates\": 100, \"held\": {\"ZH\": 3}, \"low\": 3}",
   "top": "ZH",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "TLH": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 40,
   "gates": 6,
-  "hash": "1466a316f572",
+  "hash": "55f820e19f32",
   "name": "Tallahassee Intl",
   "published": "2026-10-09",
   "seats_day": 1460,
@@ -4069,15 +4069,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"877389d24e42\", \"gates\": 6, \"held\": {\"AA\": 4, \"DL\": 2}, \"low\": 0}",
   "top": "AA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "TPA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 525,
   "gates": 59,
-  "hash": "db47b300daea",
+  "hash": "9d3ae583ab4c",
   "name": "Tampa Intl",
   "published": "2026-10-06",
   "seats_day": 42234,
@@ -4085,7 +4085,7 @@
   "sig": "{\"common\": 8, \"drawing\": \"12b38c76aa4e\", \"gates\": 59, \"held\": {\"AA\": 8, \"AS\": 1, \"B6\": 3, \"CM\": 1, \"DL\": 8, \"F9\": 4, \"MX\": 5, \"UA\": 6, \"WN\": 13}, \"low\": 2}",
   "top": "WN",
   "top_gates": 13,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "TPE": {
   "changed": "2026-12-23",
@@ -4101,15 +4101,15 @@
   "sig": "{\"common\": 36, \"drawing\": \"5f646b297bbe\", \"gates\": 49, \"held\": {\"BR\": 10, \"CI\": 1, \"JX\": 2}, \"low\": 0}",
   "top": "BR",
   "top_gates": 10,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "TRI": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 26,
   "gates": 7,
-  "hash": "66a965d6cc22",
+  "hash": "c55b78d2274b",
   "name": "Tri-Cities, Bristol/Johnson/Kingsport",
   "published": "2026-10-11",
   "seats_day": 855,
@@ -4117,15 +4117,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"b7b773c0fcc8\", \"gates\": 7, \"held\": {\"AA\": 4, \"DL\": 2}, \"low\": 1}",
   "top": "AA",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "TUL": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 94,
   "gates": 22,
-  "hash": "cf1996a04b0e",
+  "hash": "78d5d7ea6e57",
   "name": "Tulsa Intl",
   "published": "2026-10-07",
   "seats_day": 5051,
@@ -4133,15 +4133,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"d0e01e475716\", \"gates\": 22, \"held\": {\"AA\": 5, \"DL\": 2, \"UA\": 4, \"WN\": 4}, \"low\": 6}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "TUS": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 112,
   "gates": 21,
-  "hash": "4c9432a6b6aa",
+  "hash": "458dc2ef458f",
   "name": "Tucson Intl",
   "published": "2026-10-07",
   "seats_day": 6989,
@@ -4149,15 +4149,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"87686b17ecb7\", \"gates\": 21, \"held\": {\"AA\": 5, \"AS\": 1, \"DL\": 2, \"UA\": 4, \"WN\": 4}, \"low\": 4}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "TVC": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 25,
   "gates": 5,
-  "hash": "6318360ae3f8",
+  "hash": "a232547481bf",
   "name": "Cherry Capital, Traverse City",
   "published": "2026-10-11",
   "seats_day": 983,
@@ -4165,15 +4165,15 @@
   "sig": "{\"common\": 0, \"drawing\": \"2badb9c46bf9\", \"gates\": 5, \"held\": {\"AA\": 1, \"DL\": 1, \"UA\": 3}, \"low\": 0}",
   "top": "UA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "TYS": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 120,
   "gates": 13,
-  "hash": "d6166de83ec8",
+  "hash": "0ac2ba5e1abf",
   "name": "McGhee Tyson, Knoxville",
   "published": "2026-10-18",
   "seats_day": 5821,
@@ -4181,7 +4181,7 @@
   "sig": "{\"common\": 2, \"drawing\": \"c1ad244a65cd\", \"gates\": 13, \"held\": {\"AA\": 3, \"DL\": 2, \"G4\": 2, \"UA\": 3, \"WN\": 1}, \"low\": 0}",
   "top": "AA",
   "top_gates": 3,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "VIE": {
   "changed": "2026-12-23",
@@ -4197,7 +4197,7 @@
   "sig": "{\"common\": 16, \"drawing\": \"1e44717054d1\", \"gates\": 57, \"held\": {\"FR\": 5, \"OS\": 29}, \"low\": 7}",
   "top": "OS",
   "top_gates": 29,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "VPS": {
   "changed": "2026-12-22",
@@ -4213,15 +4213,15 @@
   "sig": "{\"common\": 1, \"drawing\": \"5cd1186158a4\", \"gates\": 14, \"held\": {\"AA\": 4, \"DL\": 2, \"G4\": 4, \"WN\": 1}, \"low\": 2}",
   "top": "G4",
   "top_gates": 4,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "XNA": {
-  "changed": "2026-12-23",
+  "changed": "2026-12-24",
   "data": "2026-12-23",
   "data_last": "2026-12-22",
   "flights_day": 105,
   "gates": 17,
-  "hash": "439284cf4802",
+  "hash": "df784c98b8c1",
   "name": "Northwest Arkansas Ntl, Fayetteville/Springdale/Rogers",
   "published": "2026-10-08",
   "seats_day": 3899,
@@ -4229,7 +4229,7 @@
   "sig": "{\"common\": 3, \"drawing\": \"ea9f8163a502\", \"gates\": 17, \"held\": {\"AA\": 5, \"DL\": 3, \"UA\": 3}, \"low\": 3}",
   "top": "AA",
   "top_gates": 5,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "YUL": {
   "changed": "2026-12-23",
@@ -4245,7 +4245,7 @@
   "sig": "{\"common\": 28, \"drawing\": \"65dada02394e\", \"gates\": 62, \"held\": {\"AC\": 12, \"DL\": 1, \"PD\": 2, \"UA\": 3}, \"low\": 16}",
   "top": "AC",
   "top_gates": 12,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "YYC": {
   "changed": "2026-12-23",
@@ -4261,7 +4261,7 @@
   "sig": "{\"common\": 16, \"drawing\": \"c5797564c279\", \"gates\": 58, \"held\": {\"AC\": 2, \"DL\": 1, \"UA\": 2, \"WS\": 33}, \"low\": 4}",
   "top": "WS",
   "top_gates": 33,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "YYZ": {
   "changed": "2026-12-23",
@@ -4277,7 +4277,7 @@
   "sig": "{\"common\": 57, \"drawing\": \"277650277d60\", \"gates\": 133, \"held\": {\"AA\": 3, \"AC\": 23, \"DL\": 1, \"PD\": 2, \"TS\": 1, \"UA\": 12, \"WS\": 2}, \"low\": 32}",
   "top": "AC",
   "top_gates": 23,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  },
  "ZRH": {
   "changed": "2026-12-23",
@@ -4293,6 +4293,6 @@
   "sig": "{\"common\": 32, \"drawing\": \"138a1d6cb63d\", \"gates\": 80, \"held\": {\"DL\": 1, \"LX\": 16}, \"low\": 31}",
   "top": "LX",
   "top_gates": 16,
-  "updated": "2026-12-23"
+  "updated": "2026-12-24"
  }
 }
