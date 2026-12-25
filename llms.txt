@@ -29,6 +29,7 @@
 
 ## Built, in testing
 - Email notices: one message for changes made together
+- Season planning: every day months ahead, and the ones that run out of gates
 - Stress-testing a plan: the same day flown 100 times with real-world delays, to find the gate that fails first
 - Mid-day re-plan: weighs waiting five minutes for a gate against moving to another
 
@@ -48,6 +49,9 @@ Airport operations teams that give out common-use gates, airline station manager
 
 ### Does it assign gates automatically?
 It proposes them. You see every move with its reason, untick any you don’t want, and nothing changes until you apply it. A person can always overrule the plan.
+
+### How far ahead can it plan?
+Up to 400 days. Load the airlines’ schedules, as SSIM files, Excel or CSV, and it works out every day against your gates and rules: which days run out of gates or overnight parking, which flights don’t fit, and what time would. This part is built and in testing.
 
 ### Can airlines change the airport’s plan?
 No. An airline login can look at the board and ask for a different gate. The airport approves the request, which moves the plane, or declines it with a reason the airline can read.

@@ -222,3 +222,20 @@ section.s{padding:64px 0}.stat,.demo form{grid-template-columns:1fr}.checks{grid
 #board .b-tools button{padding:12px 11px}.nums b{font-size:21px}.nums div{padding:12px 10px}.card td,.card th{padding:8px 9px}.card td:first-child,.card th:first-child{padding-left:14px}.card td:last-child,.card th:last-child{padding-right:14px}.tbl{font-size:15px}.tbl.stack thead{display:none}.tbl.stack tr{display:block;border-bottom:1px solid var(--rule);padding:12px 0}.tbl.stack th,.tbl.stack td{display:block;width:auto;border:0;padding:2px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 .hero.sbx{padding:44px 0 56px}.hero.sbx h1{max-width:20em}.hero.sbx>.wide>p{font-size:18px;max-width:54em;margin:14px 0 24px}
+/* the season */
+.season{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.season .cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 30px}
+.season h3{font-size:17px;margin:0 0 8px}
+.season .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.season em{font:400 11px/1 var(--mono);color:var(--mute);text-align:center;padding-bottom:3px}
+.season i{font-style:normal}
+.season .g i{position:relative;height:40px;border-radius:6px;font:700 16px/1 var(--num);color:var(--ink);display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;box-sizing:border-box}
+.season .g small{position:absolute;left:5px;top:4px;font:500 10px/1 var(--num);opacity:.75}
+.season .ok{background:#D5EDE2}.season .full{background:#D5EDE2;box-shadow:inset 0 0 0 2px var(--lead)}.season .park{background:var(--lead)}.season .g .short,.season .short{background:var(--stop);color:#fff}
+.season .key{display:block;list-style:none;margin:0 0 22px;padding:0;font-size:15px}
+.season .key li{display:flex;width:100%;max-width:340px;align-items:center;gap:10px;padding:6px 0;color:var(--ink)}
+.season .key i{width:20px;height:20px;border-radius:5px;flex:none}.season .key span{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
+.season caption{text-align:left;font:700 17px/1.3 var(--disp);color:var(--ink);padding-bottom:6px}
+.season .tbl{font-size:15px;margin-bottom:14px}.season .tbl small{display:block;font-weight:400;color:var(--mute)}
+@media(max-width:900px){.season{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.season .cal{gap:20px 14px}.season .g{gap:2px}.season .g i{height:30px;font-size:13px;border-radius:4px;padding-bottom:3px}.season .g small{display:none}}
