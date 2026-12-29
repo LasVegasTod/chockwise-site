@@ -272,7 +272,7 @@ footer .wrap{display:grid;gap:8px}
     <div class="hero-copy">
       <h1 class="kicker1">Airport gate management software for airlines and airports</h1>
       <div class="who" role="group" aria-label="Who are you with"><button id="w-al" aria-pressed="true">I’m with an airline</button><button id="w-ap" aria-pressed="false">I’m with an airport</button></div>
-      <p class="headline" id="hl">Find the open gate <em>before they do.</em></p>
+      <p class="headline" id="hl">See every gate, route, and airline at <em>260+ airports worldwide.</em></p>
       <p class="sub" id="sub">Chockwise is a working digital twin of every gate at <span data-k="airports">269</span> airports: who uses it, how hard it works and when it sits empty. See where your next flight fits and which gate you could win, with no cameras and no integration.</p>
       <div class="btns"><a class="btn y" href="#contact">Schedule a call</a><a class="btn g" href="/3d">▶ Fly into an airport in 3D</a></div>
     </div>
@@ -533,7 +533,7 @@ ap:[
  {q:"Who should we offer this gate to?",s:"Gate Offer",h:`<p class="q">One common-use gate · ranked by flights each airline could add</p><p class="a">Offered to <b>Airline B</b>, this gate adds 6 turns on a busy day, beside gates it already uses.</p><div class="bars">${[6,5,3,2,1].map((v,i)=>`<i class="${i==0?'hi':''}" style="height:${v*15}%"></i>`).join('')}</div><div class="axis"><span>Airline B</span><span>A</span><span>C</span><span>E</span><span>D</span></div><p class="fine">Made-up figures, to show the layout.</p><div class="tools"><span>Gate Offer</span><span>Capacity Headroom</span><span>Scenario Builder</span></div>`},
  {q:"Where do we run out of gates when flights run late?",s:"Delay Risk",h:`<p class="q">Whole airport · typical weekday</p><p class="a"><b>4 of 45</b> wide-body gates spare at the tightest hour; three terminals have none.</p><div class="strip">${"oooooottoottffttttffttoo".split('').map(c=>`<i class="${c=='o'?'':c}"></i>`).join('')}</div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="tools"><span>Delay Risk</span><span>Gate Replay</span><span>Typical Days</span></div>`}]};
 const N=(document.querySelector('[data-k=airports]')||{}).textContent||'269';
-const T={al:["Find the open gate <em>before they do.</em>",`Chockwise is a working digital twin of every gate at ${N} airports: who uses it, how hard it works and when it sits empty. See where your next flight fits and which gate you could win, with no cameras and no integration.`],
+const T={al:["See every gate, route, and airline at <em>260+ airports worldwide.</em>",`Chockwise is a working digital twin of every gate at ${N} airports: who uses it, how hard it works and when it sits empty. See where your next flight fits and which gate you could win, with no cameras and no integration.`],
  ap:["Know what every gate <em>really does.</em>","Chockwise is a working digital twin of your airport’s gates, built from real flights: which airline uses each one, how hard, and where the next flight fits. Decide who gets a gate with evidence, with no cameras and no integration."]};
 let who='al',pick=0;
 function draw(){const L=Q[who];qs.innerHTML=L.map((x,i)=>`<button role="tab" aria-selected="${i==pick}" data-i="${i}">${x.q}<small>${x.s}</small></button>`).join('');ans.innerHTML=L[pick].h;
