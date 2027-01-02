@@ -1,6 +1,6 @@
 # Chockwise
 
-> Airport gate data by airline, from flight data: how many gates each airline has at 269 airports, which terminal it uses, departures a day and nonstop routes. Data as of Dec 31, 2026.
+> Airport gate data by airline, from flight data: how many gates each airline has at 269 airports, which terminal it uses, departures a day and nonstop routes. Data as of Jan 1, 2027.
 
 How we count: a gate is an airline's when that airline (including its regional partners) flies at least 70% of the arrivals and departures there over the data window shown on each page. Gates no airline dominates are "common use". Counts on the airport page and the airline-at-airport page are always the same number. Each page says the days its numbers come from.
 
@@ -22,7 +22,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - [Charlotte (CLT)](https://chockwise.com/airports/clt): 122 gates; American 100 (Concourse E)
 - [Tokyo Haneda (HND)](https://chockwise.com/airports/hnd): 108 gates; ANA 33 (Terminal 2N)
 - [Phoenix (PHX)](https://chockwise.com/airports/phx): 111 gates; American 52 (Terminal 4)
-- [Amsterdam (AMS)](https://chockwise.com/airports/ams): 120 gates; KLM 40 (Terminal 1)
+- [Amsterdam (AMS)](https://chockwise.com/airports/ams): 120 gates; KLM 42 (Terminal 1)
 - [Frankfurt (FRA)](https://chockwise.com/airports/fra): 117 gates; Lufthansa 23 (Terminal 1)
 - [Miami (MIA)](https://chockwise.com/airports/mia): 142 gates; American 72 (Concourse D)
 - [London Heathrow (LHR)](https://chockwise.com/airports/lhr): 140 gates; British Airways 49 (Terminal 5)
@@ -32,13 +32,13 @@ How we count: a gate is an airline's when that airline (including its regional p
 - [Orlando (MCO)](https://chockwise.com/airports/mco): 116 gates; Southwest 22 (Terminal A)
 - [Barcelona (BCN)](https://chockwise.com/airports/bcn): 108 gates; Vueling 22 (Terminal 1)
 - [Hong Kong (HKG)](https://chockwise.com/airports/hkg): 91 gates; Cathay Pacific 17 (Terminal 1)
-- [Seoul Incheon (ICN)](https://chockwise.com/airports/icn): 151 gates; Korean Air 27 (Terminal 2)
-- [New York JFK](https://chockwise.com/airports/jfk): 120 gates; Delta 38 (Terminal 4)
+- [Seoul Incheon (ICN)](https://chockwise.com/airports/icn): 151 gates; Korean Air 28 (Terminal 2)
 - [Singapore (SIN)](https://chockwise.com/airports/sin): 131 gates; Singapore Airlines 22 (Terminal 3)
+- [New York JFK](https://chockwise.com/airports/jfk): 120 gates; Delta 38 (Terminal 4)
 - [San Francisco (SFO)](https://chockwise.com/airports/sfo): 107 gates; United 48 (Terminal 3)
 - [Dubai (DXB)](https://chockwise.com/airports/dxb): 117 gates; Emirates 68 (Terminal 3)
-- [Seattle (SEA)](https://chockwise.com/airports/sea): 88 gates; Alaska 39 (Concourse N)
 - [Bangkok Suvarnabhumi (BKK)](https://chockwise.com/airports/bkk): 86 gates; Thai Airways 9 (Concourse S)
-- [Las Vegas (LAS)](https://chockwise.com/airports/las): 108 gates; Southwest 37 (Terminal 1)
+- [Seattle (SEA)](https://chockwise.com/airports/sea): 88 gates; Alaska 39 (Concourse N)
 - [Jakarta (CGK)](https://chockwise.com/airports/cgk): 78 gates; Garuda 14 (Terminal 3)
+- [Las Vegas (LAS)](https://chockwise.com/airports/las): 108 gates; Southwest 37 (Terminal 1)
 - [Newark (EWR)](https://chockwise.com/airports/ewr): 104 gates; United 78 (Terminal C)
