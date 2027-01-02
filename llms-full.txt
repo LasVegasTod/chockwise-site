@@ -307,12 +307,12 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Lufthansa at AUS: shared gates; 3/week; https://chockwise.com/airports/aus/lufthansa
 - KLM at AUS: shared gates; 2-3/week; https://chockwise.com/airports/aus/klm
 - American at AVL: 3 gates; 15/day; https://chockwise.com/airports/avl/american
-- Delta at AVL: 1 gate; 8/day; https://chockwise.com/airports/avl/delta
+- Delta at AVL: shared gates; 8/day; https://chockwise.com/airports/avl/delta
 - Allegiant at AVL: 1 gate; 4-5/day; https://chockwise.com/airports/avl/allegiant
 - United at AVL: shared gates; 4-5/day; https://chockwise.com/airports/avl/united
 - American at AVP: 2 gates; 5/day; https://chockwise.com/airports/avp/american
 - United at AVP: 2 gates; 3-4/day; https://chockwise.com/airports/avp/united
-- Breeze at AVP: 1 gate; 6-7/week; https://chockwise.com/airports/avp/breeze
+- Breeze at AVP: 1 gate; 1/day; https://chockwise.com/airports/avp/breeze
 - Delta at AZO: 2 gates; 3-4/day; https://chockwise.com/airports/azo/delta
 - American at AZO: 1 gate; 1-2/day; https://chockwise.com/airports/azo/american
 - Vueling at BCN: 22 gates, Terminal 1; 199/day; https://chockwise.com/airports/bcn/vueling
@@ -732,13 +732,13 @@ How we count: a gate is an airline's when that airline (including its regional p
 - American at BWI: 5 gates, Concourse C; 14/day; https://chockwise.com/airports/bwi/american
 - Frontier at BWI: 4 gates, Concourse D; 12/day; https://chockwise.com/airports/bwi/frontier
 - United at BWI: 6 gates, Concourse D; 10/day; https://chockwise.com/airports/bwi/united
-- JetBlue at BWI: 2 gates, Terminal D; 3-4/day; https://chockwise.com/airports/bwi/jetblue
+- JetBlue at BWI: 2 gates, Terminal D; 4/day; https://chockwise.com/airports/bwi/jetblue
 - Alaska at BWI: 1 gate, Concourse D; 1-2/day; https://chockwise.com/airports/bwi/alaska
 - British Airways at BWI: 1 gate, Concourse E; 1/day; https://chockwise.com/airports/bwi/british-airways
 - Contour at BWI: shared gates; 1/day; https://chockwise.com/airports/bwi/contour
 - Icelandair at BWI: shared gates; 6-7/week; https://chockwise.com/airports/bwi/icelandair
-- Breeze at BWI: 1 gate, Concourse E; 6/week; https://chockwise.com/airports/bwi/breeze
-- Copa at BWI: shared gates; 5/week; https://chockwise.com/airports/bwi/copa
+- Breeze at BWI: 1 gate, Concourse E; 5-6/week; https://chockwise.com/airports/bwi/breeze
+- Copa at BWI: shared gates; 5-6/week; https://chockwise.com/airports/bwi/copa
 - BermudAir at BWI: shared gates; 1-2/week; https://chockwise.com/airports/bwi/bermudair
 - Avelo at BWI: shared gates; 1/week; https://chockwise.com/airports/bwi/avelo
 - United at BZN: 2 gates, Concourse B; 10/day; https://chockwise.com/airports/bzn/united
@@ -847,9 +847,9 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Delta at CLE: 6 gates, Concourse B; 25/day; https://chockwise.com/airports/cle/delta
 - Southwest at CLE: 5 gates, Concourse B; 15/day; https://chockwise.com/airports/cle/southwest
 - Frontier at CLE: 7 gates, Concourse A; 13/day; https://chockwise.com/airports/cle/frontier
-- JetBlue at CLE: 2 gates, Concourse C; 3-4/day; https://chockwise.com/airports/cle/jetblue
+- JetBlue at CLE: 2 gates, Concourse C; 4/day; https://chockwise.com/airports/cle/jetblue
 - Air Canada at CLE: shared gates; 6-7/week; https://chockwise.com/airports/cle/air-canada
-- Alaska at CLE: 1 gate, Concourse A; 6-7/week; https://chockwise.com/airports/cle/alaska
+- Alaska at CLE: shared gates; 6-7/week; https://chockwise.com/airports/cle/alaska
 - Avelo at CLE: shared gates; 2-3/week; https://chockwise.com/airports/cle/avelo
 - American at CLT: 100 gates, Concourse E; 599/day; https://chockwise.com/airports/clt/american
 - Delta at CLT: 7 gates, Concourse A; 26/day; https://chockwise.com/airports/clt/delta
@@ -862,8 +862,8 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Lufthansa at CLT: shared gates; 6/week; https://chockwise.com/airports/clt/lufthansa
 - Volaris at CLT: shared gates; 4/week; https://chockwise.com/airports/clt/volaris
 - American at CMH: 9 gates, Concourse B; 36/day; https://chockwise.com/airports/cmh/american
-- United at CMH: 6 gates, Concourse B; 26/day; https://chockwise.com/airports/cmh/united
 - Southwest at CMH: 5 gates, Concourse A; 26/day; https://chockwise.com/airports/cmh/southwest
+- United at CMH: 6 gates, Concourse B; 26/day; https://chockwise.com/airports/cmh/united
 - Delta at CMH: 6 gates, Concourse C; 25/day; https://chockwise.com/airports/cmh/delta
 - Frontier at CMH: 1 gate, Concourse C; 2-3/day; https://chockwise.com/airports/cmh/frontier
 - Breeze at CMH: shared gates; 1-2/day; https://chockwise.com/airports/cmh/breeze
@@ -976,8 +976,8 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Delta at CVG: 15 gates, Concourse B; 42/day; https://chockwise.com/airports/cvg/delta
 - American at CVG: 9 gates, Concourse B; 29/day; https://chockwise.com/airports/cvg/american
 - United at CVG: 8 gates, Concourse A; 20/day; https://chockwise.com/airports/cvg/united
-- Southwest at CVG: 2 gates, Concourse A; 8-9/day; https://chockwise.com/airports/cvg/southwest
 - Allegiant at CVG: 4 gates, Concourse A; 8-9/day; https://chockwise.com/airports/cvg/allegiant
+- Southwest at CVG: 2 gates, Concourse A; 8-9/day; https://chockwise.com/airports/cvg/southwest
 - Frontier at CVG: 3 gates, Concourse A; 6-7/day; https://chockwise.com/airports/cvg/frontier
 - Breeze at CVG: 1 gate, Concourse B; 1-2/day; https://chockwise.com/airports/cvg/breeze
 - Alaska at CVG: 1 gate, Terminal 1; 6/week; https://chockwise.com/airports/cvg/alaska
@@ -1165,16 +1165,17 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Frontier at DTW: 4 gates, Concourse D; 16/day; https://chockwise.com/airports/dtw/frontier
 - Southwest at DTW: 3 gates, Terminal E; 13/day; https://chockwise.com/airports/dtw/southwest
 - JetBlue at DTW: 2 gates, Terminal E; 4-5/day; https://chockwise.com/airports/dtw/jetblue
-- Aeroméxico Connect at DTW: shared gates; 1-2/day; https://chockwise.com/airports/dtw/aeromexico-connect
 - Alaska at DTW: 1 gate, Terminal E; 1-2/day; https://chockwise.com/airports/dtw/alaska
+- Aeroméxico Connect at DTW: shared gates; 1-2/day; https://chockwise.com/airports/dtw/aeromexico-connect
 - Air Canada at DTW: 1 gate, Terminal E; 1/day; https://chockwise.com/airports/dtw/air-canada
 - Turkish Airlines at DTW: shared gates; 1/day; https://chockwise.com/airports/dtw/turkish-airlines
 - Air France at DTW: shared gates; 1/day; https://chockwise.com/airports/dtw/air-france
 - Lufthansa at DTW: shared gates; 6-7/week; https://chockwise.com/airports/dtw/lufthansa
-- Avelo at DTW: shared gates; 4/week; https://chockwise.com/airports/dtw/avelo
+- Avelo at DTW: shared gates; 4-5/week; https://chockwise.com/airports/dtw/avelo
 - Volaris at DTW: shared gates; 4/week; https://chockwise.com/airports/dtw/volaris
 - Royal Jordanian at DTW: shared gates; 3-4/week; https://chockwise.com/airports/dtw/royal-jordanian
 - Sun Country at DTW: shared gates; 2-3/week; https://chockwise.com/airports/dtw/sun-country
+- WestJet at DTW: shared gates; 1/week; https://chockwise.com/airports/dtw/westjet
 - Ryanair at DUB: 17 gates, Terminal 1; 136/day; https://chockwise.com/airports/dub/ryanair
 - Aer Lingus at DUB: 21 gates, Terminal 2; 86/day; https://chockwise.com/airports/dub/aer-lingus
 - Aer Lingus Regional at DUB: 5 gates, Terminal 2; 33/day; https://chockwise.com/airports/dub/aer-lingus-regional
@@ -1346,14 +1347,14 @@ How we count: a gate is an airline's when that airline (including its regional p
 - American at FCA: shared gates; under 1/week; https://chockwise.com/airports/fca/american
 - JetBlue at FLL: 24 gates, Terminal 3; 143/day; https://chockwise.com/airports/fll/jetblue
 - Delta at FLL: 8 gates, Terminal 2; 43/day; https://chockwise.com/airports/fll/delta
-- United at FLL: 6 gates, Terminal 1; 35/day; https://chockwise.com/airports/fll/united
+- United at FLL: 6 gates, Terminal 1; 36/day; https://chockwise.com/airports/fll/united
 - Southwest at FLL: 6 gates, Terminal 1; 35/day; https://chockwise.com/airports/fll/southwest
-- American at FLL: 5 gates, Terminal 3; 27/day; https://chockwise.com/airports/fll/american
+- American at FLL: 5 gates, Terminal 3; 28/day; https://chockwise.com/airports/fll/american
 - Frontier at FLL: 3 gates, Terminal 1; 18/day; https://chockwise.com/airports/fll/frontier
 - Allegiant at FLL: 3 gates, Terminal 1; 17/day; https://chockwise.com/airports/fll/allegiant
 - Breeze at FLL: 1 gate, Terminal 1; 8-9/day; https://chockwise.com/airports/fll/breeze
 - Air Canada at FLL: shared gates; 5-6/day; https://chockwise.com/airports/fll/air-canada
-- Porter at FLL: shared gates; 5/day; https://chockwise.com/airports/fll/porter
+- Porter at FLL: shared gates; 5-6/day; https://chockwise.com/airports/fll/porter
 - Air Canada Rouge at FLL: shared gates; 4/day; https://chockwise.com/airports/fll/air-canada-rouge
 - Bahamasair at FLL: shared gates; 3-4/day; https://chockwise.com/airports/fll/bahamasair
 - Avianca at FLL: shared gates; 3/day; https://chockwise.com/airports/fll/avianca
@@ -1365,7 +1366,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Azul at FLL: shared gates; 1-2/day; https://chockwise.com/airports/fll/azul
 - Sun Country at FLL: shared gates; 4-5/week; https://chockwise.com/airports/fll/sun-country
 - Contour at FLL: shared gates; 4-5/week; https://chockwise.com/airports/fll/contour
-- Caribbean Airlines at FLL: shared gates; 4/week; https://chockwise.com/airports/fll/caribbean-airlines
+- Caribbean Airlines at FLL: shared gates; 3-4/week; https://chockwise.com/airports/fll/caribbean-airlines
 - Air Transat at FLL: shared gates; 3/week; https://chockwise.com/airports/fll/air-transat
 - Lufthansa at FRA: 23 gates, Terminal 1; 287/day; https://chockwise.com/airports/fra/lufthansa
 - Condor at FRA: 2 gates, Terminal 1; 78/day; https://chockwise.com/airports/fra/condor
@@ -1513,10 +1514,10 @@ How we count: a gate is an airline's when that airline (including its regional p
 - American at GRR: 6 gates, Concourse A; 14/day; https://chockwise.com/airports/grr/american
 - Southwest at GRR: 2 gates, Concourse B; 6-7/day; https://chockwise.com/airports/grr/southwest
 - Allegiant at GRR: 3 gates, Concourse B; 2/day; https://chockwise.com/airports/grr/allegiant
-- Frontier at GRR: 1 gate, Concourse B; 1/day; https://chockwise.com/airports/grr/frontier
+- Frontier at GRR: 1 gate, Concourse B; 6-7/week; https://chockwise.com/airports/grr/frontier
 - American at GSO: 7 gates; 20/day; https://chockwise.com/airports/gso/american
 - Delta at GSO: 4 gates; 12/day; https://chockwise.com/airports/gso/delta
-- United at GSO: 4 gates; 7/day; https://chockwise.com/airports/gso/united
+- United at GSO: 4 gates; 6-7/day; https://chockwise.com/airports/gso/united
 - Breeze at GSO: 1 gate; 2-3/week; https://chockwise.com/airports/gso/breeze
 - American at GSP: 5 gates, Concourse A; 23/day; https://chockwise.com/airports/gsp/american
 - Delta at GSP: 4 gates, Concourse B; 12/day; https://chockwise.com/airports/gsp/delta
@@ -2288,7 +2289,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - American at LEX: 3 gates, Concourse B; 11/day; https://chockwise.com/airports/lex/american
 - Delta at LEX: 3 gates, Concourse B; 10/day; https://chockwise.com/airports/lex/delta
 - United at LEX: 3 gates, Concourse A; 5-6/day; https://chockwise.com/airports/lex/united
-- Allegiant at LEX: shared gates; 4-5/week; https://chockwise.com/airports/lex/allegiant
+- Allegiant at LEX: shared gates; 4/week; https://chockwise.com/airports/lex/allegiant
 - United at LFT: shared gates; 6/day; https://chockwise.com/airports/lft/united
 - American at LFT: 1 gate; 5-6/day; https://chockwise.com/airports/lft/american
 - Delta at LFT: shared gates; 3-4/day; https://chockwise.com/airports/lft/delta
@@ -2762,7 +2763,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Delta at MSN: 4 gates; 13/day; https://chockwise.com/airports/msn/delta
 - United at MSN: 4 gates; 13/day; https://chockwise.com/airports/msn/united
 - Breeze at MSN: shared gates; 5/week; https://chockwise.com/airports/msn/breeze
-- Sun Country at MSN: shared gates; 1-2/week; https://chockwise.com/airports/msn/sun-country
+- Sun Country at MSN: shared gates; 1/week; https://chockwise.com/airports/msn/sun-country
 - Delta at MSO: 1 gate, Concourse A; 3-4/day; https://chockwise.com/airports/mso/delta
 - United at MSO: 1 gate, Concourse A; 3-4/day; https://chockwise.com/airports/mso/united
 - Alaska at MSO: 1 gate, Concourse A; 3/day; https://chockwise.com/airports/mso/alaska
@@ -2975,7 +2976,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - American at OKC: 5 gates; 23/day; https://chockwise.com/airports/okc/american
 - United at OKC: 4 gates; 15/day; https://chockwise.com/airports/okc/united
 - Southwest at OKC: 4 gates; 14/day; https://chockwise.com/airports/okc/southwest
-- Delta at OKC: 3 gates; 9/day; https://chockwise.com/airports/okc/delta
+- Delta at OKC: 3 gates; 9-10/day; https://chockwise.com/airports/okc/delta
 - Alaska at OKC: shared gates; 1-2/day; https://chockwise.com/airports/okc/alaska
 - Frontier at OKC: 1 gate; 1/day; https://chockwise.com/airports/okc/frontier
 - Allegiant at OKC: shared gates; under 1/week; https://chockwise.com/airports/okc/allegiant
@@ -2985,16 +2986,16 @@ How we count: a gate is an airline's when that airline (including its regional p
 - United at OMA: 4 gates, Concourse B; 15/day; https://chockwise.com/airports/oma/united
 - Alaska at OMA: shared gates; 1/day; https://chockwise.com/airports/oma/alaska
 - Allegiant at OMA: shared gates; 5-6/week; https://chockwise.com/airports/oma/allegiant
-- Frontier at OMA: shared gates; 3-4/week; https://chockwise.com/airports/oma/frontier
+- Frontier at OMA: shared gates; 4/week; https://chockwise.com/airports/oma/frontier
 - Southwest at ONT: 7 gates, Terminal 4; 33/day; https://chockwise.com/airports/ont/southwest
 - American at ONT: 5 gates, Terminal 4; 11/day; https://chockwise.com/airports/ont/american
 - Delta at ONT: 2 gates, Terminal 2; 8-9/day; https://chockwise.com/airports/ont/delta
 - Alaska at ONT: 2 gates, Terminal 2; 7-8/day; https://chockwise.com/airports/ont/alaska
 - United at ONT: 3 gates, Terminal 2; 7-8/day; https://chockwise.com/airports/ont/united
-- Frontier at ONT: 2 gates, Terminal 2; 5-6/day; https://chockwise.com/airports/ont/frontier
+- Frontier at ONT: 1 gate, Terminal 2; 5-6/day; https://chockwise.com/airports/ont/frontier
 - Volaris at ONT: shared gates; 3-4/day; https://chockwise.com/airports/ont/volaris
 - China Airlines at ONT: 1 gate, Terminal 2; 1/day; https://chockwise.com/airports/ont/china-airlines
-- STARLUX at ONT: shared gates; 4-5/week; https://chockwise.com/airports/ont/starlux
+- STARLUX at ONT: shared gates; 5/week; https://chockwise.com/airports/ont/starlux
 - Avianca El Salvador at ONT: shared gates; 2-3/week; https://chockwise.com/airports/ont/avianca-el-salvador
 - United at ORD: 89 gates, Terminal 1; 624/day; https://chockwise.com/airports/ord/united
 - American at ORD: 66 gates, Terminal 3; 483/day; https://chockwise.com/airports/ord/american
@@ -3239,7 +3240,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - JetBlue at PVD: 2 gates; 4/day; https://chockwise.com/airports/pvd/jetblue
 - United at PWM: 3 gates; 10/day; https://chockwise.com/airports/pwm/united
 - Delta at PWM: 4 gates; 7-8/day; https://chockwise.com/airports/pwm/delta
-- American at PWM: 3 gates; 6-7/day; https://chockwise.com/airports/pwm/american
+- American at PWM: 3 gates; 6/day; https://chockwise.com/airports/pwm/american
 - Southwest at PWM: 1 gate; 4-5/day; https://chockwise.com/airports/pwm/southwest
 - Breeze at PWM: 1 gate; 1-2/day; https://chockwise.com/airports/pwm/breeze
 - JetBlue at PWM: 1 gate; 3-4/week; https://chockwise.com/airports/pwm/jetblue
@@ -3258,14 +3259,14 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Southwest at RDU: 4 gates, Terminal 1; 28/day; https://chockwise.com/airports/rdu/southwest
 - Breeze at RDU: 3 gates, Terminal 1; 22/day; https://chockwise.com/airports/rdu/breeze
 - United at RDU: 2 gates, Terminal 2; 22/day; https://chockwise.com/airports/rdu/united
-- Frontier at RDU: 1 gate, Terminal 2; 10/day; https://chockwise.com/airports/rdu/frontier
+- Frontier at RDU: 1 gate, Terminal 2; 11/day; https://chockwise.com/airports/rdu/frontier
 - JetBlue at RDU: 1 gate, Terminal 2; 9-10/day; https://chockwise.com/airports/rdu/jetblue
 - Air Canada at RDU: shared gates; 3-4/day; https://chockwise.com/airports/rdu/air-canada
 - Alaska at RDU: shared gates; 2-3/day; https://chockwise.com/airports/rdu/alaska
 - Aeroméxico Connect at RDU: shared gates; 1/day; https://chockwise.com/airports/rdu/aeromexico-connect
 - Air France at RDU: shared gates; 6/week; https://chockwise.com/airports/rdu/air-france
 - Avelo at RDU: shared gates; 5-6/week; https://chockwise.com/airports/rdu/avelo
-- Copa at RDU: shared gates; 5/week; https://chockwise.com/airports/rdu/copa
+- Copa at RDU: shared gates; 5-6/week; https://chockwise.com/airports/rdu/copa
 - Icelandair at RDU: shared gates; 4-5/week; https://chockwise.com/airports/rdu/icelandair
 - Aer Lingus at RDU: shared gates; 4/week; https://chockwise.com/airports/rdu/aer-lingus
 - Aeroméxico at RDU: shared gates; 3-4/week; https://chockwise.com/airports/rdu/aeromexico
@@ -3277,7 +3278,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - JetBlue at RIC: 2 gates, Concourse A; 6/day; https://chockwise.com/airports/ric/jetblue
 - Southwest at RIC: 2 gates, Concourse B; 4-5/day; https://chockwise.com/airports/ric/southwest
 - Breeze at RIC: 1 gate, Concourse A; 2-3/day; https://chockwise.com/airports/ric/breeze
-- Frontier at RIC: shared gates; 2-3/week; https://chockwise.com/airports/ric/frontier
+- Frontier at RIC: shared gates; 3/week; https://chockwise.com/airports/ric/frontier
 - Southwest at RNO: 4 gates, Concourse B; 19/day; https://chockwise.com/airports/rno/southwest
 - United at RNO: 3 gates, Concourse C; 13/day; https://chockwise.com/airports/rno/united
 - American at RNO: 2 gates, Concourse C; 7-8/day; https://chockwise.com/airports/rno/american
@@ -3293,8 +3294,8 @@ How we count: a gate is an airline's when that airline (including its regional p
 - United at ROC: 4 gates, Concourse B; 10/day; https://chockwise.com/airports/roc/united
 - Southwest at ROC: 2 gates, Concourse A; 5-6/day; https://chockwise.com/airports/roc/southwest
 - JetBlue at ROC: 1 gate, Terminal A; 2/day; https://chockwise.com/airports/roc/jetblue
-- Breeze at ROC: 2 gates, Concourse A; 6/week; https://chockwise.com/airports/roc/breeze
-- Allegiant at ROC: shared gates; 2-3/week; https://chockwise.com/airports/roc/allegiant
+- Breeze at ROC: 2 gates, Concourse A; 6-7/week; https://chockwise.com/airports/roc/breeze
+- Allegiant at ROC: shared gates; 2/week; https://chockwise.com/airports/roc/allegiant
 - Avelo at ROC: shared gates; under 1/week; https://chockwise.com/airports/roc/avelo
 - American at ROW: shared gates; 2-3/day; https://chockwise.com/airports/row/american
 - United at ROW: 1 gate; 2/day; https://chockwise.com/airports/row/united
@@ -3345,14 +3346,14 @@ How we count: a gate is an airline's when that airline (including its regional p
 - United at SAV: 3 gates; 11/day; https://chockwise.com/airports/sav/united
 - Southwest at SAV: 2 gates; 4/day; https://chockwise.com/airports/sav/southwest
 - JetBlue at SAV: 1 gate; 2/day; https://chockwise.com/airports/sav/jetblue
-- Breeze at SAV: shared gates; 4-5/week; https://chockwise.com/airports/sav/breeze
+- Breeze at SAV: shared gates; 4/week; https://chockwise.com/airports/sav/breeze
 - Allegiant at SAV: shared gates; 3-4/week; https://chockwise.com/airports/sav/allegiant
 - United at SBA: 4 gates; 9/day; https://chockwise.com/airports/sba/united
 - American at SBA: 1 gate; 4-5/day; https://chockwise.com/airports/sba/american
 - Southwest at SBA: 1 gate; 4-5/day; https://chockwise.com/airports/sba/southwest
 - Alaska at SBA: 1 gate; 4/day; https://chockwise.com/airports/sba/alaska
 - Delta at SBA: shared gates; 3/day; https://chockwise.com/airports/sba/delta
-- United at SBN: 3 gates; 8/day; https://chockwise.com/airports/sbn/united
+- United at SBN: 3 gates; 7-8/day; https://chockwise.com/airports/sbn/united
 - American at SBN: 2 gates; 7-8/day; https://chockwise.com/airports/sbn/american
 - Delta at SBN: 1 gate; 5-6/day; https://chockwise.com/airports/sbn/delta
 - Allegiant at SBN: 1 gate; 5-6/week; https://chockwise.com/airports/sbn/allegiant
@@ -3542,7 +3543,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Frontier at SJC: shared gates; 1-2/day; https://chockwise.com/airports/sjc/frontier
 - JetBlue at SJU: 7 gates, Terminal A; 47/day; https://chockwise.com/airports/sju/jetblue
 - Cape Air at SJU: shared gates; 33/day; https://chockwise.com/airports/sju/cape-air
-- Frontier at SJU: 4 gates, Terminal A; 20/day; https://chockwise.com/airports/sju/frontier
+- Frontier at SJU: 4 gates, Terminal A; 21/day; https://chockwise.com/airports/sju/frontier
 - American at SJU: 3 gates, Terminal C; 19/day; https://chockwise.com/airports/sju/american
 - Tradewind at SJU: shared gates; 17/day; https://chockwise.com/airports/sju/tradewind
 - United at SJU: 2 gates, Terminal B; 12/day; https://chockwise.com/airports/sju/united
@@ -3553,9 +3554,9 @@ How we count: a gate is an airline's when that airline (including its regional p
 - interCaribbean at SJU: shared gates; 2-3/day; https://chockwise.com/airports/sju/intercaribbean
 - Iberia at SJU: shared gates; 2/day; https://chockwise.com/airports/sju/iberia
 - Avelo at SJU: shared gates; 2/day; https://chockwise.com/airports/sju/avelo
-- Contour at SJU: shared gates; 6/week; https://chockwise.com/airports/sju/contour
-- Sun Country at SJU: shared gates; 5/week; https://chockwise.com/airports/sju/sun-country
-- Air Canada Rouge at SJU: shared gates; 4-5/week; https://chockwise.com/airports/sju/air-canada-rouge
+- Contour at SJU: shared gates; 5-6/week; https://chockwise.com/airports/sju/contour
+- Sun Country at SJU: shared gates; 5-6/week; https://chockwise.com/airports/sju/sun-country
+- Air Canada Rouge at SJU: shared gates; 4/week; https://chockwise.com/airports/sju/air-canada-rouge
 - WestJet at SJU: shared gates; 1-2/week; https://chockwise.com/airports/sju/westjet
 - Air Transat at SJU: shared gates; under 1/week; https://chockwise.com/airports/sju/air-transat
 - Delta at SLC: 65 gates, Concourse A; 246/day; https://chockwise.com/airports/slc/delta
@@ -3673,7 +3674,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - American at TLH: 4 gates, Concourse A; 12/day; https://chockwise.com/airports/tlh/american
 - Delta at TLH: 2 gates, Concourse B; 5-6/day; https://chockwise.com/airports/tlh/delta
 - Breeze at TLH: shared gates; 6/week; https://chockwise.com/airports/tlh/breeze
-- Southwest at TPA: 12 gates, Concourse C; 73/day; https://chockwise.com/airports/tpa/southwest
+- Southwest at TPA: 12 gates, Concourse C; 74/day; https://chockwise.com/airports/tpa/southwest
 - Delta at TPA: 8 gates, Concourse E; 45/day; https://chockwise.com/airports/tpa/delta
 - American at TPA: 8 gates, Concourse F; 44/day; https://chockwise.com/airports/tpa/american
 - United at TPA: 6 gates, Concourse A; 34/day; https://chockwise.com/airports/tpa/united
@@ -3746,7 +3747,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Delta at TRI: 3 gates; 4/day; https://chockwise.com/airports/tri/delta
 - American at TUL: 5 gates, Concourse A; 18/day; https://chockwise.com/airports/tul/american
 - United at TUL: 4 gates, Concourse B; 13/day; https://chockwise.com/airports/tul/united
-- Southwest at TUL: 4 gates, Concourse B; 9/day; https://chockwise.com/airports/tul/southwest
+- Southwest at TUL: 4 gates, Concourse B; 9-10/day; https://chockwise.com/airports/tul/southwest
 - Delta at TUL: 2 gates, Concourse A; 5-6/day; https://chockwise.com/airports/tul/delta
 - Alaska at TUL: shared gates; 1-2/day; https://chockwise.com/airports/tul/alaska
 - American at TUS: 5 gates, Concourse B; 19/day; https://chockwise.com/airports/tus/american
@@ -3822,7 +3823,7 @@ How we count: a gate is an airline's when that airline (including its regional p
 - Air Canada at YYC: 2 gates, Terminal D; 29/day; https://chockwise.com/airports/yyc/air-canada
 - Flair at YYC: shared gates; 10/day; https://chockwise.com/airports/yyc/flair
 - Porter at YYC: shared gates; 5-6/day; https://chockwise.com/airports/yyc/porter
-- United at YYC: 2 gates, International Terminal; 5-6/day; https://chockwise.com/airports/yyc/united
+- United at YYC: 1 gate, International Terminal; 5-6/day; https://chockwise.com/airports/yyc/united
 - Alaska at YYC: shared gates; 4/day; https://chockwise.com/airports/yyc/alaska
 - Delta at YYC: 1 gate, International Terminal; 4/day; https://chockwise.com/airports/yyc/delta
 - American at YYC: shared gates; 2-3/day; https://chockwise.com/airports/yyc/american
